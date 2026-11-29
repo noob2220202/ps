@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
@@ -533,32 +533,7 @@ const ibkBase = (d, userName, balances) => {
   IBK_ACCOUNTS.slice(0, balances.length).forEach(([id, kind, number, name, sort], i) => acc.run(id, kind, number, balances[i], name, sort));
 };
 
-// 은행 거래내역 엑셀에서 옮긴 기본 데이터 (server/ibk-statement.json — 개인 정보라 .gitignore, 저장소에는 없음). ibk2 서버에 있으면 처음 만들기 · '예시 데이터로'가 이걸로 채움.
-//   { balance, rows: [ {at:'2026-11-26T09:17:05', kind:'인터넷당행', name:'(주)우원산업', amount:-45254820, bal, branch, type:'출금'|'입금'|'체크카드'}, … 최신순 ] }
-// 적요(스마트당행 · S-우리은행 …)에서 상대 은행을 알 수 있으면 거래에 상대 은행으로 저장 → 상세 '상대은행'에 표시
-const IBK_STATEMENT = (() => {
-  if (SERVER_ID !== "ibk2") return null;
-  try {
-    const f = resolve(here, "ibk-statement.json");
-    return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
-  } catch {
-    return null;
-  }
-})();
-const IBK_KIND_BANK = [
-  [/기업은행|당행/, "ibk"], [/카카오/, "kakao"], [/우리은행/, "woori"], [/NH|농협/, "nh"], [/신한/, "shinhan"],
-  [/하나/, "hana"], [/SC제일/, "sc"], [/저축은행/, "savings"], [/국민/, "kb"], [/토스/, "toss"], [/케이뱅크/, "kbank"],
-];
-const ibkKindBank = (kind) => IBK_KIND_BANK.find(([re]) => re.test(kind))?.[1] ?? null;
-
-function seedIbkStatement(d, userName, st) {
-  ibkBase(d, userName, [st.balance]);
-  const tx = d.prepare("INSERT INTO transactions (account_id, at, merchant, amount, tag, cp_bank) VALUES ('main', ?, ?, ?, ?, ?)");
-  for (const r of [...st.rows].reverse()) tx.run(r.at, r.name, r.amount, r.type === "체크카드" ? "#체크카드" : "#이체", r.type === "체크카드" ? null : ibkKindBank(r.kind));
-}
-
 export function seedIbkExample(d, userName = "홍길동") {
-  if (IBK_STATEMENT) return transaction(() => seedIbkStatement(d, userName, IBK_STATEMENT), d);
   transaction(() => {
     ibkBase(d, userName, IBK_ACCOUNTS.map((a) => a[5]));
     const tx = d.prepare("INSERT INTO transactions (account_id, at, merchant, amount, tag) VALUES ('main', ?, ?, ?, ?)");

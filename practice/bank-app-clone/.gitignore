@@ -51,4 +51,3 @@ apk-allone/android/app/build/
 apk-allone/android/app/src/main/assets/public/
 apk-allone/android/capacitor-cordova-android-plugins/
 *.apk
-server/ibk-statement.json
