@@ -8,6 +8,7 @@ import sqlWasmUrl from "sql.js/dist/sql-wasm-browser.wasm?url";
 import { installNodeGlobals } from "./globals";
 import { configureSqlite, type DatabaseSync } from "./shim/node-sqlite";
 import { dispatch, getApp } from "./shim/express.js";
+import { setAlloneStatement } from "../../server/allone-seed.mjs";
 import { APK_PROFILE_ID } from "../profile/session"; // 프로필 하나 (server/db.mjs isProfileId 모양: p + 16진수 8자리)
 
 const DB_PATH = `/allone/profiles/${APK_PROFILE_ID}.db`;
@@ -76,6 +77,8 @@ async function start(): Promise<Runtime> {
     .run(APK_PROFILE_ID, "올원뱅크", dbMod.AVATARS[0], dbMod.COLORS[0], "ulocal001");
   const db = dbMod.profileDb(APK_PROFILE_ID) as unknown as DatabaseSync;
   let seeded = false;
+  // 은행 거래내역 기본 데이터 (server/allone-statement.json, 비공개 · 없으면 예시 그대로)
+  setAlloneStatement(Object.values(import.meta.glob("../../server/allone-statement.json", { eager: true, import: "default" }))[0] ?? null);
   if (!db.prepare("SELECT 1 FROM profile").get()) {
     dbMod.SEEDS[dbMod.APP].example(db, "홍길동"); // 처음 켠 앱: 예시 데이터. 바꾸는 건 🔔 관리 패널
     seeded = true;

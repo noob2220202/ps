@@ -115,9 +115,24 @@ function base(d, userName, accounts) {
   for (const row of accounts) acc.run(...row);
 }
 
+// 은행 거래내역 엑셀에서 옮긴 기본 데이터 (server/allone-statement.json — 개인 정보라 .gitignore, 저장소에는 없다).
+// 이 모듈은 파일을 읽지 않는다: APK(src/apk/local.ts)가 빌드 때 import.meta.glob 으로 같은 파일을 setAlloneStatement 로 넣는다. 안 넣으면 예시 그대로.
+//   { balance, rows: [ {at:'2026-11-26T09:17:05', name, amount(출금 음수), type:'출금'|'입금'|'체크카드'}, … 최신순 ] }
+let statement = null;
+export function setAlloneStatement(data) {
+  statement = data && Array.isArray(data.rows) && data.rows.length > 0 && Number.isFinite(data.balance) ? data : null;
+}
+
+function seedAlloneStatement(d, userName, st) {
+  base(d, userName, [["main", "main", "nh", MAIN_NAME, MAIN_NUMBER, st.balance, 0]]);
+  const tx = d.prepare("INSERT INTO transactions (account_id, at, merchant, amount, tag) VALUES ('main', ?, ?, ?, ?)");
+  for (const r of [...st.rows].reverse()) tx.run(r.at, r.name, r.amount, r.type === "체크카드" ? "#체크카드" : "#이체");
+}
+
 // 예시: 홍길동 + NH 계좌 2개(페이모아 · 카카오페이) + 다른금융 2개(KB · 케이뱅크) + 받는 분 6명 + 거래 40건
 export function seedAlloneExample(d, userName = "홍길동", now = new Date()) {
   const ago = agoFrom(now);
+  if (statement) return inTransaction(d, () => seedAlloneStatement(d, userName, statement));
   inTransaction(d, () => {
     base(d, userName, ACCOUNTS);
     const tx = d.prepare("INSERT INTO transactions (account_id, at, merchant, amount, tag, memo) VALUES (?, ?, ?, ?, ?, ?)");
