@@ -206,8 +206,8 @@ function NhCfRow({ label, value, placeholder, onChange }: { label: string; value
           }}
         >
           <svg width="16.4" height="16.4" viewBox="0 0 16 16" aria-hidden>
-            <circle cx="8" cy="8" r="8" fill="#2b343c" />
-            <path d="m5.26 5.26 5.48 5.48m0-5.48-5.48 5.48" stroke="#cbd2da" strokeWidth="1.3" />
+            <circle className="nh-cf__clear-bg" cx="8" cy="8" r="8" />
+            <path className="nh-cf__clear-x" d="m5.26 5.26 5.48 5.48m0-5.48-5.48 5.48" strokeWidth="1.3" />
           </svg>
         </button>
       )}

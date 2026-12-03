@@ -396,8 +396,8 @@ function HistoryScreen({ accountId }: { accountId: string }) {
                 <Padlock open={!hidden} />
               </button>
               <b>{a ? (hidden ? "잔액보기" : nhWon(a.balance)) : " "}</b>
-              {/* 잔액이 0원이면 [+ 채우기] (2026-10-29 녹화) */}
-              {a?.balance === 0 && !hidden && <span className="nh-hist__fill">+ 채우기</span>}
+              {/* [+ 채우기] — 2026-12-03 녹화에선 잔액과 상관없이 늘 보임 (예전 10-29 녹화는 0원일 때만) */}
+              {a && !hidden && <span className="nh-hist__fill">+ 채우기</span>}
             </div>
             <div className="nh-hist__chips">
               <button className="send" onClick={() => goLoad(`/send?from=${accountId}`)}>

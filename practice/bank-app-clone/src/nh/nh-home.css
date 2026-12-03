@@ -1,14 +1,53 @@
-/* ---------- 콕뱅크 '일반' 홈 (다크) ----------
-   녹화3(480px, 1dp = 1.25px)에서 잰 dp. 녹화의 페이지 y(상태바 포함)에서 28 을 뺀 값이 화면 top.
-   글자 top: line-height 1 일 때 한글 잉크 가운데 = top + 0.54em 로 계산 (Pretendard) */
+/* ---------- 콕뱅크 '일반' 홈 — 2026-12-03 녹화 새 모양 ----------
+   480px 영상 = 384dp (1dp = 1.25px). 화면 top = (영상 y − 35) / 1.25 (35px = 상태바).
+   글자 top: line-height 1 일 때 한글 잉크 가운데 = top + 0.54em (Pretendard).
+   색은 변수로: 기본 = 다크 (#17161b 계열), 맨 끝 html[data-theme="light"] 에서 영상(라이트) 색으로 바꿈 */
 .nh-gh-wrap {
+  --gh-bg: linear-gradient(
+    #17161b 0,
+    #1a1b22 120px,
+    #1d2230 300px,
+    #20283a 560px,
+    #212a3c 100%
+  );
+  --gh-text: #f6f7fb;
+  --gh-sub: #a7adb7;
+  --gh-chev: #7b818b;
+  --gh-card: linear-gradient(#26292f, #24272e);
+  --gh-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --gh-tab-off: rgba(255, 255, 255, 0.07);
+  --gh-tab-off-text: #8b919b;
+  --gh-strip: linear-gradient(#106c76, #12818b);
+  --gh-strip-text: #e6f6f7;
+  --gh-line: #353a43;
+  --gh-vsep: #3d434d;
+  --gh-name: #f8f9fc;
+  --gh-num: #a3abb6;
+  --gh-icon: #c3c9d2;
+  --gh-skel: linear-gradient(90deg, #2f333b, #383c45 60%, #30343c);
+  --gh-chip: rgba(255, 255, 255, 0.08);
+  --gh-chip-text: #d7dbe2;
+  --gh-chip-shadow: none;
+  --gh-add: #2c3039;
+  --gh-head: rgba(23, 22, 27, 0.82);
+  --gh-pill: #262a33;
+  --gh-pill-knob: #4a505c;
+  --gh-pill-text: #d0d6de;
+  --gh-bar: rgba(27, 27, 33, 0.86);
+  --gh-bar-line: rgba(255, 255, 255, 0.06);
+  --gh-bar-text: #8a909a;
+  --gh-bar-icon: #7a8290;
+  --gh-topbtn: #26252b;
+  --gh-topbtn-text: #d5d9df;
+  --gh-topbtn-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: #17161b;
+  background: var(--gh-bg);
 }
 .nh-gh {
-  background: #17161b;
+  background: transparent;
   scrollbar-width: none;
 }
 .nh-gh::-webkit-scrollbar {
@@ -16,116 +55,162 @@
 }
 .nh-gh__page {
   position: relative;
-  height: 1637.6px; /* 페이지 끝 1665.6 (제스처바 위) */
   flex-shrink: 0;
 }
-.nh-gh__page > *,
-.nh-gh__top > *,
-.nh-gh__fin > *,
-.nh-gh__card > *,
-.nh-gh__wcard > *,
-.nh-gh__head > * {
+.nh-gh__top,
+.nh-gh__chips,
+.nh-gh__head > *,
+.nh-gh__top > * {
   position: absolute;
 }
 /* .nh button(공용, 글자색 지정)보다 우선하도록 버튼 규칙은 .nh-gh-wrap 을 앞에 붙임 */
 :where(.nh-gh) button {
   text-align: left;
 }
-.nh-gh__pic {
-  position: absolute;
-  max-width: none;
-  pointer-events: none;
+.nh-gh svg {
+  display: block;
+  flex-shrink: 0;
 }
 
-/* ---------- 맨 위 영역: 화면 0~322.4, 위 #17161b → 아래 #30353d, 아래 모서리 24 ---------- */
+/* ---------- 맨 위 영역 (0~428.8, 바탕은 .nh-gh-wrap 그라데이션) ---------- */
 .nh-gh__top {
   left: 0;
   top: 0;
   width: 384px;
-  height: 322.4px;
-  border-radius: 0 0 24px 24px;
-  background: linear-gradient(
-    #17161b 0,
-    #17171c 22px,
-    #1c1c24 72px,
-    #23262d 152px,
-    #2b3038 242px,
-    #30353d 317px
-  );
+  height: 420px;
 }
 
-/* NH농협(20/700, 흰색) · 청록 점 · 다른금융(18/400 #a6a6b0) — 잉크 가운데 y 73.6 / 75.2 */
-.nh-gh__tabs {
-  left: 0;
-  top: 0;
-}
-.nh-gh__tabs button {
-  position: absolute;
-  white-space: nowrap;
+/* 이준영님 > (이름 18/600, 님 18/400) · 전체계좌 > (16/400) — 잉크 가운데 y 77.2 */
+.nh-gh-wrap .nh-gh__user {
+  left: 24.8px;
+  top: 67.5px;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
   line-height: 1;
   letter-spacing: -0.01em;
+  color: var(--gh-sub);
+  white-space: nowrap;
 }
-.nh-gh__tabs button:first-child {
-  left: 24px;
-  top: 65.3px;
+.nh-gh__user b {
+  font-weight: 600;
+  color: var(--gh-text);
 }
-.nh-gh__tabs button:last-child {
-  left: 101px;
-  top: 65.5px;
+.nh-gh__user .nh-gh__chev {
+  margin-left: 4px;
+  width: 18px;
+  height: 18px;
 }
-.nh-gh__tabs button.on {
-  font-size: 18.3px;
-  font-weight: 700;
-  color: #fdfdff;
-}
-.nh-gh__tabs button:not(.on) {
-  font-size: 18px;
-  font-weight: 400;
-  color: #a6a6b0;
-}
-.nh-gh__tabs button:last-child.on {
-  top: 64.9px;
-}
-.nh-gh__tabs button:first-child:not(.on) {
-  top: 65.5px;
-}
-.nh-gh__tabs i {
-  position: absolute;
-  right: -7px;
-  top: -0.5px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #0495a0;
-}
-/* 전체계좌 > (16/400 #aaafb5, 꺾쇠 #6a6e76) */
 .nh-gh-wrap .nh-gh__all {
-  left: 282.3px;
-  top: 67.4px;
+  right: 28.4px;
+  top: 68.6px;
   display: flex;
   align-items: center;
   font-size: 16px;
   line-height: 1;
   letter-spacing: -0.01em;
-  color: #aaafb5;
+  color: var(--gh-sub);
+  white-space: nowrap;
 }
 .nh-gh__chev {
-  flex-shrink: 0;
-  color: #6a6e76;
+  color: var(--gh-chev);
 }
 .nh-gh__all .nh-gh__chev {
-  margin-left: 4.6px;
+  margin-left: 5px;
 }
 
-/* 계좌 카드: x 24~360, 화면 y 100.4~280.4, 모서리 20, 1px 테 */
-.nh-gh__cards {
+/* 폴더 탭: NH농협 x 28~122 (카드에 붙음), 다른금융 124~200, + 200~277 */
+.nh-gh__ftabs {
+  left: 28px;
+  top: 108px;
+  width: 260px;
+  height: 36px;
+}
+.nh-gh-wrap .nh-gh__ftabs button {
+  position: absolute;
+  bottom: 0;
+  height: 27px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--gh-tab-off-text);
+  background: var(--gh-tab-off);
+  border-radius: 12px 12px 0 0;
+  padding-bottom: 3px;
+}
+.nh-gh-wrap .nh-gh__ftabs button:nth-child(1) {
   left: 0;
-  top: 100.4px;
-  width: 384px;
-  height: 180px;
+  width: 96px;
+}
+.nh-gh-wrap .nh-gh__ftabs button:nth-child(2) {
+  left: 96px;
+  width: 76px;
+}
+.nh-gh-wrap .nh-gh__ftabs button:nth-child(3) {
+  left: 174px;
+  width: 75.6px;
+  font-size: 15px;
+}
+.nh-gh-wrap .nh-gh__ftabs button.on {
+  height: 36px;
+  z-index: 1;
+  background: var(--gh-card-top);
+  border-radius: 16px 16px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gh-text);
+  padding-top: 0;
+}
+/* 고른 탭 오른쪽 아래: 카드로 이어지는 오목한 곡선 */
+.nh-gh__ftabs button.on::after {
+  content: "";
+  position: absolute;
+  right: -12px;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent 11.5px,
+    var(--gh-card-top) 12px
+  );
+}
+.nh-gh__ftabs button:nth-child(1).on::after {
+  right: -12px;
+}
+.nh-gh__ftabs button:nth-child(2).on::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent 11.5px,
+    var(--gh-card-top) 12px
+  );
+}
+
+/* 계좌 카드: x 28~354.4, y 142~320.8, 모서리 16 (NH 탭 쪽 왼쪽 위는 각짐) */
+.nh-gh__card {
+  left: 28px;
+  top: 142px;
+  width: 326.4px;
+  height: 178.8px;
+  border-radius: 0 16px 16px 16px;
+  background: var(--gh-card);
+  box-shadow: var(--gh-card-shadow);
+  overflow: hidden;
+}
+.nh-gh__card--other {
+  border-radius: 16px;
+}
+.nh-gh__cards {
   display: flex;
-  gap: 13px;
-  padding: 0 24px;
+  width: 100%;
+  height: 100%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -133,30 +218,29 @@
 .nh-gh__cards::-webkit-scrollbar {
   display: none;
 }
-.nh-gh__cards > .nh-gh__card {
+.nh-gh__acc {
   position: relative;
-  flex: 0 0 336px;
-  scroll-snap-align: center;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
 }
-.nh-gh__card {
-  height: 180px;
-  border-radius: 20px;
-  background: linear-gradient(#262c36, #29313a);
-  box-shadow: inset 0 0 0 1px #343a43;
+.nh-gh__acc > * {
+  position: absolute;
 }
-.nh-gh__card-icon {
-  left: 19px;
-  top: 16.5px;
-  width: 29px;
-  height: 29px;
+.nh-gh__acc-icon {
+  left: 21.6px;
+  top: 25.6px;
+  width: 24px;
+  height: 24px;
 }
-.nh-gh__card-icon .nh-img {
+.nh-gh__acc-icon .nh-img,
+.nh-gh__acc-icon img {
   display: block;
 }
-/* 계좌 이름 18/600 + ⌄ (11.2 × 7.2, #aeb3bd) */
+/* 자립예탁금 ⌄ 18/600 */
 .nh-gh-wrap .nh-gh__name {
-  left: 52.6px;
-  top: 23.9px;
+  left: 53.6px;
+  top: 24.3px;
   display: flex;
   align-items: center;
   font-size: 18px;
@@ -164,492 +248,264 @@
   line-height: 1;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  color: #fbffff;
+  color: var(--gh-name);
 }
 .nh-gh__schev {
-  flex-shrink: 0;
   margin-left: 3px;
-  color: #aeb3bd;
+  color: var(--gh-icon);
+}
+.nh-gh__more {
+  left: 291.6px;
+  top: 23.8px;
+  color: var(--gh-icon);
 }
 .nh-gh__num {
-  left: 51.8px;
-  top: 50.1px;
-  font-size: 14.65px;
+  left: 53.6px;
+  top: 55px;
+  display: flex;
+  align-items: center;
+  font-size: 14.2px;
   line-height: 1;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  color: #a3acb7;
+  color: var(--gh-num);
 }
-.nh-gh-wrap .nh-gh__refresh {
-  left: 259.2px;
-  top: 20.4px;
-  width: 24px;
-  height: 24px;
-  color: #ccd1d9;
+.nh-gh-wrap .nh-gh__copy {
+  margin: -4px 0 -4px 5px;
+  color: var(--gh-num);
 }
-.nh-gh__refresh svg,
-.nh-gh__lock svg {
-  display: block;
-}
-.nh-gh__more {
-  left: 301.2px;
-  top: 23.4px;
-  width: 4px;
-  height: 18px;
-  color: #9196a0;
-}
-.nh-gh__more svg {
-  display: block;
-}
-/* 잔액 24/700 + 🔒 버튼(32 × 32, 모서리 10, #3c444d) — 묶음이 카드 가운데 */
+/* 🔓 2원 ↻ — 가운데 y 102 */
 .nh-gh__bal {
   left: 0;
   right: 0;
-  top: 80.8px;
+  top: 86px;
+  height: 32px;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 9.6px;
-  height: 32px;
+  gap: 4px;
 }
 .nh-gh__bal b {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: #fcffff;
-  cursor: pointer;
-}
-.nh-gh-wrap .nh-gh__lock {
-  width: 30.4px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: #3c444d;
-  color: #ced6df;
-}
-.nh-gh__line {
-  left: 22px;
-  right: 22px;
-  top: 127.2px;
-  height: 1px;
-  background: #343d48;
-}
-.nh-gh-wrap .nh-gh__act {
-  top: 141.5px;
-  width: 140px;
-  text-align: center !important;
-  font-size: 19px;
+  font-size: 23px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.01em;
-  color: #f9fcff;
+  color: var(--gh-name);
+  cursor: pointer;
 }
-.nh-gh__act--hist {
-  left: 17.6px;
+.nh-gh-wrap .nh-gh__lock,
+.nh-gh-wrap .nh-gh__refresh {
+  color: var(--gh-icon);
 }
-.nh-gh__act--send {
-  left: 177.2px;
+.nh-gh-wrap .nh-gh__lock {
+  margin-top: -2px;
 }
-.nh-gh__vsep {
-  left: 168.2px;
-  top: 147px;
-  width: 0.8px;
-  height: 10.4px;
-  background: #363e47;
+.nh-gh__line {
+  left: 21.6px;
+  right: 20px;
+  top: 128.8px;
+  height: 1px;
+  background: var(--gh-line);
 }
-.nh-gh__card--skel {
-  background: #262c36;
+/* ATM | 거래내역 | 송금 — 17/600, 가운데 y 152.8, 세로선 x 109.6 / 216.8 */
+.nh-gh__acts {
+  left: 1.6px;
+  right: 1.6px;
+  top: 130px;
+  height: 46px;
+  display: flex;
+  align-items: center;
 }
-.nh-gh__card--empty {
-  left: 24px;
-  top: 100.4px;
-  width: 336px;
+.nh-gh-wrap .nh-gh__acts button {
+  flex: 1;
+  height: 100%;
+  text-align: center;
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--gh-name);
+}
+.nh-gh__acts i {
+  flex: 0 0 1px;
+  height: 14px;
+  background: var(--gh-vsep);
+}
+
+/* 불러오는 중 */
+.nh-gh__skel {
+  display: block;
+  border-radius: 8px;
+  background: var(--gh-skel);
+  background-size: 200% 100%;
+  animation: nh-gh-skel 1.2s linear infinite;
+}
+@keyframes nh-gh-skel {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.nh-gh__skel--icon {
+  left: 21.6px;
+  top: 24.4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.nh-gh__skel--name {
+  left: 53.6px;
+  top: 24.4px;
+  width: 100.8px;
+  height: 24px;
+}
+.nh-gh__skel--num {
+  left: 53.6px;
+  top: 53.2px;
+  width: 176px;
+  height: 18.4px;
+}
+.nh-gh__skel--bal {
+  left: 21.6px;
+  top: 84.4px;
+  width: 284.8px;
+  height: 31.2px;
+}
+.nh-gh__skel--user {
+  width: 70px;
+  height: 20px;
+}
+.nh-gh__skel-sep {
+  left: 162.7px;
+  top: 146px;
+  width: 1px;
+  height: 14px;
+  background: var(--gh-vsep);
+}
+
+/* 다른금융·오류·빈 계좌 */
+.nh-gh__empty {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 16px;
 }
-.nh-gh__card--empty > * {
-  position: static;
-}
-.nh-gh__card--empty p {
+.nh-gh__empty p {
   margin: 0;
   text-align: center;
   font-size: 16px;
   line-height: 1.45;
-  color: #c3cad3;
+  color: var(--gh-num);
 }
-.nh-gh-wrap .nh-gh__card--empty button {
+.nh-gh-wrap .nh-gh__empty button {
   height: 36px;
   padding: 0 16px;
   border-radius: 18px;
-  background: #3c444d;
+  background: var(--gh-chip);
   font-size: 15px;
-  color: #f6f7fb;
+  color: var(--gh-name);
 }
 
-/* 등록계좌 (16/400 #9fa7b0, 밑줄) · 청록 ⌄ (19.2 × 7.2) · n/전체 */
-.nh-gh-wrap .nh-gh__reg {
-  left: 24px;
-  top: 294.4px;
-  font-size: 16px;
+/* 청록 띠: 카드 밑 y ~356.8, 모서리 20. 글자 가운데 y 338 */
+.nh-gh__strip {
+  left: 28px;
+  top: 290px;
+  width: 326.4px;
+  height: 66.8px;
+  border-radius: 0 0 20px 20px;
+  background: var(--gh-strip);
+  display: flex;
+  align-items: center;
+  padding: 30.8px 0 0 16.4px;
+  color: var(--gh-strip-text);
+  font-size: 14.4px;
   line-height: 1;
   letter-spacing: -0.01em;
-  color: #9fa7b0;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3.2px;
 }
-.nh-gh__regchev {
-  left: 181.7px;
-  top: 297.8px;
-  color: #13909c;
+.nh-gh-wrap .nh-gh__strip button {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  color: var(--gh-strip-text);
+}
+.nh-gh-wrap .nh-gh__arrow {
+  width: 16px;
+  justify-content: center;
 }
 .nh-gh__count {
-  right: 24.8px;
-  top: 292.8px;
-  font-size: 16px;
-  line-height: 1;
-  color: #8b929b;
+  margin: 0 6px 0 7px;
+  white-space: nowrap;
 }
-.nh-gh__count b,
-.nh-gh__kokcount b,
-.nh-gh__pager b {
-  font-weight: 500;
-  color: #fbfaff;
+.nh-gh-wrap .nh-gh__reg {
+  margin-left: 6px;
+}
+.nh-gh-wrap .nh-gh__reg:first-child {
+  margin-left: -2.8px;
+  gap: 5px;
+  white-space: nowrap;
 }
 
-/* ---------- 콕추천 ---------- */
-.nh-gh__h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: #fff;
-}
-.nh-gh__h2--kok {
-  left: 24px;
-  top: 344.5px;
-}
-.nh-gh__kokcount {
-  right: 24.8px;
-  top: 346.4px;
-  font-size: 16px;
-  line-height: 1;
-  color: #8b8a90;
-}
-/* 카드 248 × 104.6, 사이 16, 가운데 카드 x 68. 흰 바탕, 모서리 20 */
-.nh-gh__rec {
+/* 바로가기 칩: y 371.2~406.8, x 14.8 부터, 사이 4.8. + 동그라미 지름 40 (x 327~367) */
+.nh-gh__chips {
   left: 0;
-  top: 382.4px;
+  top: 369.4px;
   width: 384px;
-  height: 116.4px;
+  height: 40px;
+}
+.nh-gh__chips-row {
   display: flex;
-  gap: 16px;
-  padding: 0 68px;
+  gap: 4.8px;
+  height: 100%;
+  align-items: center;
+  padding: 0 70px 0 14.8px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 68px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 92px), transparent calc(100% - 44px));
+  mask-image: linear-gradient(90deg, #000 calc(100% - 92px), transparent calc(100% - 44px));
   scrollbar-width: none;
 }
-.nh-gh__rec::-webkit-scrollbar {
+.nh-gh__chips-row::-webkit-scrollbar {
   display: none;
 }
-.nh-gh__reccard {
-  position: relative;
-  flex: 0 0 248px;
-  height: 116.4px;
-  scroll-snap-align: start;
-  clip-path: inset(5.9px 0 round 20px);
-  transition: clip-path 200ms ease;
-}
-.nh-gh__reccard.on {
-  clip-path: inset(0 0 round 20px);
-}
-.nh-gh__reccard::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #fff;
-}
-.nh-gh__reccard > b,
-.nh-gh__reccard > span,
-.nh-gh__reccard > em {
-  position: absolute;
-}
-.nh-gh__reccard > b {
-  left: 20px;
-  top: 23.4px;
-  font-size: 18.5px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: #1d1e21;
-  white-space: nowrap;
-}
-.nh-gh__reccard > span {
-  left: 21px;
-  top: 52.2px;
-  font-size: 15.6px;
-  line-height: 21.2px;
-  letter-spacing: -0.01em;
-  color: #7d848c;
-  white-space: nowrap;
-  z-index: 1;
-}
-.nh-gh__ad {
-  right: 14px;
-  top: 12px;
-  padding: 0 2px;
-  border: 1px solid #c9ccd2;
-  border-radius: 4px;
-  font-size: 9px;
-  font-style: normal;
-  line-height: 11px;
-  color: #b8bcc3;
-}
-
-/* ---------- 광고 배너: x 24~360, 화면 y 519.2~661.6 (페이지 547.2~689.6), 모서리 22, 흰색. 3초마다 왼쪽으로 ---------- */
-.nh-gh__banner {
-  left: 24px;
-  top: 519.2px;
-  width: 336px;
-  height: 142.4px;
-  border-radius: 22px;
-  background: #fff;
-  overflow: hidden;
-}
-.nh-gh__banner-track {
-  display: flex;
-  height: 100%;
-  transition: transform 420ms cubic-bezier(0.3, 0, 0.2, 1);
-}
-.nh-gh__banner-item {
-  position: relative;
-  flex: 0 0 100%;
-  height: 100%;
-}
-.nh-gh__banner-item > span,
-.nh-gh__banner-item > b,
-.nh-gh__banner-item > em {
-  position: absolute;
-  white-space: nowrap;
-}
-.nh-gh__banner-cat {
-  left: 21.6px;
-  top: 24.5px;
-  font-size: 15.4px;
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-.nh-gh__banner-item > b {
-  left: 21.6px;
-  top: 45px;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: -0.01em;
-  color: #2a2e35;
-}
-.nh-gh__banner-item > .nh-gh__link {
-  left: 21.6px;
-  top: 103.5px;
-  font-size: 16.8px;
-}
-.nh-gh__link {
-  display: flex;
-  align-items: center;
-  font-size: 15px;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: #6b6e75;
-  white-space: nowrap;
-}
-.nh-gh__link .nh-gh__chev {
-  margin-left: -1px;
-  color: #9a9da4;
-}
-.nh-gh__ad--banner {
-  right: 14px;
-  top: 14.4px;
-}
-
-/* n/9 ⏸ (가운데) · 전체보기 > */
-.nh-gh__pager {
-  left: 171.8px;
-  top: 678.1px;
-  display: flex;
-  align-items: center;
-  font-size: 16px;
-  line-height: 1;
-  color: #8b8a90;
-}
-.nh-gh-wrap .nh-gh__pager button {
-  margin: -3.2px 0 0 7.4px;
-  color: #737277;
-}
-.nh-gh__pager svg {
-  display: block;
-}
-.nh-gh-wrap .nh-gh__seeall {
-  right: 33.8px;
-  top: 674.3px;
-  display: flex;
-  align-items: center;
-  font-size: 16px;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: #a3a6af;
-}
-.nh-gh__seeall .nh-gh__chev {
-  margin: 0 -6.4px 0 4.4px;
-  color: #5d6067;
-}
-
-/* ---------- 금융상품·마이데이터: 페이지 739.2 부터 바탕 #1e2732 ---------- */
-.nh-gh__fin {
-  left: 0;
-  top: 711.2px;
-  width: 384px;
-  height: 926.4px;
-  background: #1e2732;
-}
-.nh-gh__fin > .nh-gh__h2 {
-  left: 24px;
-}
-.nh-gh__wcard {
-  left: 24px;
-  width: 336px;
-  border-radius: 22px;
-  background: #fff;
-  overflow: hidden;
-}
-.nh-gh__wcard > b,
-.nh-gh__wcard > span {
-  white-space: nowrap;
-  letter-spacing: -0.01em;
-  line-height: 1;
-}
-.nh-gh__wcard > b {
-  font-weight: 500;
-  color: #1c1e22;
-}
-.nh-gh__wcard > span {
-  color: #74767c;
-}
-/* 농협 생활 백서: 페이지 800.8~900.8 */
-.nh-gh__notice {
-  top: 61.6px;
-  height: 100px;
-}
-.nh-gh__notice > b {
-  left: 80px;
-  top: 19.7px;
-  font-size: 16.2px;
-}
-.nh-gh__notice > span {
-  left: 79.6px;
-  top: 45.7px;
-  font-size: 14.6px;
-}
-/* 적금 카드 (점 4개 = 4장, 손으로 넘김): 페이지 920.8~1124.8 */
-.nh-gh__savings {
-  left: 0;
-  top: 181.6px;
-  width: 384px;
-  height: 204px;
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.nh-gh__savings::-webkit-scrollbar {
-  display: none;
-}
-.nh-gh__saving {
-  position: relative;
-  flex: 0 0 336px;
-  height: 204px;
-  margin: 0 24px;
-  scroll-snap-align: center;
-}
-.nh-gh__saving > span:first-child {
-  left: 20.8px;
-  top: 20.4px;
+.nh-gh-wrap .nh-gh__chips-row button {
+  flex-shrink: 0;
+  height: 35.6px;
+  padding: 0 11.6px;
+  border-radius: 17.8px;
+  background: var(--gh-chip);
+  box-shadow: var(--gh-chip-shadow);
   font-size: 14.4px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--gh-chip-text);
+  white-space: nowrap;
 }
-.nh-gh__saving > b {
-  left: 20.8px;
-  top: 48.1px;
-  font-size: 18px;
-  line-height: 21.6px;
-}
-.nh-gh__saving-name {
-  left: 20.8px;
-  top: 104px;
-  font-size: 14.9px;
-}
-/* 점: 지름 7.2, 사이 2.8 — 지금 장 #aaaebb 채움, 나머지 #4a535e 테 */
-.nh-gh__dots {
-  left: 172.8px;
-  top: 402.4px;
-  display: flex;
-  gap: 2.8px;
-}
-.nh-gh__dots i {
-  position: static;
-  width: 7.2px;
-  height: 7.2px;
+.nh-gh-wrap .nh-gh__chips-add {
+  position: absolute;
+  right: 17px;
+  top: 0;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #4a535e;
-}
-.nh-gh__dots i.on {
-  background: #aaaebb;
-  box-shadow: none;
-}
-/* 타일 162 × 123.4 (사이 12), 페이지 1173.6 / 1309.6 */
-.nh-gh__tile {
-  width: 162px;
-  height: 123.4px;
-}
-.nh-gh__tile > span {
-  left: 21.6px;
-  top: 25.2px;
-  font-size: 15.4px;
-  color: #808186;
-}
-.nh-gh__tile > b {
-  left: 20.8px;
-  top: 48.6px;
-  font-size: 17.3px;
-}
-/* 마이데이터 카드: 페이지 1493.6~1612 */
-.nh-gh__mydata {
-  top: 754.4px;
-  height: 118.4px;
-}
-.nh-gh__mydata > span:first-child {
-  left: 20.8px;
-  top: 23.8px;
-  font-size: 15.5px;
-}
-.nh-gh__mydata > b {
-  left: 21.6px;
-  top: 47.8px;
-  font-size: 18.5px;
-}
-.nh-gh__mydata > .nh-gh__link {
-  left: 22.4px;
-  top: 79.8px;
-  font-size: 15.5px;
-  color: #7a7c82;
+  background: var(--gh-add);
+  box-shadow: var(--gh-chip-shadow);
+  color: var(--gh-name);
 }
 
-/* ---------- 위 고정 줄 (큰글·아이콘) + 접힌 계좌 ---------- */
+/* 아래 흰 판 (NhHomeFeed): 흐름 배치. 영상: 판 위 끝 y 571px → 428.8dp */
+.nh-gh__page > .nh-gh__feed {
+  position: relative;
+  margin-top: 428.8px;
+}
+
+/* ---------- 위 고정 줄 (큰글·아이콘): 높이 48, 내리면 반투명 흐림 바탕 ---------- */
 .nh-gh__head {
   position: absolute;
   left: 0;
@@ -658,185 +514,82 @@
   height: 48px;
   z-index: 5;
   pointer-events: none;
+  transition: background-color 160ms ease;
 }
 .nh-gh__head > * {
   pointer-events: auto;
 }
 .nh-gh__head--scrolled {
-  background: #17161b;
+  background: var(--gh-head);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
-.nh-gh__head--collapsed {
-  height: 217px;
-  background: none;
-}
-/* 큰글: 알약 x 24~92, y 12~37.6 (#1f2833), 동그라미 22.4 (#3d4a59), 글자 15/500 #d0d8e1 */
+/* 큰글: 알약 x 24.8~92, y 11.2~36.8, 동그라미 22 */
 .nh-gh-wrap .nh-gh__big {
-  left: 25.6px;
-  top: 11.6px;
-  width: 56px;
-  height: 26px;
-  border-radius: 13px;
-  background: #1f2833;
+  left: 24.8px;
+  top: 11.2px;
+  width: 67.2px;
+  height: 25.6px;
+  border-radius: 12.8px;
+  background: var(--gh-pill);
   font-size: 15px;
   font-weight: 500;
-  line-height: 21.2px;
-  padding-left: 28.4px;
-  color: #d0d8e1;
+  line-height: 25.6px;
+  padding-left: 29.6px;
+  letter-spacing: -0.01em;
+  color: var(--gh-pill-text);
   white-space: nowrap;
 }
 .nh-gh__big i {
   position: absolute;
-  left: 1.6px;
+  left: 1.8px;
   top: 1.8px;
-  width: 22.4px;
-  height: 22.4px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #3d4a59;
+  background: var(--gh-pill-knob);
   transition: transform 160ms ease;
 }
-.nh-gh__big.on {
+.nh-gh-wrap .nh-gh__big.on {
   background: #0b8f99;
+  color: #fff;
 }
 .nh-gh__big.on i {
   background: #fff;
 }
 .nh-gh-wrap .nh-gh__icon {
-  top: 12px;
+  top: 12.8px;
   width: 24px;
   height: 24px;
-  color: #fbfbff;
+  color: var(--gh-text);
 }
 .nh-gh__icon svg {
   display: block;
 }
-.nh-gh__icon--my {
-  left: 214.6px;
-  top: 11px;
-  width: 26px;
-  height: 26px;
-}
-.nh-gh__icon--my svg {
-  width: 26px;
-  height: 26px;
-}
 .nh-gh__icon--search {
-  left: 256.8px;
+  left: 255px;
 }
 .nh-gh__icon--bell {
-  left: 296px;
+  left: 295px;
 }
-.nh-gh-wrap .nh-gh__icon--menu {
-  left: 336px;
-  color: #ebecf1;
-}
-
-/* 접힌 계좌: 바탕(화면 0~217, 아래 모서리 24) + 카드 x 24~360, y 60~172 + 청록 ⌄ */
-.nh-gh__mini {
-  left: 0;
-  top: 0;
-  width: 384px;
-  height: 217px;
-  border-radius: 0 0 24px 24px;
-  background: linear-gradient(
-    #17161b 0,
-    #1a1c24 48px,
-    #22262e 120px,
-    #28323a 217px
-  );
-  animation: nh-gh-mini 180ms ease-out both;
-}
-@keyframes nh-gh-mini {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-}
-.nh-gh__mini > * {
-  position: absolute;
-}
-.nh-gh__minicard {
-  left: 24px;
-  top: 60px;
-  width: 336px;
-  height: 112px;
-  border-radius: 20px;
-  background: linear-gradient(#292d36, #262e37);
-  box-shadow: inset 0 0 0 1px #343a43;
-}
-.nh-gh__minicard > * {
-  position: absolute;
-}
-.nh-gh__mini-icon {
-  left: 19px;
-  top: 16.1px;
-}
-.nh-gh__mini-icon .nh-img {
-  display: block;
-}
-.nh-gh-wrap .nh-gh__mini-num {
-  left: 53px;
-  top: 24.6px;
-  display: flex;
-  align-items: center;
-  font-size: 16px;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: #c9d0d8;
-  white-space: nowrap;
-}
-.nh-gh__mini-num .nh-gh__schev {
-  margin-left: 2px;
-  color: #9ea7b1;
-}
-.nh-gh__more--mini {
-  left: 301.2px;
-  top: 23px;
-}
-.nh-gh__mini-bal {
-  left: 0;
-  right: 0;
-  top: 57.8px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 7.2px;
-  height: 26.4px;
-}
-.nh-gh__mini-bal b {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-}
-/* 송금: 52.4 × 26.4, 모서리 10, 카드보다 살짝 어두운 #232a34 */
-.nh-gh-wrap .nh-gh__mini-bal button {
-  height: 26.4px;
-  padding: 0 10.6px;
-  border-radius: 10px;
-  background: #232a34;
-  font-size: 17px;
-  line-height: 26.4px;
-  color: #d4dde7;
-}
-.nh-gh__minichev {
-  left: 182.5px;
-  top: 191.6px;
-  color: #13909c;
+.nh-gh__icon--menu {
+  left: 335px;
 }
 
-/* ---------- 아래 탭바: 화면 743~810.3, 위 모서리 20, #14171e. 아이콘 20dp 회색(마스크), 글자 14/500 #6a6f79 ---------- */
+/* ---------- 아래 탭바: 높이 66, 반투명 흐림. 내리면 숨고 올리면 나옴 ---------- */
 .nh-gh__tabbar {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 384px;
-  height: 67.3px;
+  height: 66px;
   z-index: 4;
   display: flex;
   padding: 0 8.6px;
-  border-radius: 20px 20px 0 0;
-  background: #15171e;
-  box-shadow: 0 -0.8px 0 #262f3a;
+  background: var(--gh-bar);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 -0.5333px 0 var(--gh-bar-line);
   transition: transform 220ms ease;
 }
 .nh-gh__tabbar--hide {
@@ -848,37 +601,38 @@
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  color: #6a6f79;
+  color: var(--gh-bar-text);
   text-align: center;
-  padding-top: 27.2px;
+  padding-top: 26px;
   line-height: 1;
 }
 .nh-gh__tabbar i {
   position: absolute;
   left: 50%;
-  top: 9.6px;
-  width: 26.4px;
-  height: 25.6px;
-  margin-left: -13.2px;
-  background: #6a7282;
+  top: 9px;
+  width: 24px;
+  height: 23.2px;
+  margin-left: -12px;
+  background: var(--gh-bar-icon);
   -webkit-mask: var(--m) center / 100% 100% no-repeat;
   mask: var(--m) center / 100% 100% no-repeat;
 }
 
-/* ↑ 맨 위로: 지름 51, 화면 x 309~360, y 720~771, #17171b + 옅은 빛 */
+/* ↑ 맨 위로: 지름 51, 가운데 영상 (417, 890) → x 308~359, 화면 아래에서 탭바 위로.
+   탭바가 숨어도 자리는 그대로 (영상2: 끝에서 '홈 화면 변경하기' 오른쪽) */
 .nh-gh-wrap .nh-gh__top-btn {
   position: absolute;
-  left: 309px;
-  top: 720px;
+  left: 308px;
+  bottom: 128px;
   width: 51px;
   height: 51px;
   z-index: 4;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #17171b;
-  box-shadow: 0 0 14px rgba(150, 160, 175, 0.18);
-  color: #c5c9d0;
+  background: var(--gh-topbtn);
+  box-shadow: var(--gh-topbtn-shadow);
+  color: var(--gh-topbtn-text);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease;
@@ -886,4 +640,63 @@
 .nh-gh__top-btn.on {
   opacity: 1;
   pointer-events: auto;
+}
+
+/* ---------- 다크 전용 보조 변수 ---------- */
+.nh-gh-wrap {
+  --gh-card-top: #26292f;
+}
+
+/* ---------- 라이트 (영상 색) ---------- */
+html[data-theme="light"] .nh-gh-wrap {
+  --gh-bg:
+    radial-gradient(
+      120% 60% at 100% 62%,
+      rgba(178, 208, 252, 0.95) 0,
+      rgba(190, 216, 253, 0.6) 40%,
+      rgba(200, 225, 253, 0) 75%
+    ),
+    linear-gradient(
+      #bff6fe 0,
+      #c4f6fe 80px,
+      #d6f6fc 150px,
+      #e4f6f9 250px,
+      #e0f3fd 380px,
+      #d4ebfe 500px,
+      #cfe6fe 100%
+    );
+  --gh-text: #1a1f24;
+  --gh-sub: #3d464c;
+  --gh-chev: #5c656b;
+  --gh-card: linear-gradient(#f3fafd, #eaf4fb);
+  --gh-card-top: #f3fafd;
+  --gh-card-shadow: 0 3px 12px rgba(40, 90, 130, 0.14);
+  --gh-tab-off: rgba(255, 255, 255, 0.42);
+  --gh-tab-off-text: #5e6b72;
+  --gh-strip: linear-gradient(#2f9aa6, #3aadb7 40%);
+  --gh-strip-text: #ffffff;
+  --gh-line: #dde7ee;
+  --gh-vsep: #d3dde4;
+  --gh-name: #1a1f24;
+  --gh-num: #4d575d;
+  --gh-icon: #4a5359;
+  --gh-skel: linear-gradient(90deg, #fbfdfe, #e7edf2 50%, #fbfdfe);
+  --gh-chip: rgba(255, 255, 255, 0.45);
+  --gh-chip-text: #2c3338;
+  --gh-chip-shadow: 0 1px 4px rgba(60, 100, 150, 0.1);
+  --gh-add: #eef5ff;
+  --gh-head: rgba(250, 251, 255, 0.9);
+  --gh-pill: rgba(238, 244, 249, 0.75);
+  --gh-pill-knob: #fff;
+  --gh-pill-text: #2c3338;
+  --gh-bar: rgba(255, 255, 255, 0.9);
+  --gh-bar-line: rgba(0, 0, 0, 0.04);
+  --gh-bar-text: #5f666e;
+  --gh-bar-icon: #6f7880;
+  --gh-topbtn: #fff;
+  --gh-topbtn-text: #3a3f46;
+  --gh-topbtn-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+}
+html[data-theme="light"] .nh-gh__big i {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }

@@ -34,6 +34,7 @@
   height: 30px;
   margin-top: 23.73px;
   padding-right: 25.03px;
+  background: var(--nh-bg);
 }
 .nh-accts__lock {
   width: 30px;
@@ -85,7 +86,7 @@
 .nh-accts__chips {
   display: flex;
   gap: 8px;
-  margin: 21.74px 24px 0 0;
+  margin: 26.27px 24px 0 0;
   padding-left: 24px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -131,7 +132,7 @@
   flex: 1 0 auto !important;
   display: flex;
   flex-direction: column;
-  margin-top: 50.4px; /* 187.47 → 237.87 */
+  margin-top: 24px; /* 칩 아래 26.4(위 묶음) + 24 = 50.4 (녹화2 21.0초: 칩 아래 297px → 판 위 360px @480) */
   padding-bottom: 32px;
   background: var(--nh-bg);
 }
@@ -324,6 +325,9 @@
 /* 카드 섹션: 머리 가운데 → '콕에 등록된 계좌 보기' 위까지 44.8 (녹화2 38.44: 글자 y 889 → 버튼 945 px@480) */
 .nh-asec--card {
   padding-bottom: 7.87px;
+}
+.nh-asec--card:has(.nh-asec__body) {
+  padding-bottom: 24.8px; /* 녹화2 23.0초: 빈 카드 아래 → 버튼 위 32.8 */
 }
 .nh-asec__q {
   margin-left: 6px;
@@ -721,4 +725,168 @@
 .nh-acard__icon.nh-account-icon--logo {
   top: 49px;
   left: 13px;
+}
+
+/* ---------- 2026-12-03 개편 (녹화2 21.0~24.0초) ---------- */
+/* 위 묶음: NH농협|다른금융 탭 + 총액 + 칩. 내리면 탭·총액은 밀려 올라가고 칩 줄만 헤더 밑 4.8 에 붙음
+   (top = −(칩 위 126.4 − 4.8)). 붙으면 칩 아래 26.4 까지 흰 막대 + 아래 그림자 (y 178–190px@480) */
+.nh-accts__top {
+  position: sticky;
+  top: -121.6px;
+  z-index: 3;
+  padding-bottom: 26.4px;
+  background: var(--nh-bg);
+  transition: box-shadow 0.15s;
+}
+.nh-accts__top.other {
+  position: relative;
+  top: 0;
+}
+.nh-accts__top.stuck {
+  box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.35);
+}
+/* 탭: 왼쪽 24–184 / 192–352, 글자 17/500 가운데(줄 위+22), 아래 2dp 밑줄 + 전폭 0.8dp 구분선 (y 149.4–152 / 152px@480) */
+.nh-accts__tabs {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  height: 46.4px;
+  padding: 0 32px 0 24px;
+}
+.nh-accts__tabs::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.8px;
+  background: var(--nh-line);
+}
+.nh-accts .nh-accts__tabs button {
+  position: relative;
+  flex: 1;
+  height: 45.6px;
+  padding-bottom: 1.2px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #6f7782 !important;
+}
+.nh-accts .nh-accts__tabs button.on {
+  color: #e4e7ec !important;
+}
+.nh-accts__tabs button.on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #cdd2d8;
+}
+
+/* [+ 채우기]: 카드 왼쪽+254.4, 위+140, 68 × 28.8, 반경 8, 0.5dp 테두리, 15/500 — 잔액은 그 왼쪽 15.2 (녹화2 21.0초) */
+.nh-acard__bal.with-fill {
+  right: 94.9px;
+}
+.nh-acard__fill {
+  position: absolute;
+  left: 254.4px;
+  top: 140px;
+  width: 68.8px;
+  height: 28.8px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 0.5333px var(--nh-outline-btn);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #cdd2d8 !important;
+}
+.nh-accts__secs.narrow .nh-acard__fill {
+  top: 82.1px;
+}
+/* 카드 아래 가운데 손잡이 (89.6 × 16, 카드 아랫변에서 내려옴) */
+.nh-acard__handle {
+  position: absolute;
+  left: 50%;
+  bottom: -16.6px;
+  translate: -50% 0;
+  width: 89.6px;
+  height: 17.6px;
+  padding: 0;
+  z-index: 1;
+}
+.nh-acard__handle svg {
+  display: block;
+}
+.nh-acard__handle-bg {
+  fill: var(--nh-bg);
+}
+.nh-acard__handle-line {
+  stroke: var(--nh-outline);
+  stroke-width: 0.8; /* 비스듬한 선은 0.5dp 로는 흐려 보임 */
+}
+.nh-acard__handle-eq {
+  fill: #8b939e;
+}
+.nh-acard__shop {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 0.8px;
+}
+/* 카드 섹션의 빈 카드: 링크 없이 낮음 */
+.nh-asec--card .nh-acard--empty {
+  height: 123.2px;
+}
+/* 다른금융 탭 */
+.nh-accts__other {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 32px;
+}
+.nh-accts__other > p {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--nh-sub);
+}
+.nh-accts__other .nh-acard--empty {
+  height: 123.2px;
+}
+.nh-accts__other .nh-accts__reg {
+  margin: 24px 0 0;
+}
+
+html[data-theme="light"] .nh-accts .nh-accts__tabs button {
+  color: #838a94 !important;
+}
+html[data-theme="light"] .nh-accts .nh-accts__tabs button.on {
+  color: #101010 !important;
+}
+html[data-theme="light"] .nh-accts__tabs button.on::after {
+  background: #101010;
+}
+html[data-theme="light"] .nh-accts__tabs::after {
+  background: #e5e6eb;
+}
+html[data-theme="light"] .nh-accts__top.stuck {
+  box-shadow: 0 6px 8px -3px rgba(0, 0, 0, 0.07);
+}
+html[data-theme="light"] .nh-accts .nh-accts__chips button.on {
+  background: #3d4a59;
+  color: #fff !important;
+}
+html[data-theme="light"] .nh-acard__fill {
+  color: #3c4450 !important;
+}
+html[data-theme="light"] .nh-acard__handle-eq {
+  fill: #4a5360;
+}
+/* 켜진 토글(넓게·포함): 라이트는 청록 + 흰 글자 (공용 라이트 규칙이 꺼짐 색으로 덮어서 우선순위를 올림) */
+html[data-theme="light"] .nh-accts .nh-switch.on {
+  background: var(--nh-purple);
+}
+html[data-theme="light"] .nh-accts .nh-switch.on span {
+  color: #fff;
 }

@@ -281,3 +281,26 @@
 .phone:has(.nh-dn) .nh-loading--phone {
   animation: nh-fade 200ms linear 20ms backwards;
 }
+.nh-cf__clear-bg {
+  fill: #2b343c;
+}
+.nh-cf__clear-x {
+  stroke: #cbd2da;
+}
+
+/* ---------- 라이트 (영상1 27.2초) ---------- */
+/* 출금계좌 상자: 옅은 청록 #ebf6f7 (라이트 강조색 청록 계열) */
+html[data-theme="light"] .nh-cf__from {
+  background: #ebf6f7;
+}
+html[data-theme="light"] .nh-cf .nh-cf__from dt {
+  color: #46505b;
+}
+/* ⓧ: 연회색 원 #e5e5ed + 진회색 × #414959 (조금 더 굵게) */
+html[data-theme="light"] .nh-cf__clear-bg {
+  fill: #e5e5ed;
+}
+html[data-theme="light"] .nh-cf__clear-x {
+  stroke: #414959;
+  stroke-width: 1.7px;
+}

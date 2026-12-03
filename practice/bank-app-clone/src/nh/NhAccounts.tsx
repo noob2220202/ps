@@ -1,4 +1,11 @@
-import { useCallback, useState, type MouseEvent, type UIEvent } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type UIEvent,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { api, paths } from "../api/endpoints";
@@ -176,8 +183,16 @@ const SECTIONS: { key: SecKey; title: string; chip: string; shop?: string }[] =
     { key: "card", title: "카드", chip: "카드" },
   ];
 
-// 빈 섹션: 흰 공(점 3개가 하나씩 나타남) + '계좌를 찾을 수 없어요.' + 상품 링크
-function EmptyCard({ shop, onShop }: { shop: string; onShop: () => void }) {
+// 빈 섹션: 흰 공(점 3개가 하나씩 나타남) + '계좌를 찾을 수 없어요.' + 밑줄 상품 링크 (카드 섹션은 '카드를 찾을 수 없어요.'만)
+function EmptyCard({
+  text = "계좌를 찾을 수 없어요.",
+  shop,
+  onShop,
+}: {
+  text?: string;
+  shop?: string;
+  onShop?: () => void;
+}) {
   return (
     <div className="nh-acard nh-acard--empty">
       <span className="nh-acard__ball">
@@ -186,13 +201,26 @@ function EmptyCard({ shop, onShop }: { shop: string; onShop: () => void }) {
         <i />
         <i />
       </span>
-      <b>계좌를 찾을 수 없어요.</b>
+      <b>{text}</b>
       {shop && (
         <button className="nh-acard__shop" onClick={onShop}>
           {shop}
         </button>
       )}
     </div>
+  );
+}
+
+// 카드 아래 가운데 손잡이: 카드 테두리에서 내려온 사다리꼴 탭 + '=' (녹화2 21.0초: 89.6 × 16, 위에서 45° 로 내려와 둥글게 바닥)
+function CardHandle({ onClick }: { onClick: (e: MouseEvent) => void }) {
+  return (
+    <button className="nh-acard__handle" aria-label="계좌 순서 변경" onClick={onClick}>
+      <svg width="89.6" height="17.6" viewBox="0 -1 89.6 17.6" aria-hidden>
+        <path className="nh-acard__handle-bg" d="M0 -1H89.6V0L79.6 10Q73.6 16 65.6 16H24Q16 16 10 10L0 0Z" />
+        <path className="nh-acard__handle-line" d="M0 0L10 10Q16 16 24 16H65.6Q73.6 16 79.6 10L89.6 0" fill="none" />
+        <path className="nh-acard__handle-eq" d="M38.6 1.6h12v2h-12zM38.6 5.6h12v2h-12z" />
+      </svg>
+    </button>
   );
 }
 
@@ -235,22 +263,36 @@ function Skel({ className }: { className: string }) {
   return <span className={`nh-skel ${className}`} aria-hidden />;
 }
 
-// 전체계좌 조회 (스크린샷 2026-10-28 9:48, 녹화2 38.25~39.7초)
-// 위: 잠금 · 총액 · ?, 필터 칩, 보기 토글(카드/목록), 넓게 토글. 아래: 종류별 섹션(^ 로 접기) + 계좌 카드
+// 전체계좌 조회 (2026-12-03 녹화2 21.0~24.0초, 라이트. 예전 기준: 스크린샷 2026-10-28 9:48, 녹화2(10월) 38.25~39.7초)
+// 위: NH농협 | 다른금융 탭, 잠금 · 총액 · ?, 필터 칩, 보기 토글(카드/목록), 넓게 토글. 아래: 종류별 섹션(^ 로 접기) + 계좌 카드
+// 내리면 탭·총액은 밀려 올라가고 칩 줄만 헤더 밑에 붙음(그림자). 칩은 보이는 섹션을 따라가고(가로로도 따라 밀림), 누르면 그 섹션으로 스크롤
 // 데이터가 오기 전에는 뼈대(회색 막대), 실패하면 오류 + 다시 시도
+const PIN_GAP = 4.8; // 붙었을 때 헤더 밑 → 칩 위 (녹화2 22.5초~: 칩 y 101px@480)
+const PIN_AT = 126.4 - PIN_GAP; // 칩 줄이 붙는 스크롤 위치 (위 묶음 안에서 칩 위 = 탭 46.4 + 총액 줄 53.73 + 26.27). CSS .nh-accts__top top 과 같음
+const BAR_H = PIN_GAP + 36 + 26.4; // 붙은 칩 막대 높이 (아래 그림자 y 178px@480)
+const SPY_SLACK = 120; // 섹션 윗변이 막대 아래 이만큼 안에 들어오면 그 칩을 켬 (녹화2 22.6초: 예적금 머리가 막대 밑 98dp 일 때 켜짐)
+
 export function NhAccounts() {
   const navigate = useNavigate();
   const go = useNhGo(); // 누르면 점 3개 로딩 후 이동
   const goBack = useNhBack("/");
   const home = useApi<HomeData>(paths.home);
+  const [other, setOther] = useState(false); // 다른금융 탭
   const [hidden, setHidden] = useState(false); // 자물쇠: 금액 가리기
   const [chip, setChip] = useState("전체");
   const [chipsEnd, setChipsEnd] = useState(false); // 칩 줄을 끝까지 밀면 오른쪽 흐림을 없앰
+  const [stuck, setStuck] = useState(false); // 칩 줄이 헤더 밑에 붙음
   const [view, setView] = useState<"card" | "list">("card");
-  const [wide, setWide] = useState(true); // 넓게 (참고 화면은 켜짐)
+  const [wide, setWide] = useState(true); // 넓게 (녹화에서 켜짐)
   const [withLoan, setWithLoan] = useState(true); // 대출 '포함': 끄면 총액에서 대출 잔액을 뺌
   const [folded, setFolded] = useState<SecKey[]>([]);
   const [info, setInfo] = useState<string | null>(null); // ?, ⋮, 상품 링크, ☰ 안내
+  const [tail, setTail] = useState(32); // 맨 아래 여백: 마지막(카드) 섹션도 칩 막대 밑까지 올라올 수 있게
+  const scroller = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const secRefs = useRef<Partial<Record<SecKey, HTMLElement | null>>>({});
+  const jumping = useRef(0); // 칩을 눌러 스크롤하는 동안은 스크롤 따라 칩을 바꾸지 않음
   useNhStatusBar("#18171c");
 
   const ready = home.status === "done";
@@ -266,13 +308,84 @@ export function NhAccounts() {
     0,
   );
   const money = (n: number) => (hidden ? "잔액보기" : nhWon(n));
-  const shown = SECTIONS.filter((s) => chip === "전체" || s.chip === chip);
   const toggle = (k: SecKey) =>
     setFolded((f) => (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]));
   const onChipsScroll = (e: UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     setChipsEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1);
   };
+
+  // 고른 칩이 칩 줄 안에서 보이도록 가로로 밀기
+  const revealChip = useCallback((c: string) => {
+    const row = chipsRef.current;
+    const b = row?.querySelector<HTMLElement>(`[data-chip="${c}"]`);
+    if (!row || !b) return;
+    const left = b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, []);
+  const pick = useCallback(
+    (c: string) => {
+      setChip((old) => {
+        if (old !== c) revealChip(c);
+        return c;
+      });
+    },
+    [revealChip],
+  );
+
+  const onScroll = () => {
+    const sc = scroller.current;
+    if (!sc) return;
+    const isStuck = sc.scrollTop >= PIN_AT - 0.5;
+    setStuck(isStuck);
+    if (other || jumping.current) return;
+    if (!isStuck) return pick("전체");
+    const top = sc.getBoundingClientRect().top + BAR_H + SPY_SLACK;
+    let cur = "전체";
+    for (const s of SECTIONS) {
+      const el = secRefs.current[s.key];
+      if (el && el.getBoundingClientRect().top <= top) cur = s.chip;
+    }
+    if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) cur = "카드";
+    pick(cur);
+  };
+
+  // 칩 누름: 그 섹션 윗변이 붙은 칩 막대 바로 밑에 오도록 (전체 = 맨 위)
+  const jump = (c: string) => {
+    const sc = scroller.current;
+    if (!sc) return;
+    pick(c);
+    revealChip(c);
+    const sec = SECTIONS.find((s) => s.chip === c);
+    const el = sec && secRefs.current[sec.key];
+    const y = el
+      ? sc.scrollTop +
+        el.getBoundingClientRect().top -
+        sc.getBoundingClientRect().top -
+        BAR_H
+      : 0;
+    window.clearTimeout(jumping.current);
+    jumping.current = window.setTimeout(() => (jumping.current = 0), 900);
+    sc.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  };
+
+  // 맨 아래 여백 계산 (내용이 바뀔 때마다)
+  useLayoutEffect(() => {
+    const sc = scroller.current;
+    const panel = panelRef.current;
+    const last = secRefs.current.card;
+    if (!sc || !panel) return;
+    let want = 32;
+    if (last && !other) {
+      const below =
+        panel.getBoundingClientRect().bottom -
+        tail -
+        last.getBoundingClientRect().top;
+      want = Math.max(32, sc.clientHeight - BAR_H - below);
+    }
+    if (Math.abs(want - tail) > 1) setTail(want);
+  });
+
   // 카드 안 버튼은 카드 전체 누름(거래내역)과 겹치지 않게
   const inCard = (f: () => void) => (e: MouseEvent) => {
     e.stopPropagation();
@@ -327,7 +440,20 @@ export function NhAccounts() {
             </button>
           </span>
         </span>
-        <p className="nh-acard__bal">{money(a.balance)}</p>
+        <p className={`nh-acard__bal ${hidden ? "" : "with-fill"}`}>
+          {money(a.balance)}
+        </p>
+        {/* [+ 채우기]: 2026-12-03 녹화에선 잔액과 상관없이 늘 보임 */}
+        {!hidden && (
+          <button
+            className="nh-acard__fill"
+            onClick={inCard(() =>
+              setInfo("잔액 채우기는 연습 앱에서 지원하지 않아요."),
+            )}
+          >
+            + 채우기
+          </button>
+        )}
         <div className="nh-acard__btns">
           <button onClick={inCard(() => go(`/history/${a.id}`))}>
             거래내역
@@ -335,6 +461,11 @@ export function NhAccounts() {
           <i />
           <button onClick={inCard(() => go(`/send?from=${a.id}`))}>송금</button>
         </div>
+        <CardHandle
+          onClick={inCard(() =>
+            setInfo("계좌 순서 변경은 연습 앱에서 지원하지 않아요."),
+          )}
+        />
       </div>
     );
 
@@ -346,175 +477,228 @@ export function NhAccounts() {
         home={() => navigate("/")}
         onMenu={() => setInfo("전체메뉴는 연습 앱에서 지원하지 않아요.")}
       />
-      <div className="nh-accts__scroll">
-        <div className="nh-accts__total">
-          {ready ? (
-            <>
-              <button
-                className="nh-accts__lock"
-                aria-label={hidden ? "금액 보기" : "금액 가리기"}
-                onClick={() => setHidden((h) => !h)}
-              >
-                <Padlock open={!hidden} />
-              </button>
-              <b>{money(total)}</b>
-              <QMark
-                onClick={() =>
-                  setInfo(
-                    "총액은 조회된 계좌 잔액의 합계예요.\n대출 '포함'을 끄면 대출 잔액은 빼고 보여줘요.",
-                  )
-                }
-              />
-            </>
-          ) : (
-            !failed && <Skel className="nh-accts__skel-total" />
-          )}
-        </div>
+      <div className="nh-accts__scroll" ref={scroller} onScroll={onScroll}>
         <div
-          className={`nh-accts__chips ${chipsEnd ? "end" : ""}`}
-          role="tablist"
-          onScroll={onChipsScroll}
+          className={`nh-accts__top ${stuck && !other ? "stuck" : ""} ${other ? "other" : ""}`}
         >
-          {["전체", ...SECTIONS.map((s) => s.chip)].map((c) => (
+          <div className="nh-accts__tabs" role="tablist">
             <button
-              key={c}
               role="tab"
-              aria-selected={chip === c}
-              className={chip === c ? "on" : ""}
-              onClick={(e) => {
-                setChip(c);
-                e.currentTarget.scrollIntoView({
-                  behavior: "smooth",
-                  block: "nearest",
-                  inline: "nearest",
-                });
+              aria-selected={!other}
+              className={other ? "" : "on"}
+              onClick={() => setOther(false)}
+            >
+              NH농협
+            </button>
+            <button
+              role="tab"
+              aria-selected={other}
+              className={other ? "on" : ""}
+              onClick={() => {
+                setOther(true);
+                setStuck(false);
+                scroller.current?.scrollTo({ top: 0 });
               }}
             >
-              <span>{c}</span>
+              다른금융
             </button>
-          ))}
+          </div>
+          {!other && (
+            <>
+              <div className="nh-accts__total">
+                {ready ? (
+                  <>
+                    <button
+                      className="nh-accts__lock"
+                      aria-label={hidden ? "금액 보기" : "금액 가리기"}
+                      onClick={() => setHidden((h) => !h)}
+                    >
+                      <Padlock open={!hidden} />
+                    </button>
+                    <b>{money(total)}</b>
+                    <QMark
+                      onClick={() =>
+                        setInfo(
+                          "총액은 조회된 계좌 잔액의 합계예요.\n대출 '포함'을 끄면 대출 잔액은 빼고 보여줘요.",
+                        )
+                      }
+                    />
+                  </>
+                ) : (
+                  !failed && <Skel className="nh-accts__skel-total" />
+                )}
+              </div>
+              <div
+                ref={chipsRef}
+                className={`nh-accts__chips ${chipsEnd ? "end" : ""}`}
+                role="tablist"
+                onScroll={onChipsScroll}
+              >
+                {["전체", ...SECTIONS.map((s) => s.chip)].map((c) => (
+                  <button
+                    key={c}
+                    data-chip={c}
+                    role="tab"
+                    aria-selected={chip === c}
+                    className={chip === c ? "on" : ""}
+                    onClick={() => jump(c)}
+                  >
+                    <span>{c}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
-        <div className="nh-accts__panel">
-          <div className="nh-accts__view">
+        {other ? (
+          <div className="nh-accts__other">
+            <EmptyCard text="연결된 다른금융 계좌가 없어요." />
+            <p>
+              다른 금융기관 계좌를
+              <br />
+              콕뱅크에서 한번에 조회하세요
+            </p>
             <button
-              className={view === "card" ? "on" : ""}
-              aria-label="카드로 보기"
-              onClick={() => setView("card")}
+              className="nh-btn nh-btn--outline-purple nh-accts__reg"
+              onClick={() =>
+                setInfo("다른금융 계좌 연결은\n연습 앱에서 지원하지 않아요.")
+              }
             >
-              <CardViewIcon />
-            </button>
-            <button
-              className={view === "list" ? "on" : ""}
-              aria-label="목록으로 보기"
-              onClick={() => setView("list")}
-            >
-              <ListViewIcon />
+              다른금융 계좌 연결하기
             </button>
           </div>
-          <div className="nh-accts__wide">
-            <NhSwitch label="넓게" on={wide} onChange={setWide} />
-          </div>
-
-          {failed ? (
-            <div className="nh-accts__err">
-              <b>일시적인 오류가 발생했어요</b>
-              <span>계좌 정보를 불러오지 못했어요.</span>
-              <button className="nh-btn nh-btn--line" onClick={home.retry}>
-                다시 시도
+        ) : (
+          <div
+            className="nh-accts__panel"
+            ref={panelRef}
+            style={{ paddingBottom: tail }}
+          >
+            <div className="nh-accts__view">
+              <button
+                className={view === "card" ? "on" : ""}
+                aria-label="카드로 보기"
+                onClick={() => setView("card")}
+              >
+                <CardViewIcon />
+              </button>
+              <button
+                className={view === "list" ? "on" : ""}
+                aria-label="목록으로 보기"
+                onClick={() => setView("list")}
+              >
+                <ListViewIcon />
               </button>
             </div>
-          ) : (
-            <div
-              className={`nh-accts__secs ${wide ? "" : "narrow"} ${view === "list" ? "list" : ""} ${ready ? "" : "loading"}`}
-            >
-              {shown.map((s) => {
-                const list = inSec(s.key);
-                const open = ready && !folded.includes(s.key);
-                return (
-                  <section
-                    key={s.key}
-                    className={`nh-asec nh-asec--${s.key} ${ready && !open ? "folded" : ""}`}
-                  >
-                    <div
-                      className="nh-asec__head"
-                      role="button"
-                      tabIndex={0}
-                      aria-expanded={open}
-                      onClick={() => ready && toggle(s.key)}
-                      onKeyDown={(e) =>
-                        ready && e.key === "Enter" && toggle(s.key)
-                      }
+            <div className="nh-accts__wide">
+              <NhSwitch label="넓게" on={wide} onChange={setWide} />
+            </div>
+
+            {failed ? (
+              <div className="nh-accts__err">
+                <b>일시적인 오류가 발생했어요</b>
+                <span>계좌 정보를 불러오지 못했어요.</span>
+                <button className="nh-btn nh-btn--line" onClick={home.retry}>
+                  다시 시도
+                </button>
+              </div>
+            ) : (
+              <div
+                className={`nh-accts__secs ${wide ? "" : "narrow"} ${view === "list" ? "list" : ""} ${ready ? "" : "loading"}`}
+              >
+                {SECTIONS.map((s) => {
+                  const list = inSec(s.key);
+                  const open = ready && !folded.includes(s.key);
+                  return (
+                    <section
+                      key={s.key}
+                      ref={(el) => {
+                        secRefs.current[s.key] = el;
+                      }}
+                      className={`nh-asec nh-asec--${s.key} ${ready && !open ? "folded" : ""}`}
                     >
-                      <h2>
-                        {s.title}
-                        {s.key === "card" ? (
-                          <QMark
-                            className="nh-asec__q"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setInfo("콕뱅크에서 조회되는 카드가 없어요.");
-                            }}
-                          />
-                        ) : (
-                          ready && <em>{list.length}</em>
-                        )}
-                      </h2>
-                      {s.key === "card" ? (
-                        <b className="nh-asec__none">미보유</b>
-                      ) : (
-                        <>
-                          {ready ? (
-                            <b>{money(sumOf(s.key))}</b>
+                      <div
+                        className="nh-asec__head"
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={open}
+                        onClick={() => ready && toggle(s.key)}
+                        onKeyDown={(e) =>
+                          ready && e.key === "Enter" && toggle(s.key)
+                        }
+                      >
+                        <h2>
+                          {s.title}
+                          {s.key === "card" ? (
+                            <QMark
+                              className="nh-asec__q"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setInfo("콕뱅크에서 조회되는 카드가 없어요.");
+                              }}
+                            />
                           ) : (
-                            <Skel
-                              className={`nh-asec__skel ${s.key === "loan" ? "nh-asec__skel--short" : ""}`}
+                            ready && <em>{list.length}</em>
+                          )}
+                        </h2>
+                        {s.key === "card" ? (
+                          <b className="nh-asec__none">미보유</b>
+                        ) : (
+                          <>
+                            {ready ? (
+                              <b>{money(sumOf(s.key))}</b>
+                            ) : (
+                              <Skel
+                                className={`nh-asec__skel ${s.key === "loan" ? "nh-asec__skel--short" : ""}`}
+                              />
+                            )}
+                            {s.key === "loan" && (
+                              <span
+                                className="nh-asec__switch"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <NhSwitch
+                                  label="포함"
+                                  on={withLoan}
+                                  onChange={setWithLoan}
+                                />
+                              </span>
+                            )}
+                          </>
+                        )}
+                        <SecChevron open={!ready || open} />
+                      </div>
+                      {open && (
+                        <div className="nh-asec__body">
+                          {s.key === "card" ? (
+                            <EmptyCard text="카드를 찾을 수 없어요." />
+                          ) : list.length ? (
+                            list.map(card)
+                          ) : (
+                            <EmptyCard
+                              shop={s.shop}
+                              onShop={() =>
+                                setInfo(
+                                  `${s.title} 상품 안내는\n연습 앱에서 지원하지 않아요.`,
+                                )
+                              }
                             />
                           )}
-                          {s.key === "loan" && (
-                            <span
-                              className="nh-asec__switch"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <NhSwitch
-                                label="포함"
-                                on={withLoan}
-                                onChange={setWithLoan}
-                              />
-                            </span>
-                          )}
-                        </>
+                        </div>
                       )}
-                      <SecChevron open={!ready || open} />
-                    </div>
-                    {open && s.key !== "card" && (
-                      <div className="nh-asec__body">
-                        {list.length ? (
-                          list.map(card)
-                        ) : (
-                          <EmptyCard
-                            shop={s.shop ?? ""}
-                            onShop={() =>
-                              setInfo(
-                                `${s.title} 상품 안내는\n연습 앱에서 지원하지 않아요.`,
-                              )
-                            }
-                          />
-                        )}
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          )}
-          <button
-            className="nh-btn nh-btn--outline-purple nh-accts__reg"
-            onClick={() => go("/register")}
-          >
-            콕에 등록된 계좌 보기
-          </button>
-        </div>
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+            <button
+              className="nh-btn nh-btn--outline-purple nh-accts__reg"
+              onClick={() => go("/register")}
+            >
+              콕에 등록된 계좌 보기
+            </button>
+          </div>
+        )}
       </div>
       <Dialog message={info} onClose={() => setInfo(null)} />
     </div>
