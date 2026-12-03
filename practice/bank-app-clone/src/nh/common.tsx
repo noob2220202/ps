@@ -56,7 +56,7 @@ export function NhAppIcon({ size = 46 }: { size?: number }) {
 export function NhAccountIcon({ size = 26, plain = false, logo }: { size?: number; plain?: boolean; logo?: string }) {
   // 🔔 패널에서 고른 계좌 아이콘: nhblue(NH 파랑) 또는 은행 코드(그 은행 로고). 없으면 기본 노란 농협
   const picked = logo ? localAsset(logo === "nhblue" ? "nh-account-nhblue" : `nh-bank-${logo}`) : undefined;
-  if (picked) return <img className="nh-account-icon nh-account-icon--logo" src={picked} alt="" width={size} height={size} draggable={false} style={{ borderRadius: size * 0.22, objectFit: "cover" }} />;
+  if (picked) return <img className="nh-account-icon nh-account-icon--logo" src={picked} alt="" width={size} height={size} draggable={false} style={{ borderRadius: logo === "nhblue" ? 0 : size * 0.22, objectFit: "contain" }} />;
   const usePlain = plain && !!localAsset("nh-account-plain");
   const k = size / 29;
   return (
