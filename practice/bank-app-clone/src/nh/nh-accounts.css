@@ -716,3 +716,9 @@
   margin-top: 16px;
   font-size: 17px;
 }
+
+/* 🔔 패널에서 고른 계좌 아이콘: 노란 아이콘 자리(잉크 위치)에 맞춤 */
+.nh-acard__icon.nh-account-icon--logo {
+  top: 49px;
+  left: 13px;
+}

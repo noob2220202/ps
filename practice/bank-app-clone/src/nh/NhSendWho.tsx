@@ -154,7 +154,7 @@ export function NhSendWho({
 function FromAccount({ account }: { account?: Account }) {
   return (
     <div className="nh-sw__from">
-      {NhLogoImg({ logo: account?.logo, size: 24 }) ?? (
+      {NhLogoImg({ logo: account?.logo, size: 24, className: "nh-img" }) ?? (
         <NhImg
           name="nh-sendwho-from"
           w={24}
