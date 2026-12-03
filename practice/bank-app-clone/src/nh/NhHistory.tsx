@@ -7,7 +7,7 @@ import { localAsset } from "../assets/Asset";
 import { Dialog, Sheet } from "../components/Sheet";
 import { useLayerActive } from "../platform/LayerContext";
 import { useNhLoading, withNhLoading } from "./loading";
-import { NhCloseIcon, NhHeader } from "./common";
+import { NhCloseIcon, NhHeader, NhLogoImg } from "./common";
 import { nhWon } from "./hangul";
 import "./nh-history.css";
 import { useNhStatusBar } from "./theme";
@@ -344,7 +344,9 @@ function HistoryScreen({ accountId }: { accountId: string }) {
         ) : missing ? null : (
           <>
             <div className="nh-hist__acct">
-              <CrispImg name="nh-history-acct" w={40.5333} h={41.0667} x={-0.4} y={-0.1333} ink={[0, 2.003, 39.866, 39.067]} className="nh-hist__icon" fallback={<span>🟡</span>} />
+              {NhLogoImg({ logo: a?.logo, size: 38, className: "nh-hist__icon" }) ?? (
+                <CrispImg name="nh-history-acct" w={40.5333} h={41.0667} x={-0.4} y={-0.1333} ink={[0, 2.003, 39.866, 39.067]} className="nh-hist__icon" fallback={<span>🟡</span>} />
+              )}
               <span className="nh-hist__name">
                 <b>{a?.label ?? " "}</b>
                 <button onClick={openPicker}>
@@ -518,7 +520,9 @@ function HistoryScreen({ accountId }: { accountId: string }) {
             <div className="nh-hpick__list">
               {home.data?.accounts.map((x) => (
                 <div key={x.id} className="nh-hpick__row" role="button" tabIndex={0} onClick={() => toAccount(x.id)}>
-                  <CrispImg name="nh-history-acct-plain" w={37.3333} h={37.3333} y={-0.8} ink={[0.3333, 0.3333, 36.3333, 36.6667]} className="nh-hpick__icon" fallback={<span>🟡</span>} />
+                  {NhLogoImg({ logo: x.logo, size: 36, className: "nh-hpick__icon" }) ?? (
+                    <CrispImg name="nh-history-acct-plain" w={37.3333} h={37.3333} y={-0.8} ink={[0.3333, 0.3333, 36.3333, 36.6667]} className="nh-hpick__icon" fallback={<span>🟡</span>} />
+                  )}
                   <span className="nh-hpick__info">
                     <b>{x.label}</b>
                     <span>

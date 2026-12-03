@@ -7,7 +7,7 @@ import type {
   TransferRecipients,
 } from "../api/types";
 import { nhBankList } from "./banks";
-import { NhAccountIcon, NhImg } from "./common";
+import { NhAccountIcon, NhImg, NhLogoImg } from "./common";
 import { nhWon } from "./hangul";
 import { isNhLoading, subscribeNhLoading, withNhLoading } from "./loading";
 import { NhRecipientList, type RlTab } from "./NhRecipientList";
@@ -154,12 +154,14 @@ export function NhSendWho({
 function FromAccount({ account }: { account?: Account }) {
   return (
     <div className="nh-sw__from">
-      <NhImg
-        name="nh-sendwho-from"
-        w={24}
-        h={24}
-        fallback={<NhAccountIcon size={24} plain />}
-      />
+      {NhLogoImg({ logo: account?.logo, size: 24 }) ?? (
+        <NhImg
+          name="nh-sendwho-from"
+          w={24}
+          h={24}
+          fallback={<NhAccountIcon size={24} plain />}
+        />
+      )}
       <b>{account?.label ?? " "}</b>
       <small>농축협 {account?.number}</small>
       <Chevron />

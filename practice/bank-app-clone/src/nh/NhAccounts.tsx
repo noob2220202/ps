@@ -6,7 +6,7 @@ import type { Account, HomeData } from "../api/types";
 import { useApi } from "../api/useApi";
 import { Dialog, Keypad, Sheet } from "../components/Sheet";
 import { applyKey } from "../lib/keypad";
-import { BackArrowKey, NhCloseIcon, NhHeader, NhImg, NhKokKey } from "./common";
+import { BackArrowKey, NhCloseIcon, NhHeader, NhImg, NhKokKey, NhLogoImg } from "./common";
 import { nhWon } from "./hangul";
 import { useNhGo, withNhLoading } from "./loading";
 import "./nh-accounts.css";
@@ -207,6 +207,8 @@ function AcctIcon({
   account: Account;
   className: string;
 }) {
+  const custom = NhLogoImg({ logo: account.logo, size: 38, className });
+  if (custom) return custom;
   return account.kind === "main" ? (
     <NhImg
       name="nh-accounts-acct"

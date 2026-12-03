@@ -51,6 +51,13 @@ export function NhAppIcon({ size = 46 }: { size?: number }) {
   );
 }
 
+// 🔔 패널에서 고른 계좌 아이콘(nhblue · 은행 코드) 이미지. 없으면 null → 기본 노란 아이콘을 그대로 그림
+export function NhLogoImg({ logo, size, className }: { logo?: string; size: number; className?: string }) {
+  const src = logo ? localAsset(logo === "nhblue" ? "nh-account-nhblue" : `nh-bank-${logo}`) : undefined;
+  if (!src) return null;
+  return <img className={`nh-account-icon nh-account-icon--logo ${className ?? ""}`} src={src} alt="" width={size} height={size} draggable={false} style={{ objectFit: "contain", borderRadius: logo === "nhblue" ? 0 : size * 0.22 }} />;
+}
+
 // 노란 농협 계좌 아이콘 (+ 대표계좌 별). plain: 별 없는 것 (콕송금 출금계좌)
 // nh-account.png 는 잉크 상자만큼 잘려 있음: 29 자리 안에서 x 1, y 1.667, 28 × 27.333
 export function NhAccountIcon({ size = 26, plain = false, logo }: { size?: number; plain?: boolean; logo?: string }) {
