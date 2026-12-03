@@ -560,6 +560,10 @@ app.patch("/api/accounts/:id", (req, res) => {
     row.id,
   );
   if (tossSave) tossSave(row.id);
+  if (req.body?.first === true) {
+    // 홈 첫 화면에 보일 계좌로 지정: 표시 순서(sort)를 맨 앞으로 (콕뱅크 홈은 sort 순서의 첫 NH 계좌부터)
+    db().prepare("UPDATE accounts SET sort = (SELECT COALESCE(MIN(sort), 0) - 1 FROM accounts) WHERE id = ?").run(row.id);
+  }
   if (req.body?.logo !== undefined) {
     const e = checkLogo(req.body.logo);
     if (e) throw bad(e, { logo: e });

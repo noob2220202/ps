@@ -545,6 +545,9 @@ function AccountEditor({ account, bank, run }: { account: Account; bank?: Bank; 
           )}
           {APP === "nh" && (
             <>
+              <button className="btn btn--sm" onClick={() => run(() => api.updateAccount(account.id, { first: true }), `${accountName(account)} 을(를) 홈 첫 화면 계좌로 지정했어요`)}>
+                홈 첫 화면에 보이게 (맨 앞으로)
+              </button>
               <LogoSelect value={account.logo ?? ""} onChange={(logo) => run(() => api.updateAccount(account.id, { logo }), "계좌 아이콘을 바꿨어요")} />
             </>
           )}
