@@ -348,7 +348,7 @@ export function NhHome() {
           <div className="nh-gh__mini">
             <div className="nh-gh__minicard">
               <span className="nh-gh__mini-icon">
-                <NhAccountIcon size={29} />
+                <NhAccountIcon size={29} logo={acc.logo} />
               </span>
               <button
                 className="nh-gh__mini-num"
@@ -479,7 +479,7 @@ function AccountCards({
       {accounts.map((a) => (
         <div key={a.id} className="nh-gh__card">
           <span className="nh-gh__card-icon">
-            <NhAccountIcon size={29} />
+            <NhAccountIcon size={29} logo={a.logo} />
           </span>
           <button
             className="nh-gh__name"

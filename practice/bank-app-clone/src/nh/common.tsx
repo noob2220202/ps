@@ -53,7 +53,10 @@ export function NhAppIcon({ size = 46 }: { size?: number }) {
 
 // 노란 농협 계좌 아이콘 (+ 대표계좌 별). plain: 별 없는 것 (콕송금 출금계좌)
 // nh-account.png 는 잉크 상자만큼 잘려 있음: 29 자리 안에서 x 1, y 1.667, 28 × 27.333
-export function NhAccountIcon({ size = 26, plain = false }: { size?: number; plain?: boolean }) {
+export function NhAccountIcon({ size = 26, plain = false, logo }: { size?: number; plain?: boolean; logo?: string }) {
+  // 🔔 패널에서 고른 계좌 아이콘: nhblue(NH 파랑) 또는 은행 코드(그 은행 로고). 없으면 기본 노란 농협
+  const picked = logo ? localAsset(logo === "nhblue" ? "nh-account-nhblue" : `nh-bank-${logo}`) : undefined;
+  if (picked) return <img className="nh-account-icon nh-account-icon--logo" src={picked} alt="" width={size} height={size} draggable={false} style={{ borderRadius: size * 0.22, objectFit: "cover" }} />;
   const usePlain = plain && !!localAsset("nh-account-plain");
   const k = size / 29;
   return (

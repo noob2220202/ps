@@ -409,6 +409,20 @@ function AccountLine() {
   );
 }
 
+// 콕뱅크 계좌 아이콘 고르기: 기본(노란 농협) · NH 파랑 · 은행 로고 (홈 계좌 카드 왼쪽 아이콘)
+function LogoSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const banks = useApi<Bank[]>(paths.banks);
+  return (
+    <Field label="계좌 아이콘 (홈 계좌 카드)">
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">기본 (노란 농협)</option>
+        <option value="nhblue">NH 파랑</option>
+        {banks.status === "done" && banks.data.filter((b) => b.section !== "securities").map((b) => <option key={b.code} value={b.code}>{b.name} 로고</option>)}
+      </select>
+    </Field>
+  );
+}
+
 // ---------- 계좌: 잔액 수정 / 다른 은행 계좌 추가·삭제 ----------
 function AccountsTab({ run }: { run: Run }) {
   const home = useApi<HomeData>(paths.home);
@@ -527,6 +541,11 @@ function AccountEditor({ account, bank, run }: { account: Account; bank?: Bank; 
               >
                 세이프박스 저장
               </button>
+            </>
+          )}
+          {APP === "nh" && (
+            <>
+              <LogoSelect value={account.logo ?? ""} onChange={(logo) => run(() => api.updateAccount(account.id, { logo }), "계좌 아이콘을 바꿨어요")} />
             </>
           )}
           {own && (
@@ -765,6 +784,7 @@ function AddOwnBankAccount({ run }: { run: Run }) {
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
   const [balance, setBalance] = useState(0);
+  const [logo, setLogo] = useState("");
   return (
     <div className="add-bank">
       <Field label="계좌 이름">
@@ -776,10 +796,12 @@ function AddOwnBankAccount({ run }: { run: Run }) {
       <Field label="시작 잔액">
         <MoneyInput value={balance} onChange={setBalance} quick={[10000, 100000, 1000000]} />
       </Field>
+      {APP === "nh" && <LogoSelect value={logo} onChange={setLogo} />}
       <button
         className="btn"
         onClick={async () => {
-          if (await run(() => api.addBankAccount({ bankCode: own.code, name: name.trim() || undefined, number, balance }), `${own.name} 계좌를 추가했어요`)) {
+          if (await run(() => api.addBankAccount({ bankCode: own.code, name: name.trim() || undefined, number, balance, logo: logo || undefined }), `${own.name} 계좌를 추가했어요`)) {
+            setLogo("");
             setName("");
             setNumber("");
             setBalance(0);

@@ -54,6 +54,7 @@ export interface Account {
   openedAt?: string | null;
   favorite?: boolean;
   role?: "money" | null;
+  logo?: string; // 콕뱅크 계좌 아이콘: nhblue 또는 은행 코드 (없으면 기본 노란 농협)
 }
 
 export interface NewBankAccount {
@@ -61,6 +62,7 @@ export interface NewBankAccount {
   name?: string; // 계좌 이름 (콕뱅크: 저축예금 등)
   number: string;
   balance: number;
+  logo?: string; // 콕뱅크 계좌 아이콘: nhblue 또는 은행 코드 (없으면 기본)
 }
 
 export interface Transaction {

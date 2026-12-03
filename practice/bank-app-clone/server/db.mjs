@@ -173,6 +173,7 @@ function migrate(d) {
       cp_number = (SELECT a.number FROM transfers t JOIN accounts a ON a.id = t.from_account_id WHERE t.in_tx_id = transactions.id)
       WHERE id IN (SELECT in_tx_id FROM transfers WHERE in_tx_id IS NOT NULL)`);
   }
+  if (!columns("accounts").includes("logo")) d.exec("ALTER TABLE accounts ADD COLUMN logo TEXT"); // 콕뱅크 계좌 아이콘 ('' = 기본 노란 농협 · nhblue · 은행 코드)
   if (!columns("profile").includes("card_spend")) d.exec("ALTER TABLE profile ADD COLUMN card_spend INTEGER");
   if (!columns("profile").includes("cashback_count")) d.exec("ALTER TABLE profile ADD COLUMN cashback_count INTEGER NOT NULL DEFAULT 2");
   if (!columns("accounts").includes("safebox")) d.exec("ALTER TABLE accounts ADD COLUMN safebox INTEGER NOT NULL DEFAULT 0");

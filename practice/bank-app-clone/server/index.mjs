@@ -110,6 +110,7 @@ function toAccount(row, profile = getProfile()) {
     label,
     balance: row.balance,
     ...(row.badge && { badge: row.badge }),
+    ...(row.logo && { logo: row.logo }), // 콕뱅크 계좌 아이콘 (nhblue 또는 은행 코드)
     number: row.number ?? undefined,
     bank: bankInfo(bank),
     ...(row.kind === "main" && { safebox: row.safebox }),
@@ -476,11 +477,14 @@ app.patch("/api/profile", (req, res) => {
 app.get("/api/accounts/:id", (req, res) => res.json(toAccount(findAccount(req.params.id))));
 
 // 다른 은행 계좌 추가
+// 콕뱅크 계좌 아이콘: "" = 기본(노란 농협) · "nhblue" = NH 파랑 · 은행 코드 = 그 은행 로고
+const checkLogo = (v) => (v === undefined || v === "" || v === "nhblue" || (typeof v === "string" && bankByCode(v)) ? null : "알 수 없는 아이콘");
+
 app.post("/api/accounts", (req, res) => {
   // 콕뱅크 서버는 농협 계좌만 (은행을 안 보내면 농협). 계좌 이름(저축예금 등)도 정할 수 있음
   // 은행을 안 보내면 앱 이름 = 은행 코드 (nh · hana · ibk · kbank). 토스는 앱 이름 "toss" 가 우연히 토스뱅크 은행 코드와 같아서 토스뱅크 — 맞는 결과라 그대로 둠
   // 올원은 앱 이름(allone)이 은행 코드가 아니라서 농협은행(nh)
-  const { bankCode = APP === "kakao" ? undefined : APP === "allone" ? "nh" : APP, number, balance = 0, name } = req.body ?? {};
+  const { bankCode = APP === "kakao" ? undefined : APP === "allone" ? "nh" : APP, number, balance = 0, name, logo } = req.body ?? {};
   const bank = bankByCode(bankCode);
   const fields = {};
   if (!bank) fields.bankCode = "은행을 골라 주세요";
@@ -491,6 +495,8 @@ app.post("/api/accounts", (req, res) => {
   else if (APP === "kbank" && bank.code !== "kbank") fields.bankCode = "케이뱅크에는 케이뱅크 계좌만 추가할 수 있어요";
   const nameError = checkName(name);
   if (nameError) fields.name = nameError;
+  const logoError = checkLogo(logo);
+  if (logoError) fields.logo = logoError;
   const digits = digitsOf(number);
   const numberError = bank && checkNumber(bank, digits);
   if (numberError) fields.number = numberError;
@@ -519,6 +525,7 @@ app.post("/api/accounts", (req, res) => {
         allone: bank.code === "nh" ? "입출금통장" : null,
       }[APP] ?? null),
   );
+  if (logo) db().prepare("UPDATE accounts SET logo = ? WHERE id = ?").run(logo, id);
   if (TOSS) toss.accountCreated(id, bank.code); // 토스뱅크 계좌는 개설일 = 오늘
   res.status(201).json(toAccount(findAccount(id)));
 });
@@ -553,6 +560,11 @@ app.patch("/api/accounts/:id", (req, res) => {
     row.id,
   );
   if (tossSave) tossSave(row.id);
+  if (req.body?.logo !== undefined) {
+    const e = checkLogo(req.body.logo);
+    if (e) throw bad(e, { logo: e });
+    db().prepare("UPDATE accounts SET logo = ? WHERE id = ?").run(req.body.logo || null, row.id);
+  }
   if (blocked !== undefined) db().prepare("UPDATE accounts SET blocked = ? WHERE id = ?").run(blocked ? 1 : 0, row.id);
   res.json(toAccount(findAccount(row.id)));
 });
