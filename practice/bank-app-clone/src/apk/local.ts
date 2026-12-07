@@ -80,7 +80,8 @@ async function start(): Promise<Runtime> {
   // 은행 거래내역 기본 데이터 (server/allone-statement.json, 비공개 · 없으면 예시 그대로)
   setAlloneStatement(Object.values(import.meta.glob("../../server/allone-statement.json", { eager: true, import: "default" }))[0] ?? null);
   if (!db.prepare("SELECT 1 FROM profile").get()) {
-    dbMod.SEEDS[dbMod.APP].example(db, "홍길동"); // 처음 켠 앱: 예시 데이터. 바꾸는 건 🔔 관리 패널
+    // 처음 켠 앱: 예시 데이터. 바꾸는 건 🔔 관리 패널. 빈 APK(VITE_APK_EMPTY=1, apk-allone/build-apk.sh 의 ALLONE_APK_EMPTY=1)는 통장 0원 · 거래내역 없음으로 시작
+    dbMod.SEEDS[dbMod.APP][import.meta.env.VITE_APK_EMPTY === "1" ? "empty" : "example"](db, "홍길동");
     seeded = true;
   }
 

@@ -26,6 +26,7 @@ import initSqlJs, { type SqlJsDatabase, type SqlValue } from 'sql.js'
 import sqlWasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
 import { createApp, type WooriBackendDb } from 'woori-backend/app.js'
 import { SCHEMA } from 'woori-backend/schema.js'
+import { resetMode } from 'woori-backend/seed.js'
 import { setStatement } from 'woori-backend/statement.js'
 import { WOORI_BACK_EVENT, wooriToast } from './WooriEnv.ts'
 import express from './WooriLocalExpress.cjs'
@@ -245,6 +246,8 @@ async function startRuntime(): Promise<LocalRuntime> {
   const before = db.totalChanges()
   const app = createApp({ db, hooks: {}, enableDev: true })
   if (origin === 'saved' && db.totalChanges() !== before) origin = 'seeded'
+  // 빈 APK (VITE_WOORI_EMPTY=1, tools/build-apk.sh 의 WOORI_APK_EMPTY=1): 처음 켠 앱이 예시 대신 통장 0원 · 거래내역 없음으로 시작 — 데이터는 🔔 관리 패널에서 붙여넣는다
+  if (origin === 'seeded' && import.meta.env.VITE_WOORI_EMPTY === '1') resetMode(db, 'empty')
 
   // 마지막으로 저장된 바이트 = 앱을 다시 켜면 보일 상태 (새로 채운 DB 는 처음 저장이 실패해도 다시 켜면 똑같이 채워진다)
   let lastSaved: Uint8Array = origin === 'saved' && saved ? saved.bytes : db.exportBytes()

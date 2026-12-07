@@ -16,6 +16,11 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 OUT_DIR="$HERE/out"
 APK_NAME="NH-allone-debug.apk"
+# ALLONE_APK_EMPTY=1 → 개인 거래내역(server/allone-statement.json)을 빼고 통장 0원으로 시작하는 빈 APK (NH-allone-empty-debug.apk). 데이터는 🔔 관리 패널 '거래내역 붙여넣기'로
+EMPTY="${ALLONE_APK_EMPTY:-0}"
+if [ "$EMPTY" = "1" ]; then
+  APK_NAME="NH-allone-empty-debug.apk"
+fi
 WORKERS="${ALLONE_GRADLE_WORKERS:-2}"
 
 export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
@@ -32,7 +37,15 @@ if [ ! -d node_modules/@capacitor/cli ] || [ ! -d node_modules/sql.js ]; then
 fi
 
 echo "== 1/4 웹 빌드 (allone-apk → apk-allone/www)"
-npx vite build --mode allone-apk
+if [ "$EMPTY" = "1" ]; then
+  # 거래내역 파일을 잠깐 치워 두고 빌드한다 (import.meta.glob 이 번들에 넣지 못하게). 끝나면 — 실패해도 — 제자리로
+  STMT="$ROOT/server/allone-statement.json"
+  STMT_HOLD="$STMT.apk-empty-hold"
+  if [ -f "$STMT" ]; then mv "$STMT" "$STMT_HOLD"; trap '[ -f "$STMT_HOLD" ] && mv "$STMT_HOLD" "$STMT"' EXIT; fi
+  VITE_APK_EMPTY=1 npx vite build --mode allone-apk
+else
+  npx vite build --mode allone-apk
+fi
 
 echo "== 2/4 cap sync android"
 cd "$HERE"

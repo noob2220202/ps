@@ -51,4 +51,6 @@ declare module 'woori-backend/app.js' {
 
 declare module 'woori-backend/seed.js' {
   export const SCENARIOS: Record<string, { order: number; balance: number; clock: { recordStart: string; transferAt: string } }>
+  /** 관리 패널 '이 프로필 데이터'의 두 가지 ('example' 예시 / 'empty' 빈 상태) */
+  export function resetMode(db: unknown, mode: 'example' | 'empty'): void
 }

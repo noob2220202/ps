@@ -19,6 +19,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FE="$ROOT/frontend"
 OUT_DIR="$ROOT/tools/out/apk"
 APK_NAME="WON-answer-key-debug.apk"
+# WOORI_APK_EMPTY=1 → 개인 거래 명세(backend/data/statement.json)를 빼고 통장 0원으로 시작하는 빈 APK (WON-empty-debug.apk). 데이터는 🔔 관리 패널 '거래내역 붙여넣기'로
+EMPTY="${WOORI_APK_EMPTY:-0}"
+if [ "$EMPTY" = "1" ]; then
+  APK_NAME="WON-empty-debug.apk"
+fi
 WORKERS="${WOORI_GRADLE_WORKERS:-2}"
 
 export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
@@ -35,7 +40,15 @@ if [ ! -d node_modules/@capacitor/cli ] || [ ! -d node_modules/sql.js ]; then
 fi
 
 echo "== 1/4 웹 빌드 (로컬 모드, VITE_WOORI_LOCAL=1 → dist-apk)"
-VITE_WOORI_LOCAL=1 npx vite build
+if [ "$EMPTY" = "1" ]; then
+  # 명세 파일을 잠깐 치워 두고 빌드한다 (import.meta.glob 이 번들에 넣지 못하게). 끝나면 — 실패해도 — 제자리로
+  STMT="$ROOT/backend/data/statement.json"
+  STMT_HOLD="$STMT.apk-empty-hold"
+  if [ -f "$STMT" ]; then mv "$STMT" "$STMT_HOLD"; trap '[ -f "$STMT_HOLD" ] && mv "$STMT_HOLD" "$STMT"' EXIT; fi
+  VITE_WOORI_EMPTY=1 VITE_WOORI_LOCAL=1 npx vite build
+else
+  VITE_WOORI_LOCAL=1 npx vite build
+fi
 
 echo "== 2/4 cap sync android"
 npx cap sync android
