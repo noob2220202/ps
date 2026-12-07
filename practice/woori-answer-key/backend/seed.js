@@ -345,14 +345,30 @@ function buildStatementSeed(st) {
     byDate.get(r.date).push(i);
   });
   const at = new Array(rows.length);
-  for (const [date, idxs] of byDate) {
+  // 붙여넣은 양식(관리 패널)에는 시각(time 'HH:mm:ss')이 있을 수 있다 → 있으면 그대로, 없는 줄만 아래 규칙으로 펼친다
+  rows.forEach((r, i) => {
+    if (typeof r.time === 'string' && /^\d{2}:\d{2}:\d{2}$/.test(r.time)) at[i] = `${r.date}T${r.time}`;
+  });
+  for (const [date, all] of byDate) {
+    const idxs = all.filter((i) => at[i] === undefined);
     const n = idxs.length;
+    if (!n) continue;
     const step = (STATEMENT_DAY_TO - STATEMENT_DAY_FROM) / n;
     idxs.forEach((rowIdx, j) => {
       // j = 0 이 그날 가장 늦은 거래. 과거일수록 이른 시각
       const sec = Math.floor(STATEMENT_DAY_FROM + (n - 1 - j + 0.5) * step) + ((rowIdx * 37) % Math.max(1, Math.min(59, Math.floor(step / 2))));
       at[rowIdx] = `${date}T${hms(sec)}`;
     });
+  }
+  // 시각이 같거나 거꾸로면(붙여넣은 시각이 겹칠 때) 1초씩 밀어 거래 id(시각 기반)가 겹치지 않게 한다. 규칙으로 펼친 시각은 이미 늘어난다
+  for (let i = rows.length - 2; i >= 0; i--) {
+    if (at[i] <= at[i + 1]) {
+      const [h, m, sec] = at[i + 1].slice(11, 19).split(':').map(Number);
+      const next = h * 3600 + m * 60 + sec + 1;
+      if (next >= 86400) throw new Error(`statement: 같은 날 거래 시각이 하루를 넘는다 (${rows[i].date})`);
+      at[i] = `${at[i + 1].slice(0, 10)}T${hms(next)}`;
+      if (at[i].slice(0, 10) !== rows[i].date) throw new Error(`statement: 거래 시각이 날짜 순서와 맞지 않는다 (${rows[i].date})`);
+    }
   }
   const oldestFirst = rows.map((r, i) => ({ r, t: at[i] })).reverse();
   const transactions = oldestFirst.map(({ r, t }, i) => {
@@ -455,6 +471,17 @@ function resetDb(db, name = 'v1-start', opts = {}) {
 }
 
 /**
+ * 🔔 관리 패널 '거래내역 붙여넣기' — 붙여넣은 명세(statement.json 과 같은 모양, rows[].time 은 선택)로 DB 를 통째로 바꾼다.
+ * 시드 출처는 'paste:<지문>' → ensureSeeded 가 번들 명세(statement.json)로 되돌리지 않는다. 명세가 잘못이면 throw (DB 는 그대로).
+ */
+function resetFromStatement(db, st) {
+  const seed = buildStatementSeed(st);
+  seed.source = `paste:${statementFingerprint(st)}`;
+  resetDb(db, 'v1-start', { seed });
+  return seed;
+}
+
+/**
  * 🔔 관리 패널 '이 프로필 데이터' (bank-app-clone POST /api/reset 과 같은 두 가지). 지금 이름(owner_name)은 그대로 둔다.
  *   'example' 예시 데이터로 = 거래 명세(statement.json)가 있으면 그것, 없으면 v1-start 시드
  *   'empty'   빈 상태로     = 계좌·거래내역·받는 분을 모두 지우고 통장 0원 (대표 계좌만 남는다)
@@ -510,6 +537,7 @@ module.exports = {
   buildStatementSeed,
   resetDb,
   resetMode,
+  resetFromStatement,
   ensureSeeded,
   resolveScenario,
   txIdFor,

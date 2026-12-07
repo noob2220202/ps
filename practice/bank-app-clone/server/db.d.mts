@@ -7,4 +7,4 @@ export const registry: any;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function profileDb(id: string): any;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const SEEDS: Record<string, { example: (d: any, name?: string) => void; empty: (d: any, name?: string) => void }>;
+export const SEEDS: Record<string, { example: (d: any, name?: string) => void; empty: (d: any, name?: string) => void; statement?: (d: any, name: string, statement: unknown) => void }>;

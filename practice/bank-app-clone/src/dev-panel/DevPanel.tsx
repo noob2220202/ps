@@ -22,6 +22,7 @@ import { TossPanelSection } from "../toss/devpanel/TossPanelSection";
 import { TossTxFields } from "../toss/devpanel/TossTxFields";
 import { aoApi, type AoAccount, type AoHome } from "../allone/api";
 import { NoticePanel } from "../allone/home/NoticePanel";
+import { StatementPaste } from "./StatementPaste";
 import "./DevPanel.css";
 
 // 🔔 버튼으로 여는 관리 패널. 앱 화면은 실제 앱처럼 "보기"만 하고,
@@ -77,7 +78,7 @@ export function DevPanel({ open, onClose }: { open: boolean; onClose: () => void
           ))}
         </nav>
         <div className="dev-panel__body">
-          {open && tab === "basic" && <BasicTab run={run} onClose={onClose} />}
+          {open && tab === "basic" && <BasicTab run={run} notify={notify} onClose={onClose} />}
           {open && tab === "accounts" && <AccountsTab run={run} />}
           {open && tab === "payees" && <PayeesTab run={run} />}
           {open && tab === "tx" && <TxTab run={run} />}
@@ -143,13 +144,13 @@ function MoneyInput({ value, onChange, quick = [1000, 10000, 100000] }: { value:
 const accountName = (a: Account) => (APP !== "kakao" ? a.label : a.kind !== "main" ? a.bank.name : "카카오뱅크 통장");
 
 // ---------- 기본: 기기 / 테마 / 내 정보 ----------
-function BasicTab({ run, onClose }: { run: Run; onClose: () => void }) {
+function BasicTab({ run, notify, onClose }: { run: Run; notify: (text: string, error?: boolean) => void; onClose: () => void }) {
   const home = useApi<HomeData>(paths.home);
   if (home.status !== "done") return <div className="tab">불러오는 중…</div>;
-  return <BasicForm run={run} initial={home.data} onClose={onClose} />;
+  return <BasicForm run={run} notify={notify} initial={home.data} onClose={onClose} />;
 }
 
-function BasicForm({ run, initial, onClose }: { run: Run; initial: HomeData; onClose: () => void }) {
+function BasicForm({ run, notify, initial, onClose }: { run: Run; notify: (text: string, error?: boolean) => void; initial: HomeData; onClose: () => void }) {
   const [name, setName] = useState(initial.profile.userName);
   const [card, setCard] = useState(initial.profile.cardLast4);
   // 기기/테마는 앱 전체가 처음 켤 때 정해지므로 저장 후 다시 연다
@@ -189,6 +190,8 @@ function BasicForm({ run, initial, onClose }: { run: Run; initial: HomeData; onC
       </button>
       {/* NH올원뱅크: 정기점검 안내 시트 (home 영역 src/allone/home/NoticePanel.tsx) */}
       {ALLONE && <NoticePanel run={run} home={initial as AoHome} />}
+
+      {ALLONE && <StatementPaste run={run} notify={notify} />}
 
       <h3 className="tab__h">이 프로필 데이터</h3>
       <div className="row">

@@ -412,6 +412,8 @@ export const wooriApi = {
   getProfile: () => request<Profile>('GET', '/profile'),
   updateProfile: (body: { userName: string }) => request<Profile>('PATCH', '/profile', body),
   reset: (mode: 'empty' | 'example') => request<{ ok: true }>('POST', '/reset', { mode }),
+  /** 거래내역 붙여넣기 (WooriStatementPaste): DB 를 붙여넣은 명세로 통째로 바꾼다 */
+  resetStatement: (statement: PastedStatement) => request<{ ok: true }>('POST', '/reset', { mode: 'statement', statement }),
   /** 금융회사 전부 (그리드 밖 지역농축협 등 포함) */
   getAllBanks: () => request<Bank[]>('GET', '/banks?all=1'),
   addAccount: (body: { name?: string; number: string; balance: number }) => request<Account>('POST', '/accounts', body),
@@ -451,3 +453,10 @@ export function useWooriDataVersion(): number {
 }
 
 export type WooriApi = typeof wooriApi
+
+/** 붙여넣은 거래내역 명세 (backend/panel.js reset 이 받는 모양 · 최신 → 과거) */
+export type PastedStatement = {
+  account: { ownerName: string; digits: string; product: string }
+  balance: number
+  rows: { date: string; time: string | null; kind: string; text: string; out: number; in: number; bal: number }[]
+}

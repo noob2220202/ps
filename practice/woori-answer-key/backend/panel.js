@@ -8,7 +8,7 @@ const { withTransaction } = require('./schema');
 const { getBank } = require('./banks');
 const { now } = require('./clock');
 const { getAccountRow, getTxRow, recomputeBalances, toListItem, toDetail, toAccount, transferredOn } = require('./repo');
-const { MAIN_ACCOUNT_ID, DEPOSIT_DETAIL, WITHDRAW_DETAIL, resetMode } = require('./seed');
+const { MAIN_ACCOUNT_ID, DEPOSIT_DETAIL, WITHDRAW_DETAIL, resetMode, resetFromStatement } = require('./seed');
 const { uniqueTxId } = require('./transfer');
 const { digitsOnly, formatAccount, isValidLocalIso, ApiError } = require('./util');
 
@@ -71,10 +71,47 @@ function patchProfile(db, body) {
   return getProfile(db);
 }
 
-/** POST /api/reset {mode: 'empty'|'example'} */
+/** 붙여넣은 명세(body.statement) 모양 검사 → 검증된 사본 (buildStatementSeed 가 잔액 이어짐을 마저 검사한다) */
+function checkPastedStatement(st) {
+  const fail = (m) => {
+    throw bad(m, { statement: m });
+  };
+  if (!st || typeof st !== 'object') fail('붙여넣은 거래내역을 읽지 못했어요');
+  const a = st.account;
+  const ownerName = typeof a?.ownerName === 'string' ? a.ownerName.trim() : '';
+  const digits = digitsOnly(a?.digits);
+  if (!ownerName || ownerName.length > 20) fail('이름을 확인해 주세요 (1~20자)');
+  if (digits.length < 8 || digits.length > 20) fail('계좌번호를 확인해 주세요');
+  if (!Array.isArray(st.rows) || !st.rows.length) fail('거래가 한 건도 없어요');
+  if (st.rows.length > 20000) fail('거래가 너무 많아요');
+  const rows = st.rows.map((r, i) => {
+    const at = `${i + 1}번째 거래`;
+    if (!r || typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !isValidLocalIso(`${r.date}T00:00:00`)) fail(`${at}: 날짜를 확인해 주세요`);
+    if (r.time != null && !(typeof r.time === 'string' && isValidLocalIso(`${r.date}T${r.time}`))) fail(`${at}: 시각을 확인해 주세요`);
+    const out = r.out ?? 0;
+    const inn = r.in ?? 0;
+    if (![out, inn, r.bal].every(Number.isSafeInteger) || out < 0 || inn < 0) fail(`${at}: 금액을 확인해 주세요`);
+    const str = (v, n) => String(v ?? '').slice(0, n);
+    return { date: r.date, time: r.time ?? null, kind: str(r.kind, 30), text: str(r.text, 60), out, in: inn, bal: r.bal, branch: '' };
+  });
+  if (st.balance != null && !Number.isSafeInteger(st.balance)) fail('현재잔액을 확인해 주세요');
+  return { account: { ownerName, digits, product: typeof a.product === 'string' ? a.product.trim().slice(0, 30) : '' }, balance: st.balance ?? null, rows };
+}
+
+/** POST /api/reset {mode: 'empty'|'example'|'statement', statement?} — 'statement' = 관리 패널에 붙여넣은 거래내역으로 통째로 바꾸기 */
 function reset(db, body) {
   const mode = (body && body.mode) ?? 'example';
-  if (mode !== 'empty' && mode !== 'example') throw bad('mode는 empty 또는 example');
+  if (mode !== 'empty' && mode !== 'example' && mode !== 'statement') throw bad('mode는 empty, example, statement 중 하나');
+  if (mode === 'statement') {
+    const st = checkPastedStatement(body.statement);
+    try {
+      resetFromStatement(db, st);
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw bad(String(e.message).replace(/^statement: /, ''), { statement: '거래내역의 잔액이 이어지지 않아요' });
+    }
+    return;
+  }
   resetMode(db, mode);
 }
 

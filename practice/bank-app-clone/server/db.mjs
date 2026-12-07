@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { seedTossEmpty, seedTossExample } from "./toss-seed.mjs";
-import { seedAlloneEmpty, seedAlloneExample } from "./allone-seed.mjs";
+import { seedAlloneEmpty, seedAlloneExample, seedAlloneFromStatement } from "./allone-seed.mjs";
 
 // SQLite 데이터베이스. Node 22에 내장된 node:sqlite 를 써서 따로 설치할 게 없다.
 // 넷플릭스 프로필처럼 프로필마다 DB 파일이 따로 있다 → 계좌·거래·받는 분이 서로 섞이지 않음
@@ -661,7 +661,7 @@ export const SEEDS = {
   ibk: { example: (d, name) => seedIbkExample(d, name), empty: seedIbkEmpty },
   kbank: { example: (d, name) => seedKbankExample(d, name), empty: seedKbankEmpty },
   toss: { example: (d, name) => seedTossExample(d, name), empty: (d, name) => seedTossEmpty(d, name) },
-  allone: { example: (d, name) => seedAlloneExample(d, name), empty: (d, name) => seedAlloneEmpty(d, name) },
+  allone: { example: (d, name) => seedAlloneExample(d, name), empty: (d, name) => seedAlloneEmpty(d, name), statement: (d, name, st) => seedAlloneFromStatement(d, name, st) },
 };
 
 // ---------- 처음 켤 때 ----------

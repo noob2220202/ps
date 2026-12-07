@@ -21,6 +21,8 @@ function createApp({ db, hooks = {}, enableDev = process.env.WOORI_DISABLE_DEV !
   const app = express();
   app.disable('x-powered-by');
   app.use(cors());
+  // 거래내역 붙여넣기([적용])는 수백~천 건 본문이 올 수 있어 /api/reset 만 한도를 키운다 (먼저 파싱하면 전역 파서는 건너뜀)
+  app.use('/api/reset', express.json({ limit: '5mb' }));
   app.use(express.json({ limit: '32kb' }));
 
   const api = express.Router();
@@ -64,6 +66,9 @@ function createApp({ db, hooks = {}, enableDev = process.env.WOORI_DISABLE_DEV !
     if (err instanceof ApiError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra || {}) });
     if (err && err.type === 'entity.parse.failed') {
       return res.status(400).json({ error: 'JSON 형식이 올바르지 않습니다', code: 'INVALID_JSON' });
+    }
+    if (err && err.type === 'entity.too.large') {
+      return res.status(413).json({ error: '요청 내용이 너무 큽니다', code: 'PAYLOAD_TOO_LARGE' });
     }
     if (err && err.status && err.status >= 400 && err.status < 500) {
       return res.status(err.status).json({ error: err.message, code: 'BAD_REQUEST' });

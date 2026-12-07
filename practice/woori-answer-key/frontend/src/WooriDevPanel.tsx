@@ -24,6 +24,7 @@ import {
 } from './WooriApi.ts'
 import { useWooriBack, WOORI_BACK_PRIO } from './WooriEnv.ts'
 import { bankLogoArt } from './WooriSendFlow.ts'
+import { WooriStatementPaste } from './WooriStatementPaste.tsx'
 import './WooriDevPanel.css'
 
 type Tab = 'basic' | 'accounts' | 'payees' | 'tx'
@@ -83,7 +84,7 @@ export function WooriDevPanel({ open, onClose }: { open: boolean; onClose: () =>
           ))}
         </nav>
         <div className="dev-panel__body">
-          {open && tab === 'basic' && <BasicTab run={run} />}
+          {open && tab === 'basic' && <BasicTab run={run} notify={notify} />}
           {open && tab === 'accounts' && <AccountsTab run={run} />}
           {open && tab === 'payees' && <PayeesTab run={run} />}
           {open && tab === 'tx' && <TxTab run={run} />}
@@ -193,13 +194,13 @@ function MoneyInput({ value, onChange, quick = [1000, 10000, 100000] }: { value:
 }
 
 // ---------- 기본: 화면 녹화 / 내 정보 / 데이터 ----------
-function BasicTab({ run }: { run: Run }) {
+function BasicTab({ run, notify }: { run: Run; notify: (text: string, error?: boolean) => void }) {
   const profile = useLoad<Profile>(() => wooriApi.getProfile(), 'profile')
   if (!profile) return <div className="tab">불러오는 중…</div>
-  return <BasicForm run={run} initial={profile} />
+  return <BasicForm run={run} notify={notify} initial={profile} />
 }
 
-function BasicForm({ run, initial }: { run: Run; initial: Profile }) {
+function BasicForm({ run, notify, initial }: { run: Run; notify: (text: string, error?: boolean) => void; initial: Profile }) {
   const [name, setName] = useState(initial.userName)
 
   return (
@@ -229,6 +230,8 @@ function BasicForm({ run, initial }: { run: Run; initial: Profile }) {
           예시 데이터로
         </button>
       </div>
+
+      <WooriStatementPaste run={run} notify={notify} />
     </div>
   )
 }

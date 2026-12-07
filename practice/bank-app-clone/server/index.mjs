@@ -50,6 +50,8 @@ import { tossApi } from "./toss-api.mjs";
 const app = express();
 // 같은 머신의 Caddy 같은 리버스 프록시 뒤에서도 로그인 실패 횟수를 실제 접속 IP로 셈 (X-Forwarded-For 는 로컬 프록시가 붙인 것만 믿음)
 app.set("trust proxy", "loopback");
+// 관리패널에서 붙여넣은 거래내역(수천 건)은 기본 한도(100kb)보다 클 수 있음
+app.use("/api/reset", express.json({ limit: "8mb" }));
 app.use(express.json());
 
 // 스켈레톤/스피너가 실제 앱처럼 잠깐 보이도록 조회 요청에 약간의 지연 (API_DELAY_MS=0 이면 끔)
@@ -1067,7 +1069,18 @@ app.post("/api/transfers", (req, res) => {
 // 되돌리기: mode "empty" = 빈 상태(통장 0원), "example" = 홍길동 예시 데이터
 app.post("/api/reset", (req, res) => {
   const mode = req.body?.mode ?? "example";
-  if (mode !== "empty" && mode !== "example") throw bad("mode는 empty 또는 example");
+  if (mode === "statement") {
+    // 붙여넣은 거래내역으로 통째로 교체 (올원뱅크 관리패널 '거래내역 붙여넣기')
+    const seed = SEEDS[db().app].statement;
+    if (!seed) throw bad("이 앱은 거래내역 붙여넣기를 지원하지 않아요");
+    try {
+      seed(db(), getProfile().userName, req.body?.statement);
+    } catch (e) {
+      throw bad(e instanceof Error ? e.message : "거래내역을 적용하지 못했어요");
+    }
+    return res.status(204).end();
+  }
+  if (mode !== "empty" && mode !== "example") throw bad("mode는 empty, example 또는 statement");
   SEEDS[db().app][mode](db(), getProfile().userName);
   res.status(204).end();
 });
