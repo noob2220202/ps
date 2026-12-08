@@ -1,0 +1,63 @@
+/* SolFinanceSubTabs — 은행/카드/증권/보험 세그먼트 컨트롤.
+   t_46.png(카드 탭 활성, 576x1280 물리 = 논리 360x800 의 1.6배) 실측치:
+     - 좌측 시작 x=32 물리(=20 논리) — 같은 프레임의 "금융" 페이지 제목 시작 x 와 동일, 같은 좌측 거터를 공유.
+     - 네 라벨(은행/카드/증권/보험) 전부 글자잉크 폭 약 44-45 물리(≈28 논리)로 거의 동일 — 활성(볼드)도 폭이
+       안 늘어남(한글 완성형 글자는 자소 폭이 굵기와 무관하게 고정). → 활성/비활성 font-size 는 같고 굵기만 다르다.
+     - 탭 사이 간격 36-38 물리(≈23-24 논리) 세 군데 모두 비슷 → gap 24px.
+     - 글자잉크 세로 범위 y 162-186(24 물리≈15 논리) — 같은 프레임 "금융" 제목(34 물리≈21 논리, 폭/높이 비율로
+       역산한 font-size 약 28px)과 같은 폰트로 비례 추정하면 라벨 font-size 는 약 18-20px → 기존에 이미 쓰는
+       "강조 라벨" 스케일 18px(SolHome .sol-home__card-title, 자리표시자였던 SolFinanceBank __title 과 동일)에 맞춤.
+     - 밑줄(활성 전용) y 212-215(4 물리≈2.5 논리) — height 3px 로 반올림. 폭은 측정상 글자보다 살짝 크고 글자
+       중심에서 약간 좌측으로 치우쳐 있었지만(최대 10px 차이, 안티앨리어싱 임계값 영향 가능성 있음) 프로젝트
+       방침(픽셀 완전일치 QA 없음, 육안 비교만)에 따라 라벨 중앙 정렬로 깔끔하게 구현.
+     - 글자색: 활성 약 (249,249,249) → 기존 --sol-text(241,243,248)와 거의 일치해 그대로 재사용.
+       비활성 평균 약 (132,138,152), 밑줄 평균 약 (104,111,129) — 기존 토큰(--sol-label #8b93a8,
+       SolTabBar 전용 --sol-tabbar-inactive #808ba0)과 몇 단위씩 달라 이 컴포넌트 지역 변수로 새로 둔다
+       (SolHome 이 --sol-home-card 를 따로 둔 것과 같은 원칙).
+     - 탭 줄 아래 구분선 없음(다음 섹션까지 순검정) — 그대로 구분선 없이 둔다.
+   가로 폭을 꽉 채우지 않고 좌측 정렬 + 우측 여백(실측: 라벨들이 360 논리폭 중 약 200px 까지만 차지). */
+.sol-finance-subtabs {
+  --sol-finance-subtabs-inactive: #848a98;
+  --sol-finance-subtabs-underline: #686f81;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 14px 20px 8px;
+  background: var(--sol-bg);
+}
+
+.sol-finance-subtabs__tab {
+  position: relative;
+  flex: none;
+  padding: 2px 1px 16px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--sol-finance-subtabs-inactive);
+  white-space: nowrap;
+}
+
+.sol-finance-subtabs__tab::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 3px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.sol-finance-subtabs__tab--active {
+  color: var(--sol-text);
+  font-weight: 700;
+}
+
+.sol-finance-subtabs__tab--active::after {
+  background: var(--sol-finance-subtabs-underline);
+}
+
+.sol-finance-subtabs__tab:active {
+  opacity: 0.8;
+}

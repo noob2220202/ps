@@ -1,0 +1,247 @@
+/* SolFinanceSecurities — 금융 > 증권 탭 루트.
+   영상 58~61.3초 구간(거친 2초 간격 프레임이 준 "스크롤이 왔다갔다 한다"는 착시를 0.5~1초 간격 재추출로
+   바로잡은 뒤)을 576x1280 물리(=논리 360x800 의 1.6배)로 PIL 직접 샘플링. 헤더·서브탭은 SolFinanceBank
+   와 같은 자리에 같은 크기로 나오는 것까지 프레임으로 확인해, 그 화면과 동일한 수치를 그대로 맞췄다
+   (높이 52px 머리, sticky 서브탭, 12px 카드 거터, 22px 카드 라운드 — 네 하위 탭이 같은 틀을 공유해야
+   스와이프하듯 넘길 때 어색하지 않다).
+     - 카드 바깥 가장자리 x=18..557 물리 → 논리 11..348 (은행 탭과 물리 픽셀 단위까지 동일) → 12px 거터.
+     - 카드 배경 (15,23,39)=#0f1727 — 은행 탭 카드와 같은 값이지만, 이 값은 전역 토큰이 아니라
+       SolHome.css 안 .sol-home 지역 변수(--sol-home-card)라 다른 화면 트리에서는 쓸 수 없다(참고로
+       SolFinanceCard.css 가 자기 카드에 var(--sol-home-card) 를 그대로 썼는데, .sol-finance-card 는
+       .sol-home 의 자손이 아니라 실제로는 매칭되지 않는 변수라 배경이 투명하게 빠지는 버그로 보임 —
+       이 화면은 그 실수를 따라하지 않고 은행 탭처럼 자기 지역 변수로 새로 둔다).
+     - 온보딩 카드: 버튼 좌우가 카드 패딩과 정확히 맞물림(카드 x18..557, 버튼 x50..525 → 패딩 32물리
+       =20논리 양쪽) → 카드 padding 32px 20px. 버튼 자체는 y562..639(77물리=48.1논리 높이), 폭
+       x50..525(475물리=296.9논리) → height 48px, 거의 알약에 가깝게 라운드.
+     - 버튼 그라데이션(왼쪽 연한 하늘색 → 가운데 진한 파랑 → 오른쪽 인디고)을 y575/630 두 줄, x 60~510
+       15px 간격으로 스캔해 고정값 3곳 확정: x60 ≈ rgb(143,200,247)=#8fc8f7, 가운데 트로프(x~285~300)
+       ≈ rgb(18,110,248)=#126ef8, x510 ≈ rgb(99,110,232)=#636ee8 — 가운데가 더 진한 'V자' 곡선이라
+       단순 2색 그라데이션이 아니라 3-stop 으로 재현.
+     - 연금ETF 캔들차트 색: t_59.5.png 에서 적(243,83,84)=#f35354·청(20,126,253)=#147efd 를 각각
+       수십~수백 픽셀 반복 확인(SolFinanceSecurities.tsx 주석 참고).
+     - 추천서비스 그리드 아이콘 6개: t_60.png 를 아이콘 타일 단위로 6배 확대해 모양을 직접 보고, 각
+       타일 안쪽 포인트를 재샘플링 — 공통 파랑 타일색 rgb(103,155,253)≈#6b9bfb(쿠폰 몸통·순위 타일이
+       공유), 진한 파랑 포인트(쿠폰 꼬리 등) ≈ #2461f8, 청록 ≈ rgb(88~109,202~208,227~244)→#5bd0e8,
+       흰 카드 바탕 ≈ rgb(228,231,246)→#e9eef8(은행 탭 PensionIllust 의 #e9eef8 과 동일값이라 그대로
+       재사용), 글자획 짙은 회색 ≈ #4b4f5c, 중앙 원판(환전신청) ≈ 은행 탭 자체 RecIcon 'exchange' 와
+       똑같이 #3d4352 를 재사용(두 화면 모두 "환전" 아이콘의 어두운 원판 색이 같아, 새로 고르지 않고
+       기존 값을 그대로 맞췄다).
+     - 푸터 텍스트: '신한투자증권' 라벨 줄은 전역 --sol-label, 안내문·면책문구는 더 옅은 --sol-muted —
+       실측 brand줄 rgb(121,121,133)≈--sol-label(139,147,168 대역)과 큰 차이 없고, 전역 토큰을 쓰면
+       .sol-home-card 류 스코프 버그를 피할 수 있어 전역 토큰을 우선했다.
+     - '금액' 토글/편집 줄 없음 — 은행·카드 탭과 달리 증권 탭은 보유 계좌가 없어 토글 줄 자체가 영상에
+       아예 나오지 않음(세그먼트 탭 바로 아래가 온보딩 카드) → 구현하지 않음. */
+.sol-fin-sec {
+  --sol-fin-sec-card: #0f1727;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sol-bg);
+}
+
+/* ───────────── 머리 (SolFinanceBank 와 동일 수치 — 네 하위 탭이 같은 틀을 공유) ───────────── */
+.sol-fin-sec__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 16px 0 20px;
+}
+
+.sol-fin-sec__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-sec__header-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--sol-text);
+}
+
+.sol-fin-sec__header-icons svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-fin-sec__subtabs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--sol-bg);
+}
+
+/* ───────────── 본문 ───────────── */
+.sol-fin-sec__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 12px 28px;
+}
+
+.sol-fin-sec__card {
+  border-radius: 22px;
+  background: var(--sol-fin-sec-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-fin-sec__card-title {
+  margin: 0 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-sec__chevron {
+  width: 14px;
+  height: 14px;
+}
+
+/* ───────────── 증권계좌 온보딩 카드 ───────────── */
+.sol-fin-sec__onboard {
+  align-items: center;
+  padding: 32px 20px 28px;
+  text-align: center;
+}
+
+.sol-fin-sec__notebook {
+  width: 100px;
+  height: 96px;
+}
+
+.sol-fin-sec__onboard-title {
+  margin: 20px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--sol-text);
+}
+
+.sol-fin-sec__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  margin-top: 28px;
+  border-radius: 24px;
+  background: linear-gradient(100deg, #8fc8f7 0%, #126ef8 55%, #636ee8 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ───────────── 연금ETF (카드 배경 없음 — 은행 탭 '나의 퇴직연금' 과 같은 레이아웃) ───────────── */
+.sol-fin-sec__etf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 8px 18px 22px;
+}
+
+.sol-fin-sec__etf-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 210px;
+}
+
+.sol-fin-sec__etf-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sol-text);
+}
+
+.sol-fin-sec__etf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-accent);
+}
+
+.sol-fin-sec__candles {
+  flex: none;
+  width: 76px;
+  height: 60px;
+}
+
+/* ───────────── 증권 추천 서비스 ───────────── */
+.sol-fin-sec__recommend {
+  padding: 18px 16px 20px;
+}
+
+.sol-fin-sec__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 8px 0 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+}
+
+.sol-fin-sec__grid-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 0;
+}
+
+.sol-fin-sec__grid-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.sol-fin-sec__grid-label {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--sol-text);
+}
+
+/* ───────────── 신한투자증권 제공 푸터 ───────────── */
+.sol-fin-sec__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 8px 4px;
+}
+
+.sol-fin-sec__footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sol-label);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sol-fin-sec__footer-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.sol-fin-sec__footer-caption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sol-muted);
+}
+
+.sol-fin-sec__footer-disclaimer {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--sol-muted);
+}

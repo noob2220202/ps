@@ -1,0 +1,418 @@
+/* SolFinanceInsurance — 금융 탭 > 보험. 자체 프레임(scratchpad/linkvid/insurance/t_62~71.png, 1초/0.3초 간격
+   재추출 + t_65.6/66.2/66.8/68.3/68.7.png 세분화, 576x1280 물리 = 논리 360x800 의 1.6배) PIL 직접 실측.
+     - 카드 배경 실측 (15,23,39) → 기존 --sol-home-card(#0f1727)와 정확히 일치. 단, --sol-home-card 는
+       SolHome.css 의 .sol-home 스코프 지역 변수라 .sol-fin-ins 트리에서는 매칭되지 않아 var() 가 무효가
+       되고 배경이 통째로 빠지는 버그였다(카드 탭 리뷰에서 지적된 것과 같은 원인 — SolFinanceSecurities.css
+       머리 주석이 먼저 지적한 패턴). --sol-fin-ins-card 지역 변수를 새로 두어 고친다(SolFinanceBank/
+       SolFinanceSecurities 가 각자 --sol-fin-bank-card/--sol-fin-sec-card 를 쓰는 것과 같은 방식) —
+       값 자체(#0f1727)는 그대로라 세 화면이 같은 "금융 탭 카드" 스타일을 공유하는 것은 맞다.
+     - "보험료 납입" 버튼 띠 실측 (11,38,87)~(17,45,101) → 기존 SolFinanceBank 의 [이체] 버튼(#0b275a 배경/
+       #4f7bfc 글자, 실측 (11,39,90))과 1~3 단위 차이뿐이라 같은 값 재사용(같은 "카드 안 주 액션 버튼" 패턴).
+     - 리스트행 아이콘 타일 2개를 각각 정밀 샘플링: 보험금청구 타일 rgb(101,217,120)≈#65d978(초록),
+       보험계약대출신청 타일 rgb(101,204,239)≈#65ccef(하늘파랑) — 둘 다 기존 토큰과 달라 이 화면 지역
+       변수로 새로 둔다(SolHome 이 --sol-home-card 를 따로 둔 것과 같은 원칙).
+     - "신한라이프의 든든한 보험!" 테두리 박스: 박스 밖 순검정(0,0,0)~박스 안 rgb(9,14,27)~(11,16,31)≈
+       #0a0e1b로 뚜렷이 구분되는 중간 톤 확인(두 프레임에서 재확인) → 박스 전용 채움색 지역 변수.
+       테두리는 경계 1px 에서만 살짝 밝아지는 정도(약한 흰 테두리)로 확인.
+     - 구분선은 기존 --sol-divider(반투명 흰색) 그대로 재사용 — 실측 밝기 차이가 그 값으로 설명되는 범위.
+     - 서브탭 줄은 영상에서 스크롤해도 화면 상단에 고정되고(t_63→t_65→t_67→t_69 비교, "금융" 제목은 사라지고
+       서브탭만 남음) "금융" 제목 줄은 같이 스크롤되어 사라진다 — SolFinanceCard 의 sticky 래퍼와 같은 패턴.
+     - 배터리(보장에너지)·막대그래프(건강분석)·곰 마스코트 등 복합 일러스트는 색 계열만 실측 참고(파랑
+       그라데이션 계열, 민트→파랑→진파랑 막대) 하고 실제 그림은 단순화한 오리지널 도형으로 새로 그렸다
+       (SolHome 의 LoanCharacters/BearMascot 과 같은 원칙 — 실제 일러스트를 그대로 베끼지 않는다). */
+.sol-fin-ins {
+  --sol-fin-ins-btn: #0b275a;
+  --sol-fin-ins-btn-text: #4f7bfc;
+  --sol-fin-ins-green: #65d978;
+  --sol-fin-ins-blue: #65ccef;
+  --sol-fin-ins-promo-bg: #0a0e1b;
+  --sol-fin-ins-card: #0f1727;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ───────────────────────── 머리 ("금융" + 아이콘, 스크롤에 같이 사라짐) ───────────────────────── */
+.sol-fin-ins__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 16px 0 20px;
+}
+
+.sol-fin-ins__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-ins__header-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sol-fin-ins__icon {
+  display: flex;
+  color: var(--sol-text);
+}
+
+.sol-fin-ins__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ───────────────────────── 서브탭 (sticky 래퍼 — SolFinanceSubTabs 자체는 수정하지 않는다) ───────────────────────── */
+.sol-fin-ins__subtabs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+/* ───────────────────────── 본문 ───────────────────────── */
+.sol-fin-ins__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 0 28px;
+}
+
+.sol-fin-ins__card {
+  margin: 0 12px;
+  border-radius: 20px;
+  background: var(--sol-fin-ins-card);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-fin-ins__card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.sol-fin-ins__card-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-ins__see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-label);
+}
+
+.sol-fin-ins__label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sol-label);
+}
+
+.sol-fin-ins__chevron {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--sol-label);
+}
+
+/* ───────────────────────── 내 보험 ───────────────────────── */
+/* "이번달 보험료" 라벨만 카드 바로 아래 직속 자식이라 이 선택자로 한정(건강사전 카드의 같은 클래스는
+   .sol-fin-ins__dict-text 안에 더 깊이 중첩돼 있어 영향받지 않는다) */
+.sol-fin-ins__card > .sol-fin-ins__label {
+  margin-top: 14px;
+}
+
+.sol-fin-ins__amount-big {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-ins__pay-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  margin-top: 14px;
+  border-radius: 12px;
+  background: var(--sol-fin-ins-btn);
+  color: var(--sol-fin-ins-btn-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sol-fin-ins__divider {
+  flex: none;
+  height: 1px;
+  margin: 16px 0 2px;
+  background: var(--sol-divider);
+}
+
+.sol-fin-ins__icon-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 0;
+}
+
+.sol-fin-ins__icon-tile {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sol-fin-ins__icon-tile--green {
+  background: var(--sol-fin-ins-green);
+}
+
+.sol-fin-ins__icon-tile--blue {
+  background: var(--sol-fin-ins-blue);
+}
+
+.sol-fin-ins__icon-tile svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sol-fin-ins__icon-row-label {
+  flex: 1 1 auto;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── 신한라이프 보험찾기 (테두리 박스) ───────────────────────── */
+.sol-fin-ins__promo-box {
+  margin: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px;
+  border-radius: 20px;
+  background: var(--sol-fin-ins-promo-bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sol-fin-ins__promo-box-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.sol-fin-ins__promo-box-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-fin-ins__promo-box-text {
+  flex: 1 1 auto;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── AI 영양분석 (카드 배경 없음) ───────────────────────── */
+.sol-fin-ins__nutri {
+  margin: 0 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px;
+}
+
+.sol-fin-ins__nutri-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-fin-ins__nutri-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sol-accent);
+}
+
+.sol-fin-ins__nutri-link .sol-fin-ins__chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--sol-accent);
+}
+
+.sol-fin-ins__nutri-line {
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-ins__mascot {
+  flex: none;
+  width: 78px;
+  height: auto;
+  margin-bottom: -4px;
+}
+
+/* ───────────────────────── 보장에너지 / 건강분석 (가운데 정렬 일러스트 카드) ───────────────────────── */
+.sol-fin-ins__feature-card {
+  align-items: stretch;
+}
+
+.sol-fin-ins__illust {
+  align-self: center;
+  width: 92px;
+  height: auto;
+  margin: 18px 0 6px;
+}
+
+.sol-fin-ins__illust--bars {
+  width: 112px;
+}
+
+.sol-fin-ins__feature-caption {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--sol-text);
+  text-align: center;
+}
+
+/* ───────────────────────── 건강사전 ───────────────────────── */
+.sol-fin-ins__dict-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sol-fin-ins__dict-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sol-fin-ins__dict-text .sol-fin-ins__card-title {
+  margin: 0;
+}
+
+.sol-fin-ins__book {
+  flex: none;
+  width: 46px;
+  height: auto;
+  margin-top: 2px;
+}
+
+.sol-fin-ins__search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border-radius: 23px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.sol-fin-ins__search-placeholder {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-fin-ins__search-icon {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--sol-label);
+}
+
+/* ───────────────────────── 보험 추천서비스 ───────────────────────── */
+.sol-fin-ins__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  row-gap: 22px;
+  margin-top: 16px;
+}
+
+.sol-fin-ins__grid-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sol-fin-ins__grid-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.sol-fin-ins__grid-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-fin-ins__grid-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-text);
+  line-height: 1.3;
+}
+
+/* ───────────────────────── 신한라이프 제공 푸터 ───────────────────────── */
+.sol-fin-ins__footer {
+  margin: 4px 12px 0;
+  padding: 16px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sol-fin-ins__footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sol-fin-ins__footer-mark {
+  width: 20px;
+  height: 20px;
+  color: var(--sol-label);
+}
+
+.sol-fin-ins__footer-brand span {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-fin-ins__footer-caption {
+  font-size: 12px;
+  color: var(--sol-muted);
+}

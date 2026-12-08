@@ -1,0 +1,414 @@
+/* SolFinanceCard — 금융 탭 > 카드. t_46/t_48/t_52.png + 53~58초 추가 추출 프레임(576x1280 물리 = 논리 360x800,
+   1.6배) 실측 기준.
+     - 머리("금융"+✦+⌕)와 금액 토글 줄은 좌우 패딩 20px(= 기존 SolFinanceSubTabs 가 쓰는 거터와 동일, 실측
+       x=32 물리≈20 논리로 서브탭·제목 잉크 시작이 거의 일치).
+     - 카드 스택(결제금액/내카드/빈상태/추천서비스)은 좌우 마진 12px(실측: 카드 좌변 x=19 물리≈12 논리,
+       우변도 대칭) — SolHome 의 카드 스택 거터(12px)와 동일해 그대로 맞췄다.
+     - 카드 배경色 실측 (15,23,39) → 기존 --sol-home-card(#0f1727)와 '물리 픽셀 단위까지' 정확히 일치.
+       단, --sol-home-card 는 SolHome.css 의 .sol-home 스코프 안에서만 선언된 지역 변수라 .sol-finance-card
+       트리에서는 매칭되지 않아 var() 가 무효가 되고 배경이 통째로 빠져 순검정이 비쳐 보이는 버그였다
+       (리뷰에서 카드 탭 패널이 전부 검정으로 나온다고 지적된 원인 — sampled rgb 0,0,0 vs 기대값 15,23,39).
+       --sol-finance-card-panel 지역 변수를 새로 두어 고친다(SolFinanceBank/SolFinanceSecurities 가 이미
+       각자 --sol-fin-bank-card/--sol-fin-sec-card 지역 변수를 쓰는 것과 같은 방식).
+     - 체크 소액신용서비스/체크카드 대표계좌/카드 추천서비스 그리드의 폰·카드 모양 아이콘들이 전부 같은
+       약한 파랑 (101,155,253)≈#659bfd 타일색을 공유(여러 아이콘에서 반복 확인) — 토글 알약·주 버튼이 쓰는
+       진한 --sol-blue(#025cf9, 실측 정확히 일치)와는 분명히 다른 색이라 이 화면 전용 지역 변수로 둔다.
+     - 서브탭 줄은 영상에서 스크롤해도 화면 상단에 고정되고(t_48→t_52/53/54/56 비교), "금융" 제목+아이콘
+       줄은 같이 스크롤되어 사라진다 — SolHome 이 자기 머리를 position:sticky 로 고정한 것과 같은 패턴을,
+       수정 금지인 SolFinanceSubTabs 를 감싸는 이 화면 전용 래퍼(.sol-finance-card__subtabs-sticky)에 적용.
+     - 포인트자동투자 프로모·내카드 썸네일 등은 '그 자체 수치/실명'이 없는 상품명·플레이스홀더 금액(0원)뿐이라
+       privacy banlist 대상 아님(12월 결제금액만 더미화 — 컴포넌트 파일 머리 주석 참고). */
+.sol-finance-card {
+  --sol-finance-card-icon-blue: #659bfd;
+  --sol-finance-card-panel: #0f1727;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ───────────────────────── 머리 ("금융" + 아이콘, 스크롤에 같이 사라짐) ───────────────────────── */
+.sol-finance-card__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 16px 0 20px;
+}
+
+.sol-finance-card__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-finance-card__header-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sol-finance-card__icon {
+  display: flex;
+  color: var(--sol-text);
+}
+
+.sol-finance-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ───────────────────────── 서브탭 (sticky 래퍼 — SolFinanceSubTabs 자체는 수정하지 않는다) ───────────────────────── */
+.sol-finance-card__subtabs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+/* ───────────────────────── 본문 ───────────────────────── */
+.sol-finance-card__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 0 28px;
+}
+
+/* 금액 표시 토글 줄 — 카드 밖, 20px 거터 */
+.sol-finance-card__amount-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px 14px;
+}
+
+.sol-finance-card__amount-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-finance-card__toggle {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--sol-blue);
+}
+
+.sol-finance-card__toggle-thumb {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sol-blue);
+}
+
+/* 카드 패널 공용 (결제금액/내카드/빈상태 3개/추천서비스) — 12px 거터, --sol-home-card 재사용 */
+.sol-finance-card__card {
+  margin: 0 12px;
+  border-radius: 20px;
+  background: var(--sol-finance-card-panel);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-finance-card__label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sol-label);
+}
+
+.sol-finance-card__card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.sol-finance-card__card-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-finance-card__see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-label);
+}
+
+.sol-finance-card__chevron {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--sol-label);
+}
+
+.sol-finance-card__divider {
+  flex: none;
+  height: 1px;
+  margin: 14px 0;
+  background: var(--sol-divider);
+}
+
+/* ───────────────────────── 12월 결제금액 + 체크 소액신용서비스/대표계좌 ───────────────────────── */
+.sol-finance-card__amount-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.sol-finance-card__amount-big {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-finance-card__icon-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+/* 리뷰 반영: t_48.png 실측(약 20px, 큰 파란 타일 배경 없이 아이콘 자체가 작은 파란 도형) — 기존 36px
+   배경 타일을 없애고 아이콘을 직접 ~22px 로 작게 그린다(리듬이 바뀌지 않도록 라벨과의 gap 은 14px 유지). */
+.sol-finance-card__icon-tile {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sol-finance-card__icon-tile svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-finance-card__icon-row-label {
+  flex: 1 1 auto;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── 내 카드 ─────────────────────────
+   리뷰 반영: t_48.png 실측 — 카드명은 일반 굵기로 두 줄까지 자연 줄바꿈되고(은행명이 그 줄바꿈의 연속),
+   날짜는 그 글자열 밑에 "이름과 같은 들여쓰기"로(썸네일 왼쪽 끝이 아니라), 금액은 그 블록 전체 밑에
+   혼자 오른쪽 정렬로 떨어져 나온다. 기존 구현은 이름을 굵게 한 줄로 자르고 날짜·금액을 썸네일 왼쪽 끝
+   기준 한 행에 나란히 둬서 리듬이 달랐다 — 구조를 통째로 바꾼다. */
+.sol-finance-card__mycard-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sol-finance-card__mycard-thumb {
+  flex: none;
+  width: 30px;
+  height: 42px;
+  margin-top: 1px;
+}
+
+.sol-finance-card__mycard-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-finance-card__mycard-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sol-finance-card__mycard-name {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--sol-text);
+}
+
+.sol-finance-card__mycard-date {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sol-label);
+}
+
+.sol-finance-card__mycard-amount {
+  display: block;
+  margin-top: 14px;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── 포인트자동투자 프로모 (카드 배경 없음) ───────────────────────── */
+.sol-finance-card__promo {
+  margin: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+}
+
+.sol-finance-card__promo-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sol-finance-card__promo-line {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-finance-card__promo-cta {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sol-accent);
+}
+
+.sol-finance-card__promo-cta .sol-finance-card__chevron {
+  width: 15px;
+  height: 15px;
+  color: var(--sol-accent);
+}
+
+.sol-finance-card__mascot {
+  flex: none;
+  width: 72px;
+  height: auto;
+}
+
+/* ───────────────────────── 빈 상태 카드 3개 (최근이용내역/서비스 이용현황/금융 이용현황) ───────────────────────── */
+.sol-finance-card__doc-icon {
+  width: 40px;
+  height: 46px;
+  margin-top: 14px;
+  align-self: center;
+}
+
+.sol-finance-card__empty-message {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--sol-label);
+  text-align: center;
+  align-self: center;
+}
+
+.sol-finance-card__empty-link {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sol-accent);
+  align-self: center;
+}
+
+.sol-finance-card__empty-link .sol-finance-card__chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--sol-accent);
+}
+
+/* ───────────────────────── 카드 추천서비스 ───────────────────────── */
+.sol-finance-card__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  row-gap: 22px;
+  margin-top: 16px;
+}
+
+.sol-finance-card__grid-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sol-finance-card__grid-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.sol-finance-card__grid-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-finance-card__grid-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-text);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+/* ───────────────────────── 신한카드 제공 푸터 ───────────────────────── */
+.sol-finance-card__footer {
+  margin: 4px 12px 0;
+  padding: 16px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sol-finance-card__footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sol-finance-card__footer-mark {
+  width: 20px;
+  height: 20px;
+  color: var(--sol-label);
+}
+
+.sol-finance-card__footer-brand span {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-finance-card__footer-caption {
+  font-size: 12px;
+  color: var(--sol-muted);
+}

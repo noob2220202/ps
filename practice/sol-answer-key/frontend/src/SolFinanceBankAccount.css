@@ -1,0 +1,539 @@
+/* SolFinanceBankAccount — 계좌 상세(거래내역) + 거래내역 상세 바텀시트.
+   영상 326초(계좌 상세)·330초(시트) 프레임(576x1280 물리 = 논리 360x800 의 1.6배) PIL 실측:
+     - 화면 배경은 순검정이 아니라 (10,15,28)=#0a0f1c. 굵은 구분 띠 (23,32,46)=#17202e, 약 8px.
+     - 한도계좌 배지 바탕 (51,62,83)=#333e53, 글자 흰색. 계좌관리 링크·+1원 (82,122,240)=#527af0.
+     - [이체] 바탕 (7,34,83)=#072253 = 기존 --sol-btn-navy, 글자 (79,123,254)=#4f7bfe. 좌우 20px, 높이 47px.
+     - 회색 글자(계좌번호·출금가능금액·날짜·시각·잔액) (126,133,152)=#7e8598. 밝은 회색(모임계좌 보기·필터) (207,211,221)=#cfd3dd.
+     - 잔액 토글 (2,92,249) = --sol-blue.
+     - 시트: 뒤 배경 (1,2,5) 거의 검정(≈ 0.9 불투명 덮개), 시트 바탕 (15,23,39)=#0f1727, 위 모서리 둥글게.
+       메모 상자 테두리 (71,82,103), 자리표시 글자 (130,138,158). 표 머리칸 바탕 (26,34,48)=#1a2230, 글자 (226,228,238),
+       값 글자 (207,211,222), 선 (74,82,101). 이체결과 조회 알약 테두리 (50,58,80).
+       공유 버튼 바탕 (11,39,90)=#0b275a + 아이콘 (81,122,241), 확인 버튼 (2,92,249)=--sol-blue. */
+.sol-fin-acct {
+  --sol-fin-acct-bg: #0a0f1c;
+  --sol-fin-acct-gray: #7e8598;
+  --sol-fin-acct-light: #cfd3dd;
+  --sol-fin-acct-link: #527af0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sol-fin-acct-bg);
+}
+
+.sol-fin-acct__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding-right: 16px;
+}
+
+.sol-fin-acct__back {
+  flex: none;
+  width: 44px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 8px;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-fin-acct__manage {
+  margin-left: auto;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sol-fin-acct-link);
+}
+
+.sol-fin-acct__home {
+  display: flex;
+  margin-left: 18px;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__home svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-fin-acct__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sol-fin-acct__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sol-fin-acct__chevron {
+  width: 14px;
+  height: 14px;
+}
+
+/* ───────────── 계좌 요약 ───────────── */
+.sol-fin-acct__summary {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 0;
+}
+
+.sol-fin-acct__badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sol-fin-acct__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: #333e53;
+  color: #f9fbfe;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sol-fin-acct__scan {
+  width: 20px;
+  height: 20px;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__name-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sol-fin-acct__logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.sol-fin-acct__name-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sol-fin-acct__name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__no {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--sol-fin-acct-gray);
+}
+
+.sol-fin-acct__group-link {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-fin-acct-light);
+}
+
+.sol-fin-acct__balance {
+  margin-top: 18px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__available {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--sol-fin-acct-gray);
+}
+
+.sol-fin-acct__transfer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 47px;
+  margin-top: 20px;
+  border-radius: 14px;
+  background: var(--sol-btn-navy);
+  color: #4f7bfe;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sol-fin-acct__group-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  margin-top: 26px;
+  padding: 0 20px;
+  color: var(--sol-fin-acct-gray);
+}
+
+.sol-fin-acct__people {
+  flex: none;
+  width: 24px;
+  height: 22px;
+}
+
+.sol-fin-acct__group-label {
+  flex: 1 1 auto;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__gap {
+  height: 9px;
+  margin-top: 16px;
+  background: #17202e;
+}
+
+/* ───────────── 거래내역 ───────────── */
+.sol-fin-acct__history {
+  padding: 0 20px 24px;
+}
+
+.sol-fin-acct__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+.sol-fin-acct__search {
+  width: 22px;
+  height: 22px;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-fin-acct-light);
+}
+
+.sol-fin-acct__filter svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sol-fin-acct__toggle-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sol-fin-acct__toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 52px;
+  height: 24px;
+  padding: 0 0 0 7px;
+  border-radius: 999px;
+  background: #3a4256;
+  transition: background 120ms ease;
+}
+
+.sol-fin-acct__toggle--on {
+  background: var(--sol-blue);
+}
+
+.sol-fin-acct__toggle-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.sol-fin-acct__toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 120ms ease;
+}
+
+.sol-fin-acct__toggle--on .sol-fin-acct__toggle-knob {
+  left: 31px;
+}
+
+.sol-fin-acct__toggle:not(.sol-fin-acct__toggle--on) .sol-fin-acct__toggle-label {
+  margin-left: 20px;
+}
+
+.sol-fin-acct__date {
+  margin: 18px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-fin-acct-gray);
+}
+
+.sol-fin-acct__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sol-fin-acct__tx {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 24px 0 22px;
+  text-align: left;
+}
+
+.sol-fin-acct__tx:active {
+  opacity: 0.8;
+}
+
+.sol-fin-acct__tx-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sol-fin-acct__tx-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__tx-amount {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-acct__tx-amount--in {
+  color: var(--sol-fin-acct-link);
+}
+
+.sol-fin-acct__tx-sub {
+  font-size: 13px;
+  color: var(--sol-fin-acct-gray);
+}
+
+.sol-fin-acct__list-end {
+  height: 1px;
+  margin-top: 12px;
+  background: #171d2b;
+}
+
+/* ───────────── 거래내역 상세 바텀시트 (셸로 포털) ───────────── */
+.sol-fin-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--sol-statusbar-h);
+  bottom: var(--sol-navbar-h);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sol-fin-sheet__dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  animation: sol-fin-sheet-fade 160ms ease both;
+}
+
+.sol-fin-sheet__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 16px;
+  border-radius: 24px 24px 0 0;
+  background: #0f1727;
+  color: var(--sol-text);
+  animation: sol-fin-sheet-up 200ms ease both;
+}
+
+@keyframes sol-fin-sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sol-fin-sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sol-fin-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sol-fin-sheet__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sol-fin-sheet__close {
+  display: flex;
+  margin-right: -2px;
+  color: var(--sol-text);
+}
+
+.sol-fin-sheet__close svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-fin-sheet__name {
+  margin: 26px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sol-fin-sheet__memo {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 1px solid #475267;
+  border-radius: 12px;
+  font-size: 16px;
+  color: #828a9e;
+}
+
+.sol-fin-sheet__count {
+  margin: 10px 0 0;
+  text-align: right;
+  font-size: 12px;
+  color: #7381a6;
+}
+
+.sol-fin-sheet__count-now {
+  color: var(--sol-accent);
+}
+
+.sol-fin-sheet__table {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  border-top: 1px solid #4a5265;
+}
+
+.sol-fin-sheet__table th,
+.sol-fin-sheet__table td {
+  height: 49px;
+  border-bottom: 1px solid #2c3446;
+  font-size: 13px;
+}
+
+.sol-fin-sheet__table tr:last-child th,
+.sol-fin-sheet__table tr:last-child td {
+  border-bottom-color: #4a5265;
+}
+
+.sol-fin-sheet__table th {
+  width: 119px;
+  border-right: 1px solid #2c3446;
+  background: #1a2230;
+  font-weight: 500;
+  color: #e2e4ee;
+  text-align: center;
+}
+
+.sol-fin-sheet__table td {
+  padding-left: 13px;
+  color: #cfd3de;
+}
+
+.sol-fin-sheet__lookup {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 39px;
+  margin-top: 16px;
+  padding: 0 16px 0 18px;
+  border: 1px solid #323a50;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e3e5ed;
+}
+
+.sol-fin-sheet__lookup:active {
+  opacity: 0.8;
+}
+
+.sol-fin-sheet__footer {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.sol-fin-sheet__share {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 14px;
+  background: #0b275a;
+  color: #5179f1;
+}
+
+.sol-fin-sheet__share svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-fin-sheet__confirm {
+  flex: 1 1 auto;
+  height: 55px;
+  border-radius: 14px;
+  background: var(--sol-blue);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sol-fin-sheet__confirm:active {
+  opacity: 0.85;
+}

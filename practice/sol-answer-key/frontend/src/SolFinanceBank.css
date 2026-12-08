@@ -1,15 +1,410 @@
-/* SolFinanceBank — 자리표시자: 가운데 제목 + 임시 진입 버튼 */
-.sol-finance-bank {
+/* SolFinanceBank — 금융 > 은행 탭 루트.
+   영상 35.5초 프레임(576x1280 물리 = 논리 360x800 의 1.6배) PIL 실측:
+     - 화면 배경 순검정(--sol-bg). 카드 배경 (15,23,39)=#0f1727 — 홈 카드(--sol-home-card)와 같은 값, 이 화면 지역 변수로 둔다.
+     - 카드 좌우 x 18..557 물리 → 논리 11..348 ≈ 좌우 12px 거터, 카드 안 여백 16px(제목만 20px 들여씀).
+     - [이체] 버튼 바탕 (11,39,90)=#0b275a, 글자 (79,123,252)=#4f7bfc. 높이 63 물리 ≈ 40px, 둥근 모서리 12px.
+     - 금액 토글 (2,92,249) = 기존 --sol-blue 그대로.
+     - 최근 이체 바로가기 칩 바탕 (26,34,48)=#1a2230, 금액 글자 (123,131,149).
+     - 회색 글자(전체계좌·계좌번호) 약 (128,136,156)=#80889c — 기존 --sol-label(#8b93a8)과 몇 단위 차이라 지역 변수.
+     - 카드 안 가는 구분선 (24,32,46).  페이지 표시 점 (209,213,221)=#d1d5dd, 22x8px 알약.
+     - 스크롤하면 "금융" 제목은 올라가고 서브탭 줄만 위에 붙는다(42초 프레임) → 서브탭 래퍼를 sticky 로. */
+.sol-fin-bank {
+  --sol-fin-bank-card: #0f1727;
+  --sol-fin-bank-chip: #1a2230;
+  --sol-fin-bank-gray: #80889c;
+  --sol-fin-bank-btn: #0b275a;
+  --sol-fin-bank-btn-text: #4f7bfc;
+  --sol-fin-bank-line: #18202e;
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
+  background: var(--sol-bg);
 }
 
-.sol-finance-bank__title {
+/* ───────────── 머리 ───────────── */
+.sol-fin-bank__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 16px 0 20px;
+}
+
+.sol-fin-bank__title {
+  flex: 1 1 auto;
   margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-bank__header-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--sol-text);
+}
+
+.sol-fin-bank__header-icons svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-fin-bank__subtabs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--sol-bg);
+}
+
+/* ───────────── 본문 ───────────── */
+.sol-fin-bank__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 12px 28px;
+}
+
+.sol-fin-bank__amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.sol-fin-bank__amount-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-fin-bank__switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--sol-blue);
+}
+
+.sol-fin-bank__switch-knob {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--sol-blue);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sol-fin-bank__edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sol-text);
+}
+
+.sol-fin-bank__chevron {
+  width: 14px;
+  height: 14px;
+}
+
+.sol-fin-bank__card {
+  border-radius: 22px;
+  background: var(--sol-fin-bank-card);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-fin-bank__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sol-fin-bank__card-title {
+  margin: 0 0 0 4px;
   font-size: 18px;
   font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-bank__see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--sol-fin-bank-gray);
+}
+
+.sol-fin-bank__divider {
+  height: 1px;
+  margin: 14px 0 0;
+  background: var(--sol-fin-bank-line);
+}
+
+/* ───────────── 계좌 카드 ───────────── */
+.sol-fin-bank__account {
+  padding-bottom: 18px;
+}
+
+.sol-fin-bank__account-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: 16px 0 0;
+}
+
+.sol-fin-bank__account-main:active {
+  opacity: 0.85;
+}
+
+.sol-fin-bank__account-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sol-fin-bank__logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
+.sol-fin-bank__account-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sol-fin-bank__account-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sol-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-fin-bank__account-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--sol-fin-bank-gray);
+}
+
+.sol-fin-bank__copy {
+  width: 13px;
+  height: 13px;
+}
+
+.sol-fin-bank__gear {
+  flex: none;
+  align-self: flex-start;
+  width: 18px;
+  height: 18px;
+  color: var(--sol-fin-bank-gray);
+}
+
+.sol-fin-bank__balance {
+  margin: 26px 0 0 4px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-bank__transfer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  margin-top: 14px;
+  border-radius: 12px;
+  background: var(--sol-fin-bank-btn);
+  color: var(--sol-fin-bank-btn-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sol-fin-bank__recent {
+  display: flex;
+  gap: 8px;
+  margin: 18px -16px 0 0;
+  padding-right: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sol-fin-bank__recent::-webkit-scrollbar {
+  display: none;
+}
+
+.sol-fin-bank__recent-chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 14px 0 10px;
+  border-radius: 12px;
+  background: var(--sol-fin-bank-chip);
+}
+
+.sol-fin-bank__recent-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.sol-fin-bank__recent-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-fin-bank__recent-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sol-text);
+  white-space: nowrap;
+}
+
+.sol-fin-bank__recent-amount {
+  font-size: 12px;
+  color: #7b8395;
+}
+
+.sol-fin-bank__pager {
+  align-self: center;
+  width: 20px;
+  height: 7px;
+  margin-top: -2px;
+  border-radius: 999px;
+  background: #d1d5dd;
+}
+
+/* ───────────── 나의 퇴직연금 ───────────── */
+.sol-fin-bank__pension {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 8px 18px 22px;
+}
+
+.sol-fin-bank__pension-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sol-fin-bank__pension-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-fin-bank__pension-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-accent);
+}
+
+.sol-fin-bank__pension-illust {
+  flex: none;
+  width: 84px;
+  height: 60px;
+}
+
+/* ───────────── 자산관리 / SOL메이트 ───────────── */
+.sol-fin-bank__feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sol-fin-bank__feature-tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--sol-fin-bank-chip);
+}
+
+.sol-fin-bank__feature-tile svg {
+  width: 26px;
+  height: 26px;
+}
+
+.sol-fin-bank__feature-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sol-fin-bank__feature-sub {
+  font-size: 12px;
+  color: var(--sol-fin-bank-gray);
+}
+
+.sol-fin-bank__feature-main {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+/* ───────────── 은행 추천 서비스 ───────────── */
+.sol-fin-bank__recommend {
+  padding-bottom: 10px;
+}
+
+.sol-fin-bank__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 8px 0 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+}
+
+.sol-fin-bank__grid-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 0;
+}
+
+.sol-fin-bank__grid-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.sol-fin-bank__grid-label {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--sol-text);
 }
