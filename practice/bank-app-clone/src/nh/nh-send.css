@@ -59,22 +59,23 @@
 }
 /* 잔액 0원: [+ 채우기] 68.6 × 28 (x 290.6~359.2, 위 64.1, 모서리 8, 1dp 테) 왼쪽으로 12 띄움 */
 .nh-sw__from em.nh-sw__zero {
-  right: 105.2px;
+  right: 104.4px;
+  top: 67px; /* 2026-12-03 녹화: [+ 채우기] 상자 69.6 × 30.4 (위 64.6) 에 맞춰 2 내려감 */
 }
 /* 이 줄이 높아지는 만큼(6.4) 아래 내용이 내려감 (2026-10-29 녹화, 0원일 때) */
 .nh-sw--zero > :not(.nh-sw__from) {
   translate: 0 6.4px;
 }
 .nh-sw__fill {
-  right: 24.8px;
-  top: 64.1px;
-  width: 68.6px;
-  height: 28px;
+  right: 24px;
+  top: 64.6px;
+  width: 69.6px;
+  height: 30.4px;
   display: grid;
   place-items: center;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--nh-outline-btn);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--nh-chip-text);
 }

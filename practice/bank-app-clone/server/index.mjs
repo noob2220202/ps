@@ -50,6 +50,8 @@ import { tossApi } from "./toss-api.mjs";
 const app = express();
 // 같은 머신의 Caddy 같은 리버스 프록시 뒤에서도 로그인 실패 횟수를 실제 접속 IP로 셈 (X-Forwarded-For 는 로컬 프록시가 붙인 것만 믿음)
 app.set("trust proxy", "loopback");
+// 관리패널에서 붙여넣은 거래내역(수천 건)은 기본 한도(100kb)보다 클 수 있음
+app.use("/api/reset", express.json({ limit: "8mb" }));
 app.use(express.json());
 
 // 스켈레톤/스피너가 실제 앱처럼 잠깐 보이도록 조회 요청에 약간의 지연 (API_DELAY_MS=0 이면 끔)
@@ -79,8 +81,11 @@ const TOSS = APP === "toss";
 // 다른 앱 응답은 그대로. NH 계좌는 bank_code 'nh' — 여기서 APP === "nh"(콕뱅크)를 보면 안 됨
 const ALLONE = APP === "allone";
 // 관리 패널 거래 한 건 금액 상한: 다른 앱은 1천만원, 올원은 잔액 상한(10억)과 같게 (큰 입금 · 출금도 한 줄로)
-const TX_MAX = ALLONE ? 1_000_000_000 : 10_000_000;
-const TX_MAX_MSG = ALLONE ? "한 번에 10억원까지" : "한 번에 1천만원까지";
+// 올원뱅크는 금액 한도가 없다 (거래 한 번 · 잔액 · 이체) — 다른 앱은 그대로. 올원은 JS 가 정확히 셀 수 있는 정수(약 9천조원)까지만
+const TX_MAX = ALLONE ? Number.MAX_SAFE_INTEGER : 10_000_000;
+const TX_MAX_MSG = ALLONE ? "너무 큰 금액이에요" : "한 번에 1천만원까지";
+const MONEY_MAX = ALLONE ? Number.MAX_SAFE_INTEGER : 1_000_000_000; // 잔액 · 이번달 쓴 돈 상한
+const MONEY_MAX_MSG = ALLONE ? "0원 이상" : "0원 이상 10억원 이하";
 
 const getProfile = () => {
   const p = db().prepare("SELECT * FROM profile WHERE id = 1").get();
@@ -107,6 +112,7 @@ function toAccount(row, profile = getProfile()) {
     label,
     balance: row.balance,
     ...(row.badge && { badge: row.badge }),
+    ...(row.logo && { logo: row.logo }), // 콕뱅크 계좌 아이콘 (nhblue 또는 은행 코드)
     number: row.number ?? undefined,
     bank: bankInfo(bank),
     ...(row.kind === "main" && { safebox: row.safebox }),
@@ -450,7 +456,7 @@ app.patch("/api/profile", (req, res) => {
   if (userName !== undefined && !(typeof userName === "string" && /^.{1,10}$/u.test(userName.trim()))) fields.userName = "이름은 1~10자";
   if (cardLast4 !== undefined && !(typeof cardLast4 === "string" && /^\d{4}$/.test(cardLast4))) fields.cardLast4 = "숫자 4자리";
   // cardSpend: null = 자동 계산으로 되돌리기
-  if (cardSpend !== undefined && cardSpend !== null && !(Number.isInteger(cardSpend) && cardSpend >= 0 && cardSpend <= 1_000_000_000))
+  if (cardSpend !== undefined && cardSpend !== null && !(Number.isInteger(cardSpend) && cardSpend >= 0 && cardSpend <= MONEY_MAX))
     fields.cardSpend = "0원 이상 10억원 이하";
   if (cashbackCount !== undefined && !(Number.isInteger(cashbackCount) && cashbackCount >= 0 && cashbackCount <= 99)) fields.cashbackCount = "0~99건";
   if (suspended !== undefined && typeof suspended !== "boolean") fields.suspended = "켜기/끄기";
@@ -473,11 +479,14 @@ app.patch("/api/profile", (req, res) => {
 app.get("/api/accounts/:id", (req, res) => res.json(toAccount(findAccount(req.params.id))));
 
 // 다른 은행 계좌 추가
+// 콕뱅크 계좌 아이콘: "" = 기본(노란 농협) · "nhblue" = NH 파랑 · 은행 코드 = 그 은행 로고
+const checkLogo = (v) => (v === undefined || v === "" || v === "nhblue" || (typeof v === "string" && bankByCode(v)) ? null : "알 수 없는 아이콘");
+
 app.post("/api/accounts", (req, res) => {
   // 콕뱅크 서버는 농협 계좌만 (은행을 안 보내면 농협). 계좌 이름(저축예금 등)도 정할 수 있음
   // 은행을 안 보내면 앱 이름 = 은행 코드 (nh · hana · ibk · kbank). 토스는 앱 이름 "toss" 가 우연히 토스뱅크 은행 코드와 같아서 토스뱅크 — 맞는 결과라 그대로 둠
   // 올원은 앱 이름(allone)이 은행 코드가 아니라서 농협은행(nh)
-  const { bankCode = APP === "kakao" ? undefined : APP === "allone" ? "nh" : APP, number, balance = 0, name } = req.body ?? {};
+  const { bankCode = APP === "kakao" ? undefined : APP === "allone" ? "nh" : APP, number, balance = 0, name, logo } = req.body ?? {};
   const bank = bankByCode(bankCode);
   const fields = {};
   if (!bank) fields.bankCode = "은행을 골라 주세요";
@@ -488,10 +497,12 @@ app.post("/api/accounts", (req, res) => {
   else if (APP === "kbank" && bank.code !== "kbank") fields.bankCode = "케이뱅크에는 케이뱅크 계좌만 추가할 수 있어요";
   const nameError = checkName(name);
   if (nameError) fields.name = nameError;
+  const logoError = checkLogo(logo);
+  if (logoError) fields.logo = logoError;
   const digits = digitsOf(number);
   const numberError = bank && checkNumber(bank, digits);
   if (numberError) fields.number = numberError;
-  if (!Number.isInteger(balance) || balance < 0 || balance > 1_000_000_000) fields.balance = "0원 이상 10억원 이하";
+  if (!Number.isInteger(balance) || balance < 0 || balance > MONEY_MAX) fields.balance = MONEY_MAX_MSG;
   if (Object.keys(fields).length) throw bad("입력값을 확인해 주세요", fields);
 
   const formatted = formatAccountNumber(bankCode, digits);
@@ -516,6 +527,7 @@ app.post("/api/accounts", (req, res) => {
         allone: bank.code === "nh" ? "입출금통장" : null,
       }[APP] ?? null),
   );
+  if (logo) db().prepare("UPDATE accounts SET logo = ? WHERE id = ?").run(logo, id);
   if (TOSS) toss.accountCreated(id, bank.code); // 토스뱅크 계좌는 개설일 = 오늘
   res.status(201).json(toAccount(findAccount(id)));
 });
@@ -526,9 +538,9 @@ app.patch("/api/accounts/:id", (req, res) => {
   const { balance, number, safebox, name } = req.body ?? {};
   const nameError = checkName(name);
   if (nameError) throw bad(nameError, { name: nameError });
-  const money = (v) => v === undefined || (Number.isInteger(v) && v >= 0 && v <= 1_000_000_000);
-  if (!money(balance)) throw bad("입력값을 확인해 주세요", { balance: "0원 이상 10억원 이하" });
-  if (!money(safebox)) throw bad("입력값을 확인해 주세요", { safebox: "0원 이상 10억원 이하" });
+  const money = (v) => v === undefined || (Number.isInteger(v) && v >= 0 && v <= MONEY_MAX);
+  if (!money(balance)) throw bad("입력값을 확인해 주세요", { balance: MONEY_MAX_MSG });
+  if (!money(safebox)) throw bad("입력값을 확인해 주세요", { safebox: MONEY_MAX_MSG });
   if (safebox !== undefined && row.kind !== "main") throw bad("세이프박스는 카카오뱅크 통장에만 있어요");
   const tossSave = TOSS && toss.accountPatch(req.body ?? {}); // favorite · openedAt · sort · role (잘못된 값이면 여기서 400)
   const blocked = ALLONE ? req.body?.blocked : undefined; // 올원 지급정지 (🔔 패널)
@@ -550,6 +562,15 @@ app.patch("/api/accounts/:id", (req, res) => {
     row.id,
   );
   if (tossSave) tossSave(row.id);
+  if (req.body?.first === true) {
+    // 홈 첫 화면에 보일 계좌로 지정: 표시 순서(sort)를 맨 앞으로 (콕뱅크 홈은 sort 순서의 첫 NH 계좌부터)
+    db().prepare("UPDATE accounts SET sort = (SELECT COALESCE(MIN(sort), 0) - 1 FROM accounts) WHERE id = ?").run(row.id);
+  }
+  if (req.body?.logo !== undefined) {
+    const e = checkLogo(req.body.logo);
+    if (e) throw bad(e, { logo: e });
+    db().prepare("UPDATE accounts SET logo = ? WHERE id = ?").run(req.body.logo || null, row.id);
+  }
   if (blocked !== undefined) db().prepare("UPDATE accounts SET blocked = ? WHERE id = ?").run(blocked ? 1 : 0, row.id);
   res.json(toAccount(findAccount(row.id)));
 });
@@ -584,7 +605,7 @@ app.post("/api/accounts/:id/transactions", (req, res) => {
   if (Object.keys(fields).length) throw bad("입력값을 확인해 주세요", fields);
   if (row.balance + amount < 0)
     throw new HttpError(400, "INSUFFICIENT_BALANCE", `잔액이 부족해요 (현재 ${row.balance.toLocaleString("ko-KR")}원)`);
-  if (row.balance + amount > 1_000_000_000) throw bad("잔액은 10억원까지예요", { amount: "잔액은 10억원까지" }); // PATCH 잔액과 같은 상한
+  if (row.balance + amount > MONEY_MAX) throw bad(ALLONE ? "너무 큰 금액이에요" : "잔액은 10억원까지예요", { amount: ALLONE ? "너무 큰 금액" : "잔액은 10억원까지" }); // PATCH 잔액과 같은 상한
 
   const id = transaction(() => {
     const r = db()
@@ -604,6 +625,22 @@ function findTx(id) {
 }
 
 // GET과 PATCH(저장 뒤)가 같은 모양을 돌려주게 모아 둠
+// i-ONE Bank 받은 이체의 상대 정보 { transfer: { bank, number, holder } } (내 계좌에서 온 이체가 아니면 null → 펼치면 아무것도 안 붙음)
+function receivedFrom(t) {
+  // 거래에 저장된 상대 정보(은행만 있어도 됨) 우선 → 없으면 연결된 보낸 계좌
+  if (t.cp_bank && bankByCode(t.cp_bank))
+    return { transfer: { bank: bankInfo(bankByCode(t.cp_bank)), ...(t.cp_number && { number: digitsOf(t.cp_number) }), ...(t.cp_holder && { holder: t.cp_holder }) } };
+  const r = db().prepare("SELECT from_account_id FROM transfers WHERE in_tx_id = ?").get(t.id);
+  const src = r && db().prepare("SELECT * FROM accounts WHERE id = ?").get(r.from_account_id);
+  return src ? { transfer: { bank: bankInfo(bankByCode(src.bank_code ?? APP)), number: digitsOf(src.number), holder: getProfile().userName } } : null;
+}
+
+function sentTo(t) {
+  return t.cp_bank && bankByCode(t.cp_bank)
+    ? { transfer: { bank: bankInfo(bankByCode(t.cp_bank)), ...(t.cp_number && { number: digitsOf(t.cp_number) }), ...(t.cp_holder && { holder: t.cp_holder }) } }
+    : null;
+}
+
 function txDetailJson(id) {
   const t = findTx(id);
   const tx = listTransactions(t.account_id).find((x) => x.id === String(t.id));
@@ -621,6 +658,9 @@ function txDetailJson(id) {
     memo: t.memo ?? "",
     // 내가 보낸 이체면(또는 🔔 패널에서 상대 정보를 지정했으면) 받은 은행/계좌 (콕뱅크 거래 상세의 입금은행·입금계좌)
     ...(sent && { transfer: { bank: bankInfo(bankByCode(sent.bank_code)), number: sent.number, holder: sent.holder } }),
+    // i-ONE Bank: 내 계좌로 받은 이체(in_tx_id)의 상세에도 보낸 쪽(은행 · 계좌번호 · 이름)을 상대 정보로 — 받는 쪽 '상대은행 · 상대계좌' 가 '-' 로 비지 않게.
+    // 🔔 패널에서 지정한 상대 정보(sent)가 있으면 그게 먼저. 다른 앱 응답은 그대로
+    ...(!sent && APP === "ibk" && (t.amount > 0 ? receivedFrom(t) : sentTo(t))),
     ...(sent?.memo_to && { memoTo: sent.memo_to }), // 받는 분 통장에 찍힌 글자 (케이뱅크 거래 상세 '받는 분에게 표기')
     ...(TOSS && toss.txDetailFields(t)), // 토스 상세: kindLabel (입금/출금) · counterparty (입금처 / 출금처)
     ...(ALLONE && { ao: aoTxDetail(t, sent) }), // 올원 상세: accountId · payee {id, favorite} (☆)
@@ -692,7 +732,7 @@ app.patch("/api/transactions/:id", (req, res) => {
 
   const acct = findAccount(t.account_id);
   if (acct.balance + balanceDelta < 0) throw new HttpError(400, "INSUFFICIENT_BALANCE", `잔액이 부족해요 (현재 ${acct.balance.toLocaleString("ko-KR")}원)`);
-  if (acct.balance + balanceDelta > 1_000_000_000) throw bad("잔액은 10억원까지예요", { amount: "잔액은 10억원까지" });
+  if (acct.balance + balanceDelta > MONEY_MAX) throw bad(ALLONE ? "너무 큰 금액이에요" : "잔액은 10억원까지예요", { amount: ALLONE ? "너무 큰 금액" : "잔액은 10억원까지" });
 
   transaction(() => {
     if (sets.length) db().prepare(`UPDATE transactions SET ${sets.join(", ")} WHERE id = ?`).run(...vals, t.id);
@@ -701,6 +741,7 @@ app.patch("/api/transactions/:id", (req, res) => {
     if (touchesCounter) {
       const number = String(body.counterNumber ?? "").replace(/\D/g, "");
       const holder = String(body.counterHolder ?? "").trim();
+      db().prepare("UPDATE transactions SET cp_bank = ?, cp_number = ?, cp_holder = ? WHERE id = ?").run(counterBank?.code ?? null, number || null, holder || null, t.id);
       const existing = db().prepare("SELECT id FROM transfers WHERE out_tx_id = ?").get(t.id);
       if (counterBank && number && holder) {
         const amount = Math.abs(body.amount ?? t.amount);
@@ -962,7 +1003,7 @@ app.post("/api/transfers", (req, res) => {
   const to = findRecipient(bankCode, number);
   const fields = {};
   if (!Number.isInteger(amount) || amount <= 0) fields.amount = "보낼 금액을 입력해 주세요";
-  else if (amount > 10_000_000) fields.amount = "한 번에 1천만원까지";
+  else if (!ALLONE && amount > 10_000_000) fields.amount = "한 번에 1천만원까지";
   for (const [k, v] of Object.entries({ memoTo, memoMe }))
     if (v !== undefined && (typeof v !== "string" || v.trim().length > 20)) fields[k] = "20자 이하";
   if (Object.keys(fields).length) throw bad(Object.values(fields)[0], fields);
@@ -1004,6 +1045,7 @@ app.post("/api/transfers", (req, res) => {
     let inTx = null;
     if (to.accountId) {
       inTx = insertTx.run(to.accountId, at, memoToText, amount).lastInsertRowid;
+      db().prepare("UPDATE transactions SET cp_bank = ?, cp_number = ?, cp_holder = ? WHERE id = ?").run(from.bank_code ?? APP, from.number, getProfile().userName, inTx);
       addBalance.run(amount, to.accountId);
     }
     const r = db()
@@ -1027,7 +1069,18 @@ app.post("/api/transfers", (req, res) => {
 // 되돌리기: mode "empty" = 빈 상태(통장 0원), "example" = 홍길동 예시 데이터
 app.post("/api/reset", (req, res) => {
   const mode = req.body?.mode ?? "example";
-  if (mode !== "empty" && mode !== "example") throw bad("mode는 empty 또는 example");
+  if (mode === "statement") {
+    // 붙여넣은 거래내역으로 통째로 교체 (올원뱅크 관리패널 '거래내역 붙여넣기')
+    const seed = SEEDS[db().app].statement;
+    if (!seed) throw bad("이 앱은 거래내역 붙여넣기를 지원하지 않아요");
+    try {
+      seed(db(), getProfile().userName, req.body?.statement);
+    } catch (e) {
+      throw bad(e instanceof Error ? e.message : "거래내역을 적용하지 못했어요");
+    }
+    return res.status(204).end();
+  }
+  if (mode !== "empty" && mode !== "example") throw bad("mode는 empty, example 또는 statement");
   SEEDS[db().app][mode](db(), getProfile().userName);
   res.status(204).end();
 });

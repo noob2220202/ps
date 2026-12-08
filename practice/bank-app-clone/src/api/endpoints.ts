@@ -34,7 +34,7 @@ export const paths = {
 export const api = {
   updateProfile: (patch: Partial<Profile>) => http.patch<Profile>(paths.profile, patch),
   addBankAccount: (body: NewBankAccount) => http.post<Account>("/api/accounts", body),
-  updateAccount: (id: string, patch: { balance?: number; number?: string; safebox?: number; name?: string }) => http.patch<Account>(paths.account(id), patch),
+  updateAccount: (id: string, patch: { balance?: number; number?: string; safebox?: number; name?: string; logo?: string; first?: boolean }) => http.patch<Account>(paths.account(id), patch),
   deleteAccount: (id: string) => http.delete(paths.account(id)),
   createTransaction: (accountId: string, body: NewTransaction) =>
     http.post<Transaction>(paths.transactions(accountId), body),
@@ -43,6 +43,8 @@ export const api = {
   // 🔔 관리 패널: 상세거래내역 시트의 값을 통째로 고침 (이름·금액·날짜시간·거래구분·상대은행/계좌/예금주명·메모)
   updateTransaction: (txId: string, patch: TransactionEdit) => http.patch<TransactionDetail>(paths.transaction(txId), patch),
   reset: (mode: "empty" | "example") => http.post<void>("/api/reset", { mode }),
+  // 올원뱅크: 관리패널에 붙여넣은 거래내역으로 통째로 교체 (src/dev-panel/StatementPaste.tsx)
+  resetStatement: (statement: unknown) => http.post<void>("/api/reset", { mode: "statement", statement }),
 
   // 프로필 (접속할 때 고르는 것)
   addProfile: (body: Pick<AppProfile, "name" | "avatar" | "color">) => http.post<AppProfile>(paths.profiles, body),

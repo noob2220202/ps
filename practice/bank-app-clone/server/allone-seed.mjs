@@ -115,9 +115,49 @@ function base(d, userName, accounts) {
   for (const row of accounts) acc.run(...row);
 }
 
+// 은행 거래내역 엑셀에서 옮긴 기본 데이터 (server/allone-statement.json — 개인 정보라 .gitignore, 저장소에는 없다).
+// 이 모듈은 파일을 읽지 않는다: APK(src/apk/local.ts)가 빌드 때 import.meta.glob 으로 같은 파일을 setAlloneStatement 로 넣는다. 안 넣으면 예시 그대로.
+//   { balance, rows: [ {at:'2026-11-26T09:17:05', name, amount(출금 음수), type:'출금'|'입금'|'체크카드'}, … 최신순 ] }
+let statement = null;
+export function setAlloneStatement(data) {
+  statement = data && Array.isArray(data.rows) && data.rows.length > 0 && Number.isFinite(data.balance) ? data : null;
+}
+
+// 계좌 이름·번호는 붙여넣은 양식에 있으면 그 값(st.product / st.accountNumber), 없으면 기존 상수. 모듈 전역 statement 는 건드리지 않는다.
+function seedAlloneStatement(d, userName, st) {
+  base(d, userName, [["main", "main", "nh", st.product || MAIN_NAME, st.accountNumber || MAIN_NUMBER, st.balance, 0]]);
+  const tx = d.prepare("INSERT INTO transactions (account_id, at, merchant, amount, tag) VALUES ('main', ?, ?, ?, ?)");
+  for (const r of [...st.rows].reverse()) tx.run(r.at, r.name, r.amount, r.type === "체크카드" ? "#체크카드" : "#이체");
+}
+
+// 관리패널에 붙여넣은 거래내역(POST /api/reset {mode:"statement", statement}) 검사 · 정리. 못 쓰면 이유(문자열)를 던진다.
+//   statement = { name?, accountNumber?, product?, balance, rows:[{at:'YYYY-MM-DDTHH:mm:ss', name, amount, type}] } (최신순)
+export function normalizeAlloneStatement(s) {
+  const fail = (m) => {
+    throw new Error(m);
+  };
+  if (!s || typeof s !== "object" || !Array.isArray(s.rows) || s.rows.length === 0) fail("거래내역이 비어 있어요");
+  if (s.rows.length > 20000) fail("거래가 너무 많아요 (최대 20,000건)");
+  if (!Number.isSafeInteger(s.balance)) fail("현재잔액을 알 수 없어요");
+  const str = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
+  const rows = s.rows.map((r, i) => {
+    if (!r || typeof r.at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(r.at)) fail(`${i + 1}번째 거래: 일시 형식이 틀려요`);
+    if (!Number.isSafeInteger(r.amount)) fail(`${i + 1}번째 거래: 금액이 숫자가 아니에요`);
+    return { at: r.at, name: str(r.name, 60) ?? "-", amount: r.amount, type: str(r.type, 20) ?? "" };
+  });
+  return { balance: s.balance, rows, name: str(s.name, 10), accountNumber: str(s.accountNumber, 40), product: str(s.product, 60) };
+}
+
+// 붙여넣은 거래내역으로 통째로 교체: 계좌 1개 + 거래내역 + 잔액 (기본 데이터·받는 분은 비움 — 번들 기본 데이터와 같은 모양)
+export function seedAlloneFromStatement(d, userName, statement) {
+  const st = normalizeAlloneStatement(statement);
+  inTransaction(d, () => seedAlloneStatement(d, st.name || userName, st));
+}
+
 // 예시: 홍길동 + NH 계좌 2개(페이모아 · 카카오페이) + 다른금융 2개(KB · 케이뱅크) + 받는 분 6명 + 거래 40건
 export function seedAlloneExample(d, userName = "홍길동", now = new Date()) {
   const ago = agoFrom(now);
+  if (statement) return inTransaction(d, () => seedAlloneStatement(d, userName, statement));
   inTransaction(d, () => {
     base(d, userName, ACCOUNTS);
     const tx = d.prepare("INSERT INTO transactions (account_id, at, merchant, amount, tag, memo) VALUES (?, ?, ?, ?, ?, ?)");

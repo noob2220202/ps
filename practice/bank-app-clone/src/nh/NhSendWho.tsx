@@ -7,7 +7,7 @@ import type {
   TransferRecipients,
 } from "../api/types";
 import { nhBankList } from "./banks";
-import { NhAccountIcon, NhImg } from "./common";
+import { NhAccountIcon, NhImg, NhLogoImg } from "./common";
 import { nhWon } from "./hangul";
 import { isNhLoading, subscribeNhLoading, withNhLoading } from "./loading";
 import { NhRecipientList, type RlTab } from "./NhRecipientList";
@@ -100,7 +100,7 @@ export function NhSendWho({
   }, [busy]);
   return (
     <>
-      <div className={`nh-sw${account?.balance === 0 ? " nh-sw--zero" : ""}`}>
+      <div className="nh-sw nh-sw--zero">
         <FromAccount account={account} />
         {entry.kok && <KokArrows />}
         <h2 className="nh-sw__who">누구에게 보낼까요?</h2>
@@ -145,7 +145,7 @@ export function NhSendWho({
         appear={entry.sheet}
         initialTab={entry.again ? visit.tab : "recent"}
         onTab={(t) => (visit.tab = t)}
-        lower={account?.balance === 0 ? 14.4 : 0}
+        lower={14.4}
       />
     </>
   );
@@ -154,18 +154,20 @@ export function NhSendWho({
 function FromAccount({ account }: { account?: Account }) {
   return (
     <div className="nh-sw__from">
-      <NhImg
-        name="nh-sendwho-from"
-        w={24}
-        h={24}
-        fallback={<NhAccountIcon size={24} plain />}
-      />
+      {NhLogoImg({ logo: account?.logo, size: 24, className: "nh-img" }) ?? (
+        <NhImg
+          name="nh-sendwho-from"
+          w={24}
+          h={24}
+          fallback={<NhAccountIcon size={24} plain />}
+        />
+      )}
       <b>{account?.label ?? " "}</b>
       <small>농축협 {account?.number}</small>
       <Chevron />
-      <em className={account?.balance === 0 ? "nh-sw__zero" : ""}>{account ? nhWon(account.balance) : ""}</em>
-      {/* 잔액이 0원이면 옆에 [+ 채우기] (2026-10-29 녹화) */}
-      {account?.balance === 0 && <span className="nh-sw__fill">+ 채우기</span>}
+      <em className="nh-sw__zero">{account ? nhWon(account.balance) : ""}</em>
+      {/* 잔액 옆 [+ 채우기]: 2026-12-03 녹화에선 잔액(2원·1원)과 상관없이 늘 보임 */}
+      {account && <span className="nh-sw__fill">+ 채우기</span>}
     </div>
   );
 }

@@ -1,0 +1,579 @@
+/* ---------- 콕뱅크 홈 아래쪽 (NhHomeFeed): 흰 판 5장 + 홈 화면 변경하기 ----------
+   수치는 녹화(영상2)에서 잰 dp, 각 구역 위 끝 = 0. 기본 = 다크, 라이트는 파일 끝 */
+.nh-hf {
+  --hf-gap: #17161b; /* 구역 사이 틈 = 페이지 바탕 */
+  --hf-sec: #1f1e24; /* 구역 판 */
+  --hf-card: #2a2930; /* 판 위 흰 카드 자리 */
+  --hf-card-line: transparent;
+  --hf-card-shadow: none;
+  --hf-title: #f6f7fb;
+  --hf-desc: #9ca4ae;
+  --hf-sub: #9a9ba3;
+  --hf-count: #8b8a90;
+  --hf-count-b: #f6f7fb;
+  --hf-ad: #6b6c73;
+  --hf-dot: #4a4b52;
+  --hf-dot-on: #aaaebb;
+  --hf-pill-line: #4a4b52;
+  --hf-pill-text: #d8d9de;
+  position: relative;
+  background: var(--hf-gap);
+  color: var(--hf-title);
+  letter-spacing: -0.01em;
+}
+.nh-hf button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.nh-hf__sec {
+  position: relative;
+  margin-top: 8px;
+  border-radius: 20px;
+  background: var(--hf-sec);
+  overflow: hidden;
+}
+.nh-hf__sec:first-child {
+  margin-top: 0;
+}
+.nh-hf__sec > * {
+  position: absolute;
+}
+.nh-hf__sec--rec {
+  height: 428px;
+}
+.nh-hf__sec--moim {
+  height: 255.2px;
+}
+.nh-hf__sec--fin {
+  height: 687.2px;
+}
+.nh-hf__sec--my {
+  height: 276.8px;
+}
+.nh-hf__sec--life {
+  height: 486.4px;
+}
+.nh-hf__pic {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.nh-hf__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* 구역 제목: [콕 마스크] + 글자 */
+.nh-hf__h2 {
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: 31.2px 0 0 49.6px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--hf-title);
+}
+.nh-hf__kok {
+  position: absolute;
+  left: 32px;
+  top: 23.2px;
+  width: 18.4px;
+  height: 29.6px;
+  background: currentColor;
+  -webkit-mask: var(--m) center / 100% 100% no-repeat;
+  mask: var(--m) center / 100% 100% no-repeat;
+}
+.nh-hf__count {
+  right: 24.8px;
+  top: 38px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--hf-count);
+}
+.nh-hf__count b {
+  font-weight: 600;
+  color: var(--hf-count-b);
+}
+
+/* 공통 카드 */
+.nh-hf__card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.nh-hf__sec > .nh-hf__card {
+  position: absolute;
+}
+.nh-hf__card:active,
+.nh-hf__banner:active,
+.nh-hf__reccard:active {
+  transform: scale(0.98);
+  filter: brightness(0.97);
+}
+.nh-hf__card > b,
+.nh-hf__card > span,
+.nh-hf__card > em {
+  position: absolute;
+  white-space: nowrap;
+}
+.nh-hf__wcard {
+  background: var(--hf-card);
+  box-shadow: var(--hf-card-shadow), inset 0 0 0 1px var(--hf-card-line);
+}
+
+/* ---------- 콕추천: 카드 248 × 115.2, 사이 16 ---------- */
+.nh-hf__rec {
+  left: 0;
+  top: 62px;
+  width: 384px;
+  display: flex;
+  gap: 16px;
+  padding: 6.8px 24px 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 24px;
+  scrollbar-width: none;
+}
+.nh-hf__rec::-webkit-scrollbar,
+.nh-hf__banners::-webkit-scrollbar,
+.nh-hf__savings::-webkit-scrollbar,
+.nh-hf__life::-webkit-scrollbar {
+  display: none;
+}
+.nh-hf__reccard {
+  position: relative;
+  flex: 0 0 248px;
+  height: 115.2px;
+  border-radius: 20px;
+  background: var(--hf-card);
+  box-shadow: var(--hf-card-shadow), inset 0 0 0 1px var(--hf-card-line);
+  scroll-snap-align: start;
+  transition: transform 120ms ease;
+}
+.nh-hf__reccard > b,
+.nh-hf__reccard > span,
+.nh-hf__reccard > em {
+  position: absolute;
+  white-space: nowrap;
+}
+.nh-hf__reccard > b {
+  left: 21.6px;
+  top: 23.8px;
+  font-size: 18.6px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--hf-title);
+}
+.nh-hf__reccard > span {
+  left: 21.6px;
+  top: 54.2px;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--hf-desc);
+}
+.nh-hf__ad {
+  right: 12px;
+  top: 13.2px;
+  padding: 0 2px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--hf-ad);
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 10.4px;
+  color: var(--hf-ad);
+}
+
+/* ---------- 이벤트 배너 336 × 168 (위에 '이벤트' 딱지가 8 걸침), 3초마다 ---------- */
+.nh-hf__banners {
+  left: 0;
+  top: 200.8px;
+  width: 384px;
+  display: flex;
+  gap: 24px;
+  padding: 8px 24px 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 24px;
+  scrollbar-width: none;
+}
+.nh-hf__banner {
+  position: relative;
+  flex: 0 0 336px;
+  height: 168px;
+  border-radius: 0 20px 20px 20px;
+  scroll-snap-align: start;
+  color: #fff;
+  transition: transform 120ms ease;
+}
+.nh-hf__banner > * {
+  position: absolute;
+  white-space: nowrap;
+}
+.nh-hf__event {
+  left: 0;
+  top: -8px;
+  width: 58px;
+  height: 24px;
+  border-radius: 10px 10px 10px 0;
+  background: linear-gradient(90deg, #918cff, #dba8ff);
+  font-size: 13.6px;
+  font-style: normal;
+  line-height: 24px;
+  text-align: center;
+  color: #fff;
+}
+.nh-hf__banner-1 {
+  left: 21.6px;
+  top: 37px;
+  font-size: 15px;
+  line-height: 1;
+}
+.nh-hf__banner > b {
+  left: 21.6px;
+  top: 54.6px;
+  font-size: 18.5px;
+  font-weight: 600;
+  line-height: 25.6px;
+}
+.nh-hf__ad--banner {
+  right: 12.8px;
+  top: 14.4px;
+  --hf-ad: rgba(255, 255, 255, 0.55);
+}
+.nh-hf__pager {
+  left: 0;
+  top: 388.6px;
+  width: 384px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-3.6px);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--hf-count);
+}
+.nh-hf__pager b {
+  font-weight: 600;
+  color: var(--hf-count-b);
+}
+.nh-hf .nh-hf__pause {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 2px 0 3px;
+  color: var(--hf-count);
+}
+.nh-hf .nh-hf__all {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  color: var(--hf-title);
+}
+.nh-hf__all .nh-hf__chev {
+  color: var(--hf-count);
+}
+.nh-hf__chev {
+  display: block;
+}
+
+/* ---------- 콕모임 ---------- */
+.nh-hf .nh-hf__more {
+  right: 24.8px;
+  top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--hf-title);
+}
+.nh-hf__moim {
+  left: 24px;
+  top: 68.8px;
+  width: 336px;
+  height: 163.2px;
+  background: linear-gradient(
+    190deg,
+    #9090ff 0%,
+    #8d91ff 28%,
+    #8695fb 41%,
+    #7e99fd 52%,
+    #73a3f5 59%,
+    #69aaf2 67%,
+    #5bb8ed 77%,
+    #55b6e3 100%
+  );
+  color: #fff;
+}
+.nh-hf__moim-1 {
+  left: 21.6px;
+  top: 27px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+}
+.nh-hf__moim-2 {
+  left: 21.6px;
+  top: 57.6px;
+  font-size: 15px;
+  line-height: 19px;
+  opacity: 0.92;
+}
+
+/* ---------- 콕금융상품 ---------- */
+.nh-hf__notice {
+  left: 24px;
+  top: 68px;
+  width: 336px;
+  height: 99.2px;
+}
+.nh-hf__notice > b {
+  left: 81px;
+  top: 24px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--hf-title);
+}
+.nh-hf__notice > span {
+  left: 81px;
+  top: 49.4px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--hf-desc);
+}
+.nh-hf__savings {
+  left: 0;
+  top: 185.6px;
+  width: 384px;
+  height: 196px;
+  display: flex;
+  gap: 24px;
+  padding: 0 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 24px;
+  scrollbar-width: none;
+}
+.nh-hf__saving {
+  flex: 0 0 336px;
+  height: 180px;
+  scroll-snap-align: start;
+  overflow: visible;
+  background: linear-gradient(134deg, #a53eff 33%, #42b5fe 99%);
+  color: #fff;
+}
+.nh-hf__saving-1 {
+  left: 21.6px;
+  top: 23.2px;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.7;
+}
+.nh-hf__saving > b {
+  left: 21.6px;
+  top: 48.6px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 21.6px;
+}
+.nh-hf__saving-3 {
+  left: 21.6px;
+  top: 104.4px;
+  font-size: 15px;
+  line-height: 1;
+}
+.nh-hf__dots {
+  left: 0;
+  width: 384px;
+  display: flex;
+  justify-content: center;
+  gap: 3.2px;
+}
+.nh-hf__dots i {
+  width: 6.4px;
+  height: 6.4px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hf-dot);
+}
+.nh-hf__dots i.on {
+  background: var(--hf-dot-on);
+  box-shadow: none;
+}
+.nh-hf__tile {
+  width: 161.6px;
+  height: 123.2px;
+}
+.nh-hf__tile > span {
+  left: 21.6px;
+  top: 25.6px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--hf-sub);
+}
+.nh-hf__tile > b {
+  left: 21.6px;
+  top: 48.4px;
+  font-size: 17.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--hf-title);
+}
+
+/* ---------- 콕마이데이터(자산관리) ---------- */
+.nh-hf__mydata {
+  left: 24px;
+  top: 67.2px;
+  width: 336px;
+  height: 171.2px;
+  overflow: visible;
+  background: #767cfe;
+  color: #fff;
+}
+.nh-hf__my-1 {
+  left: 21.6px;
+  top: 27px;
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.85;
+}
+.nh-hf__mydata > b {
+  left: 21.6px;
+  top: 48.4px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+}
+.nh-hf__my-3 {
+  left: 21.6px;
+  top: 81px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* ---------- 콕금융생활 ---------- */
+.nh-hf__farm {
+  left: 24px;
+  top: 67.2px;
+  width: 336px;
+  height: 169.6px;
+  overflow: visible;
+  background: #13c94a;
+  color: #fff;
+}
+.nh-hf__farm-1 {
+  left: 21.6px;
+  top: 24.4px;
+  font-size: 15px;
+  line-height: 1;
+}
+.nh-hf__farm > b {
+  left: 21.6px;
+  top: 44.6px;
+  font-size: 18.5px;
+  font-weight: 600;
+  line-height: 25.6px;
+}
+.nh-hf__life {
+  left: 0;
+  top: 270px;
+  width: 384px;
+  display: flex;
+  gap: 12.8px;
+  padding: 6.8px 24px 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 24px;
+  scrollbar-width: none;
+}
+.nh-hf__lifecard {
+  flex: 0 0 129.6px;
+  height: 189.6px;
+  scroll-snap-align: start;
+}
+.nh-hf__lifecard > span,
+.nh-hf__lifecard > b {
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+.nh-hf__lifecard > span {
+  top: 112px;
+  font-size: 12.5px;
+  line-height: 1;
+  color: var(--hf-desc);
+}
+.nh-hf__lifecard > b {
+  top: 127.6px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 19.2px;
+  color: var(--hf-title);
+}
+.nh-hf .nh-hf__next {
+  left: 345.6px;
+  top: 357.6px;
+  width: 27.2px;
+  height: 27.2px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(60, 62, 70, 0.72);
+  color: #fff;
+}
+
+/* ---------- 홈 화면 변경하기 (오른쪽 ↑ 버튼은 NhHome 쪽) ---------- */
+.nh-hf__end {
+  padding: 29.6px 0 98px;
+  display: flex;
+  justify-content: center;
+}
+.nh-hf .nh-hf__home-edit {
+  width: 152.8px;
+  height: 45.6px;
+  border-radius: 23px;
+  box-shadow: inset 0 0 0 1px var(--hf-pill-line);
+  font-size: 16px;
+  line-height: 1;
+  text-align: center;
+  color: var(--hf-pill-text);
+}
+.nh-hf .nh-hf__home-edit:active {
+  background: rgba(127, 127, 140, 0.12);
+}
+
+/* ---------- 라이트 (영상) ---------- */
+html[data-theme="light"] .nh-hf {
+  --hf-gap: #e5edfd;
+  --hf-sec: #ffffff;
+  --hf-card: #ffffff;
+  --hf-card-line: #f0f0f2;
+  --hf-card-shadow: 0 4px 10px rgba(30, 34, 60, 0.07);
+  --hf-title: #1d1e21;
+  --hf-desc: #7d848c;
+  --hf-sub: #7f8187;
+  --hf-count: #8b8a90;
+  --hf-count-b: #1d1e21;
+  --hf-ad: #c3c6cc;
+  --hf-dot: #c9cbd1;
+  --hf-dot-on: #6b6e76;
+  --hf-pill-line: #8c8f97;
+  --hf-pill-text: #3a3b40;
+}

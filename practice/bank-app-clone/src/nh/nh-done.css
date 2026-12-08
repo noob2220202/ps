@@ -252,3 +252,18 @@
 [data-os="android"] .layer--push-exit:has(.nh-dn) + .layer--push-enter:has(.nh-home) {
   animation: none;
 }
+
+/* ---------- 라이트 (영상1 34.8초) ---------- */
+html[data-theme="light"] .nh-dn .nh-dn__more {
+  color: #595a5d !important;
+}
+html[data-theme="light"] .nh-dn .nh-dn__msg button {
+  color: #45464a !important;
+}
+/* 상세보기 펼친 상자: 확인 화면 출금계좌 상자와 같은 옅은 청록 */
+html[data-theme="light"] .nh-dn__rows {
+  background: #ebf6f7;
+}
+html[data-theme="light"] .nh-dn .nh-dn__rows dt {
+  color: #46505b;
+}

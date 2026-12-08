@@ -15,13 +15,14 @@ import { BankIcon } from "../components/BankIcon";
 import { Icon } from "../components/icons/Icon";
 import { BankPicker } from "../screens/transfer/TransferScreen";
 import { ProfileAvatar } from "../profile/ProfileAvatar";
-import { ALLONE, APP, HAS_INTRO, KAKAO2, currentProfileId, setCurrentProfile } from "../profile/session";
+import { ALLONE, APK, APP, HAS_INTRO, KAKAO2, currentProfileId, setCurrentProfile } from "../profile/session";
 import { kbAdEnabled, kbAdHiddenUntil, kbAdResetHide, kbVariantMode, setKbAdEnabled, setKbVariantMode } from "../kbank/prefs";
 import { TossAccountFields } from "../toss/devpanel/TossAccountFields";
 import { TossPanelSection } from "../toss/devpanel/TossPanelSection";
 import { TossTxFields } from "../toss/devpanel/TossTxFields";
 import { aoApi, type AoAccount, type AoHome } from "../allone/api";
 import { NoticePanel } from "../allone/home/NoticePanel";
+import { StatementPaste } from "./StatementPaste";
 import "./DevPanel.css";
 
 // 🔔 버튼으로 여는 관리 패널. 앱 화면은 실제 앱처럼 "보기"만 하고,
@@ -77,7 +78,7 @@ export function DevPanel({ open, onClose }: { open: boolean; onClose: () => void
           ))}
         </nav>
         <div className="dev-panel__body">
-          {open && tab === "basic" && <BasicTab run={run} onClose={onClose} />}
+          {open && tab === "basic" && <BasicTab run={run} notify={notify} onClose={onClose} />}
           {open && tab === "accounts" && <AccountsTab run={run} />}
           {open && tab === "payees" && <PayeesTab run={run} />}
           {open && tab === "tx" && <TxTab run={run} />}
@@ -121,7 +122,7 @@ function MoneyInput({ value, onChange, quick = [1000, 10000, 100000] }: { value:
           inputMode="numeric"
           value={value ? value.toLocaleString("ko-KR") : ""}
           placeholder="0"
-          onChange={(e) => onChange(Math.min(Number(e.target.value.replace(/\D/g, "")) || 0, 1_000_000_000))}
+          onChange={(e) => onChange(Math.min(Number(e.target.value.replace(/\D/g, "")) || 0, ALLONE ? Number.MAX_SAFE_INTEGER : 1_000_000_000))}
         />
         <span>원</span>
       </div>
@@ -143,13 +144,13 @@ function MoneyInput({ value, onChange, quick = [1000, 10000, 100000] }: { value:
 const accountName = (a: Account) => (APP !== "kakao" ? a.label : a.kind !== "main" ? a.bank.name : "카카오뱅크 통장");
 
 // ---------- 기본: 기기 / 테마 / 내 정보 ----------
-function BasicTab({ run, onClose }: { run: Run; onClose: () => void }) {
+function BasicTab({ run, notify, onClose }: { run: Run; notify: (text: string, error?: boolean) => void; onClose: () => void }) {
   const home = useApi<HomeData>(paths.home);
   if (home.status !== "done") return <div className="tab">불러오는 중…</div>;
-  return <BasicForm run={run} initial={home.data} onClose={onClose} />;
+  return <BasicForm run={run} notify={notify} initial={home.data} onClose={onClose} />;
 }
 
-function BasicForm({ run, initial, onClose }: { run: Run; initial: HomeData; onClose: () => void }) {
+function BasicForm({ run, notify, initial, onClose }: { run: Run; notify: (text: string, error?: boolean) => void; initial: HomeData; onClose: () => void }) {
   const [name, setName] = useState(initial.profile.userName);
   const [card, setCard] = useState(initial.profile.cardLast4);
   // 기기/테마는 앱 전체가 처음 켤 때 정해지므로 저장 후 다시 연다
@@ -157,16 +158,17 @@ function BasicForm({ run, initial, onClose }: { run: Run; initial: HomeData; onC
 
   return (
     <div className="tab">
-      <CurrentProfile />
+      {/* APK(src/apk/): 프로필 · 로그인 · PC 녹화 도구가 없다 — 이름 · 데이터 관리만 */}
+      {!APK && <CurrentProfile />}
       {/* kakao2 · allone 은 녹화 기기(아이폰 · 라이트 모드), 토스는 갤럭시 · 다크로 고정이라 기기 · 테마 고르기 없음 */}
       {!KAKAO2 && APP !== "toss" && !ALLONE && (
         <Field label="기기">
           <Segmented value={OS} options={[["android", "Galaxy"], ["ios", "iPhone"]]} onChange={(v) => reopen(`os=${v}`)} />
         </Field>
       )}
-      <CaptureToggle />
-      <IntroVideoToggle />
-      <RecordButton onStart={onClose} />
+      {!APK && <CaptureToggle />}
+      {!APK && <IntroVideoToggle />}
+      {!APK && <RecordButton onStart={onClose} />}
       {!THEME_LOCK && (
         <Field label="테마">
           <Segmented value={THEME_CHOICE} options={[["system", "시스템"], ["light", "라이트"], ["dark", "다크"]]} onChange={(v) => reopen(`theme=${v}`)} />
@@ -188,6 +190,8 @@ function BasicForm({ run, initial, onClose }: { run: Run; initial: HomeData; onC
       </button>
       {/* NH올원뱅크: 정기점검 안내 시트 (home 영역 src/allone/home/NoticePanel.tsx) */}
       {ALLONE && <NoticePanel run={run} home={initial as AoHome} />}
+
+      {ALLONE && <StatementPaste run={run} notify={notify} />}
 
       <h3 className="tab__h">이 프로필 데이터</h3>
       <div className="row">
@@ -408,6 +412,20 @@ function AccountLine() {
   );
 }
 
+// 콕뱅크 계좌 아이콘 고르기: 기본(노란 농협) · NH 파랑 · 은행 로고 (홈 계좌 카드 왼쪽 아이콘)
+function LogoSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const banks = useApi<Bank[]>(paths.banks);
+  return (
+    <Field label="계좌 아이콘 (홈 계좌 카드)">
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">기본 (노란 농협)</option>
+        <option value="nhblue">NH 파랑</option>
+        {banks.status === "done" && banks.data.filter((b) => b.section !== "securities").map((b) => <option key={b.code} value={b.code}>{b.name} 로고</option>)}
+      </select>
+    </Field>
+  );
+}
+
 // ---------- 계좌: 잔액 수정 / 다른 은행 계좌 추가·삭제 ----------
 function AccountsTab({ run }: { run: Run }) {
   const home = useApi<HomeData>(paths.home);
@@ -526,6 +544,14 @@ function AccountEditor({ account, bank, run }: { account: Account; bank?: Bank; 
               >
                 세이프박스 저장
               </button>
+            </>
+          )}
+          {APP === "nh" && (
+            <>
+              <button className="btn btn--sm" onClick={() => run(() => api.updateAccount(account.id, { first: true }), `${accountName(account)} 을(를) 홈 첫 화면 계좌로 지정했어요`)}>
+                홈 첫 화면에 보이게 (맨 앞으로)
+              </button>
+              <LogoSelect value={account.logo ?? ""} onChange={(logo) => run(() => api.updateAccount(account.id, { logo }), "계좌 아이콘을 바꿨어요")} />
             </>
           )}
           {own && (
@@ -764,6 +790,7 @@ function AddOwnBankAccount({ run }: { run: Run }) {
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
   const [balance, setBalance] = useState(0);
+  const [logo, setLogo] = useState("");
   return (
     <div className="add-bank">
       <Field label="계좌 이름">
@@ -775,10 +802,12 @@ function AddOwnBankAccount({ run }: { run: Run }) {
       <Field label="시작 잔액">
         <MoneyInput value={balance} onChange={setBalance} quick={[10000, 100000, 1000000]} />
       </Field>
+      {APP === "nh" && <LogoSelect value={logo} onChange={setLogo} />}
       <button
         className="btn"
         onClick={async () => {
-          if (await run(() => api.addBankAccount({ bankCode: own.code, name: name.trim() || undefined, number, balance }), `${own.name} 계좌를 추가했어요`)) {
+          if (await run(() => api.addBankAccount({ bankCode: own.code, name: name.trim() || undefined, number, balance, logo: logo || undefined }), `${own.name} 계좌를 추가했어요`)) {
+            setLogo("");
             setName("");
             setNumber("");
             setBalance(0);
@@ -1075,8 +1104,8 @@ function TxEditForm({ tx, banks, run, onSaved }: { tx: Transaction; banks: Bank[
     setMemo(detail.data.memo ?? "");
     if (detail.data.transfer) {
       setBank(banks.find((b) => b.code === detail.data.transfer!.bank.code) ?? bank);
-      setCounterNumber(detail.data.transfer.number);
-      setCounterHolder(detail.data.transfer.holder);
+      setCounterNumber(detail.data.transfer.number ?? "");
+      setCounterHolder(detail.data.transfer.holder ?? "");
     }
   }
   const ready = detail.status === "done" && loadedFor === tx.id;

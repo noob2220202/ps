@@ -1,8 +1,10 @@
 'use strict';
 // GET /api/accounts, GET /api/accounts/:id, GET /api/accounts/:id/transactions, GET /api/accounts/:id/transactions/:txId
+//   🔔 관리 패널: POST /api/accounts · PATCH/DELETE /api/accounts/:id · POST /api/accounts/:id/transactions (backend/panel.js)
 const express = require('express');
 const { toAccount, toListItem, toDetail, getAccountRow, getTxRow, transferredOn } = require('../repo');
 const { now } = require('../clock');
+const panel = require('../panel');
 const { parseDate, minusMonths, dotDate, ApiError, one } = require('../util');
 
 const PERIODS = { thisMonth: '이번달', '3m': '3개월', '6m': '6개월', '1y': '1년', custom: '직접입력' }; // 조회조건 시트 조회기간
@@ -56,6 +58,15 @@ module.exports = function accountsRouter(db) {
     if (!row) throw new ApiError(404, '계좌를 찾을 수 없습니다', 'ACCOUNT_NOT_FOUND');
     res.json(accountView(db, row));
   });
+
+  // 🔔 관리 패널 (backend/panel.js — bank-app-clone 과 같은 동작)
+  router.post('/', (req, res) => res.status(201).json(panel.addAccount(db, req.body)));
+  router.patch('/:id', (req, res) => res.json(panel.patchAccount(db, req.params.id, req.body)));
+  router.delete('/:id', (req, res) => {
+    panel.deleteAccount(db, req.params.id);
+    res.json({ ok: true });
+  });
+  router.post('/:id/transactions', (req, res) => res.status(201).json(panel.addTransaction(db, req.params.id, req.body)));
 
   // ?period=thisMonth|3m|6m|1y|custom &from=&to= &type=all|in|out &order=desc|asc &cursor= &limit=
   router.get('/:id/transactions', (req, res) => {

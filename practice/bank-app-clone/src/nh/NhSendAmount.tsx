@@ -1,4 +1,5 @@
-import type { Account, Recipient } from "../api/types";
+import { useState } from "react";
+import type { Account, Bank, Recipient } from "../api/types";
 import { nhWon } from "./hangul";
 import { NhAmtClear } from "./NhAmountSheet";
 import { amountError } from "./nhAmount";
@@ -50,6 +51,7 @@ export function NhSendAmount({
   onNext: () => void;
 }) {
   const error = account ? amountError(amount, account.balance, remaining) : null;
+  const [reserve, setReserve] = useState(false); // 예약송금설정 (모양만 켜고 끔)
   return (
     <>
       <div className="nh-sa">
@@ -77,7 +79,7 @@ export function NhSendAmount({
             </p>
           )}
           <p className="nh-sa__acct">
-            {to.bank.name}
+            {bankShort(to.bank)}
             <span>{to.number}</span>
           </p>
         </div>
@@ -127,14 +129,35 @@ export function NhSendAmount({
               {detail && <MemoRow label="거래메모" value={memo} placeholder="한글 20자 이내" onChange={onMemo} />}
             </div>
             <button className={`nh-sa__more ${detail ? "open" : ""}`} aria-expanded={detail} onClick={onToggleDetail}>
-              상세 정보
+              {detail ? "상세 닫기" : "상세 정보"}
               <NhSaChevron />
             </button>
+            {/* 예약송금설정 (?) ··· [스위치] — 2026-12-03 녹화. 연습 앱에선 스위치 모양만 바뀜 */}
+            <div className="nh-sa__reserve">
+              <span>예약송금설정</span>
+              <i className="nh-sa__rq" aria-hidden>
+                <svg width="18.4" height="18.4" viewBox="0 0 18.4 18.4">
+                  <circle cx="9.2" cy="9.2" r="9.2" />
+                </svg>
+                <span>?</span>
+              </i>
+              <button
+                className={`nh-sa__switch ${reserve ? "on" : ""}`}
+                role="switch"
+                aria-checked={reserve}
+                aria-label="예약송금설정"
+                onClick={() => setReserve((v) => !v)}
+              >
+                <i />
+              </button>
+            </div>
           </>
         )}
       </div>
       {(stage === "memo" || (amount > 0 && !error)) && (
-        <div className="nh-bottom nh-sa__bottom">
+        <div className={`nh-bottom nh-sa__bottom ${stage === "memo" ? "nh-sa__bottom--two" : ""}`}>
+          {/* 송금추가: 여러 건 묶어 보내기 (연습 앱에선 동작 없음) */}
+          {stage === "memo" && <button className="nh-sa__add">송금추가</button>}
           <button className="nh-btn" onClick={stage === "memo" ? onNext : onAmountNext}>
             다음
           </button>
@@ -142,6 +165,12 @@ export function NhSendAmount({
       )}
     </>
   );
+}
+
+// 받는 계좌 줄의 은행 이름은 짧게 ("하나 7049…", 2026-12-03 녹화 금액·표시 내용 단계). 농협은 그대로
+const SHORT: Record<string, string> = { kakao: "카카오", toss: "토스뱅크", kbank: "케이뱅크" };
+function bankShort(bank: Bank) {
+  return bank.code === "nh" ? bank.name : (SHORT[bank.code] ?? bank.short ?? bank.name);
 }
 
 // 0.5dp 바깥테두리 #2f343a (실제 기기 720 에서 기기 1px 한 줄, 녹화 480 에서 한 행).

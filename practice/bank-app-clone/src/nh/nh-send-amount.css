@@ -306,3 +306,137 @@
   opacity: 0.86;
   pointer-events: none;
 }
+
+/* 상세 닫기 ⌃ 일 때 꺾쇠는 회색 (2026-12-03 녹화 22.6초) */
+.nh-sa__more.open .nh-sa__chev {
+  color: #949399;
+}
+
+/* 예약송금설정 (?) ··· 스위치 (2026-12-03 녹화 20.2초): 글자 17/600 잉크 x 24.8~, 가운데 y = 상세 정보 가운데 + 64.4 ·
+   ? 원 지름 18.4 (글자에서 8.8) · 스위치 바 33.6 × 16 (x 325.6~359.2), 손잡이 지름 19 (바 왼쪽보다 2.4 밖) */
+.nh-sa__reserve {
+  position: relative;
+  height: 24px;
+  margin: 40.4px 24px 0 23.8px;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--nh-text);
+}
+.nh-sa__reserve > span {
+  position: relative;
+  top: -0.4px;
+}
+.nh-sa__rq {
+  position: relative;
+  width: 18.4px;
+  height: 18.4px;
+  top: -1.6px;
+  margin-left: 8.8px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--nh-bg);
+}
+.nh-sa__rq svg {
+  position: absolute;
+  inset: 0;
+  fill: #606e7c;
+}
+.nh-sa__rq span {
+  position: relative;
+  top: 0.3px;
+}
+.nh-sa .nh-sa__switch {
+  position: relative;
+  width: 33.6px;
+  height: 20px;
+  margin-left: auto;
+  margin-right: 0;
+}
+.nh-sa__switch::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 16px;
+  border-radius: 8px;
+  background: #3e4b5a;
+  transition: background-color 0.15s;
+}
+.nh-sa__switch i {
+  position: absolute;
+  left: -2.4px;
+  top: 0.5px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #cbd2da;
+  box-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.nh-sa__switch.on::before {
+  background: #0195a3;
+  opacity: 0.55;
+}
+.nh-sa__switch.on i {
+  transform: translateX(17px);
+  background: #0195a3;
+}
+
+/* 표시 내용 단계 아래 버튼: [송금추가 129.6][9.6][다음] 좌우 24, 높이 53.6 */
+.nh-bottom.nh-sa__bottom--two {
+  padding-left: 24px;
+  gap: 9.6px;
+}
+.nh-sa__bottom--two .nh-btn {
+  height: 53.6px;
+}
+.nh-sa .nh-sa__add,
+.nh-sa__bottom .nh-sa__add {
+  flex: 0 0 129.6px;
+  height: 53.6px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 0.5333px var(--nh-outline-btn);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  color: var(--nh-chip-text);
+  padding-bottom: 0.9px;
+}
+
+html[data-theme="light"] .nh-sa__more.open .nh-sa__chev {
+  color: #5f6466;
+}
+html[data-theme="light"] .nh-sa__reserve {
+  color: #1d1e21;
+}
+html[data-theme="light"] .nh-sa__rq {
+  color: #fff;
+}
+html[data-theme="light"] .nh-sa__rq svg {
+  fill: #808893;
+}
+html[data-theme="light"] .nh-sa__switch::before {
+  background: #cbced5;
+}
+html[data-theme="light"] .nh-sa__switch i {
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+html[data-theme="light"] .nh-sa__switch.on i {
+  background: #fff;
+}
+html[data-theme="light"] .nh-sa__switch.on::before {
+  background: #0195a3;
+  opacity: 1;
+}
+html[data-theme="light"] .nh-sa__bottom .nh-sa__add {
+  box-shadow: inset 0 0 0 0.5333px #d4d3d7;
+  color: #404146;
+}

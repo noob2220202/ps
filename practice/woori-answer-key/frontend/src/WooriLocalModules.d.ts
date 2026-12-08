@@ -30,6 +30,11 @@ declare module 'woori-backend/schema.js' {
   export const SCHEMA: string
 }
 
+declare module 'woori-backend/statement.js' {
+  /** backend/statement.js — 거래 명세 기본 데이터를 넣는다 (null = 없음) */
+  export function setStatement(data: unknown): void
+}
+
 declare module 'woori-backend/app.js' {
   /** node:sqlite DatabaseSync 와 같은 모양 (exec · prepare → run/get/all) */
   export interface WooriBackendDb {
@@ -46,4 +51,6 @@ declare module 'woori-backend/app.js' {
 
 declare module 'woori-backend/seed.js' {
   export const SCENARIOS: Record<string, { order: number; balance: number; clock: { recordStart: string; transferAt: string } }>
+  /** 관리 패널 '이 프로필 데이터'의 두 가지 ('example' 예시 / 'empty' 빈 상태) */
+  export function resetMode(db: unknown, mode: 'example' | 'empty'): void
 }
