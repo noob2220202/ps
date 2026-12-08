@@ -1,0 +1,287 @@
+/* SolSendWho — '누구에게 보낼까요?' (영상 약 269-290초, 576x1280 물리 = 논리 360x800 의 1.6배, f_0136.png PIL 실측)
+     - 화면 배경은 순검정이 아니라 (10,15,28)=#0a0f1c — SolFinanceBankAccount.css 가 같은 값을 같은 이유로
+       지역 변수로 둔 전례와 동일(이 흐름의 하위 화면 전용, 홈 탭의 순검정 --sol-bg 와는 별개).
+     - 계좌번호 직접 입력 칸 바탕은 --sol-panel-bg(기존 토큰, 주석에 "입력창 바탕"이라 명시) 재사용.
+     - 탭 밑줄·보낸분 이름·검색/카메라 아이콘은 모두 무채색(진회색~흰색) 계열이라 기존 --sol-text/--sol-label 재사용.
+     - 은행 아바타는 로고를 그대로 베끼지 않는다 — SolFinanceBank.tsx 의 RecentBankIcon 전례(로고 대신 단순 도형)를
+       그대로 따른다. 국민(#5f5a4c+#e0a92e 별)·케이뱅크(#1c2fa8+흰 K)는 그 파일과 완전히 같은 값을 재사용해서
+       앱 전체에서 같은 은행이 같은 색으로 보이게 하고, 신한만 기존 --sol-card-to(#0144fd, 메시지카드와 같은 블루)를
+       가져다 쓴다. SC·카카오뱅크·우리는 이 화면에만 있는 신규 조합이라 여기서 간단한 색을 새로 정한다.
+   모든 수치는 논리 dp(= CSS px). */
+
+.sol-send-who {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0a0f1c;
+}
+
+/* ───────────────────────── 맨 위 줄: 뒤로 · 다건이체/연락처 · 닫기 ───────────────────────── */
+.sol-send-who__topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px; /* 리뷰 실측(f_0145): 상단바 중심 y≈57 = 상태바 24 + 64/2 */
+  padding: 0 8px;
+}
+
+.sol-send-who__icon-btn {
+  flex: none;
+  width: 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sol-text);
+}
+
+.sol-send-who__icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-send-who__right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sol-send-who__link {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sol-text);
+  white-space: nowrap;
+}
+
+/* ───────────────────────── 스크롤 본문 ───────────────────────── */
+.sol-send-who__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 20px 32px;
+}
+
+.sol-send-who__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sol-send-who__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 40px; /* 중심 y≈107 (f_0145) */
+  margin: 0 0 15px;
+}
+
+.sol-send-who__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-send-who__search {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--sol-panel-bg);
+  color: var(--sol-text);
+}
+
+.sol-send-who__search svg {
+  width: 23px;
+  height: 23px;
+}
+
+/* ───────────────────────── 계좌번호 직접 입력 (실제 동작하는 칸) ───────────────────────── */
+.sol-send-who__input-wrap {
+  display: flex;
+  align-items: center;
+  height: 46px; /* f_0145: y 143..189 */
+  padding: 0 8px 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: transparent;
+}
+
+.sol-send-who__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-family: inherit;
+  font-size: 17px;
+  color: var(--sol-text);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.sol-send-who__input::placeholder {
+  color: var(--sol-label);
+}
+
+.sol-send-who__camera {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sol-label);
+}
+
+.sol-send-who__camera svg {
+  width: 25px;
+  height: 25px;
+}
+
+.sol-send-who__confirm {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sol-label);
+  cursor: not-allowed;
+}
+
+.sol-send-who__confirm:not(:disabled) {
+  color: var(--sol-accent);
+  cursor: pointer;
+}
+
+.sol-send-who__confirm:not(:disabled):active {
+  opacity: 0.8;
+}
+
+.sol-send-who__manual-msg {
+  margin: 8px 2px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sol-send-who__manual-msg--ok {
+  color: var(--sol-accent);
+}
+
+.sol-send-who__manual-msg--err {
+  color: #f35354; /* SolFinanceSecurities.css 의 기존 "하락"빨강 재사용 — 이 앱에 새 오류색을 또 만들지 않는다 */
+}
+
+/* ───────────────────────── 최근 / 내계좌 / 자주 (장식 — 영상에 최근 탭 내용만 나온다. SolFilter 의
+   월별/기간별 과 같은 전례: 정적 표시만, 탭 핸들러 없음)
+   f_0145/f_0148 실측: 화면 전체폭 3등분(중심 x≈60/180/300), 전체폭 1px 구분선(y≈266), 활성 밑줄은 1/3 폭.
+   목록을 스크롤하면 제목·입력칸은 올라가고 이 탭 줄만 상단바 바로 밑에 붙는다(sticky). ───────────────────────── */
+.sol-send-who__tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 52px;
+  margin: 25px -20px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0a0f1c;
+}
+
+.sol-send-who__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-send-who__tab--active {
+  color: var(--sol-text);
+}
+
+.sol-send-who__tab--active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #a4abba;
+}
+
+.sol-send-who__section-label {
+  margin: 27px 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: #e3e6ed;
+}
+
+/* ───────────────────────── 최근 보낸 계좌 행 ───────────────────────── */
+.sol-send-who__row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  /* 리뷰 재실측(f_0139, getBoundingClientRect): 실제 행 높이를 올리는 건 아바타(36px)가 아니라 2줄 텍스트
+     블록(이름 22px line-height + gap 1px + 보조줄 20px line-height = 43px) — 위아래 패딩을 아바타 기준(16.5px,
+     43+33=76 로 측정됨)이 아니라 이 43px 기준으로 다시 계산해야 주석이 원래 말하던 ≈69px 행 간격이 나온다
+     (43 + 13.3*2 = 69.6px). */
+  padding: 13.3px 0;
+  text-align: left;
+}
+
+.sol-send-who__row:active {
+  opacity: 0.8;
+}
+
+.sol-send-who__avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.sol-send-who__row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sol-send-who__row-name {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--sol-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sol-send-who__row-sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sol-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sol-send-who__star {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: rgba(241, 243, 248, 0.65);
+}

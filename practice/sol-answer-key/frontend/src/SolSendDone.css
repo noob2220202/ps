@@ -1,0 +1,206 @@
+/* SolSendDone — '…보냈어요.' (영상 s_311.5 PIL 실측/크롭, 576x1280 물리 = 논리 360x800 의 1.6배):
+     - 아이콘: 회색 원 + 흰 ₩, 지름 56px(f_0156 대조 리뷰 반영). 내용은 화면 위쪽에 모여 있고 아래는 비어 있다가
+       맨 아래 고정 바(공유·확인)로 이어진다(가운데 정렬 레이아웃이 아니다 — 크롭 스크린샷 확인).
+     - '추가이체'/'상세보기': 전체폭이 아니라 글자 폭만큼의 작은 테두리 둥근 사각형(크롭 확인: 모서리 라운드는
+       완전 반원이 아니라 중간 정도). 테두리는 옅은 중립색.
+     - '공유': 짙은 남색 채움(--sol-btn-navy) + --sol-accent 글자 — index.css 가 이미 "보조 버튼"으로 정의한
+       토큰 쌍(=SolDetail 의 '메시지카드' 버튼과 같은 조합)을 그대로 재사용. '확인': --sol-blue 채움, 전체폭.
+       둘 다 높이 56px·반경 12px 둥근 사각형(SolSendAmount/SolSendConfirm 과 같음). */
+.sol-send-done {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0a0f1c;
+}
+
+/* 위쪽 파란 그라데이션 — 영상 311.1→311.3s(마운트 ≈310.65s 기준 +0.45s, 0.2s)에 페이드 인, 이후 유지.
+   색 정지점은 t_311.6 프레임 x=40 열 실측값(물리 y → 화면 위 기준 논리 y = (y-38.4)/1.6). 그 아래는 #0a0f1c. */
+.sol-send-done::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 290px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(8, 34, 83) 0px,
+    rgb(8, 33, 78) 26px,
+    rgb(10, 31, 75) 51px,
+    rgb(9, 29, 69) 76px,
+    rgb(9, 28, 65) 101px,
+    rgb(9, 26, 59) 126px,
+    rgb(9, 25, 53) 151px,
+    rgb(11, 24, 51) 176px,
+    rgb(11, 22, 45) 201px,
+    rgb(10, 18, 40) 226px,
+    rgb(10, 18, 34) 251px,
+    rgb(11, 16, 29) 276px,
+    rgb(10, 15, 28) 290px
+  );
+  animation: sol-send-done-fade 200ms ease 450ms both;
+}
+
+.sol-send-done__scroll,
+.sol-send-done__footer {
+  position: relative; /* 그라데이션(::before) 위에 그린다 */
+}
+
+@keyframes sol-send-done-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sol-send-done__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 109.5px 20px 0; /* 아이콘 중심 y≈161.6(물리 258.5, d_311.6 원 y 214~303) = 상태바 24 + 109.5 + 28 */
+}
+
+.sol-send-done__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 아이콘 틀: 등장 pop(220ms) 은 안쪽 레이어, 그라데이션이 깔릴 때의 살짝 내려갔다 올라오는 움직임은 틀이 맡는다
+   (transform 두 애니메이션이 한 요소에서 겹치지 않게 분리). 실측(원 위끝 물리 y): 311.0 213 → 311.2 221 →
+   311.35 222 → 311.45 214 → 311.55 212, 즉 마운트 +0.45~0.6s 에 ≈5.5px 내려가 +0.7s 까지 머물고 +0.9s 에 복귀. */
+.sol-send-done__icon {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  animation: sol-send-done-dip 900ms ease both;
+}
+
+@keyframes sol-send-done-dip {
+  0%,
+  50% {
+    transform: translateY(0);
+  }
+  67%,
+  78% {
+    transform: translateY(5.5px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.sol-send-done__won,
+.sol-send-done__check {
+  position: absolute;
+  inset: 0;
+  width: 56px;
+  height: 56px;
+}
+
+.sol-send-done__won {
+  /* 체크 레이어가 다 덮은 뒤에는 ₩ 레이어를 지워 두 원 가장자리 안티앨리어싱이 겹쳐 회색 테가 남지 않게 한다 */
+  animation:
+    sol-send-done-pop 220ms ease both,
+    sol-send-done-out 1ms linear 900ms forwards;
+}
+
+@keyframes sol-send-done-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 파란 원 + 흰 체크 — 영상 311.35→311.55s(마운트 +0.7s, 0.2s) 교차 페이드로 ₩ 를 덮고, 확인을 누를 때까지 유지 */
+.sol-send-done__check {
+  animation: sol-send-done-fade 200ms ease 700ms both;
+}
+
+@keyframes sol-send-done-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.sol-send-done__headline {
+  margin: 25px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 32px;
+  text-align: center;
+  color: var(--sol-text);
+}
+
+.sol-send-done__actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  margin-top: 33px;
+}
+
+/* 작은 테두리 둥근 사각형(≈77x38, 반경 ≈10) — f_0156 */
+.sol-send-done__outline {
+  flex: none;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--sol-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sol-send-done__outline:active {
+  opacity: 0.7;
+}
+
+.sol-send-done__footer {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px 16px;
+}
+
+/* 공유 — index.css 의 "보조 버튼" 토큰 쌍(--sol-btn-navy 채움 + --sol-accent 글자) 재사용. onClick 없음
+   (컴포넌트 주석: SolCert '공유하기' 전례 그대로) */
+.sol-send-done__share {
+  flex: none;
+  width: 109px; /* f_0156: 공유 ≈109px, 확인이 나머지 */
+  height: 56px;
+  border-radius: 12px;
+  background: var(--sol-btn-navy);
+  color: var(--sol-accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sol-send-done__share:active {
+  opacity: 0.8;
+}
+
+.sol-send-done__confirm {
+  flex: 1 1 auto;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--sol-blue);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sol-send-done__confirm:active {
+  opacity: 0.85;
+}

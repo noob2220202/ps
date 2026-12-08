@@ -1,0 +1,273 @@
+/* SolSendConfirm — '…보낼까요?' (영상 s_301 PIL 실측, 576x1280 물리 = 논리 360x800 의 1.6배):
+     - 배경 #0a0f1c — 이 흐름 공용(SolSendWho.css 머리 주석과 같은 이유).
+     - 은행 마크 원: 실측 지름 ≈49px(논리). 원 배경 rgb(83,79,69)·안쪽 별 rgb(247,173,26) 둘 다 SolSendWho
+       의 국민 아바타(#5f5a4c+#e0a92e)와 같은 색 계열 — 그 토큰을 그대로 재사용(컴포넌트 주석 참고).
+     - 정보 카드: 실측 좌우 여백 20px(카드 x 20..339, 화면 폭 360), 배경 rgb(23,28,41) ≈ --sol-info-bg
+       (#12182b, SolCert 의 정보 박스와 같은 토큰·같은 역할), 실측 카드 높이 158.8px ÷ 4행 ≈ 39.7px → 행
+       min-height 40px(= SolDetail/SolCert 의 기존 행 높이와도 일치).
+     - "다음/보내기" 버튼: SolSendAmount.css 와 같은 둥근 사각형(높이 56px·반경 12px·--sol-blue).
+     - (리뷰 반영, f_0151 재실측) 마크 중심 y≈150(지름 48), 헤드라인 줄 중심 ≈207/240, 수수료 ≈284, 카드
+       y≈328..488(행 간격 32px), 더보기는 카드 아래 모서리에 걸친 원형 버튼(지름 32, 중심 = 카드 하단). */
+.sol-send-confirm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0a0f1c;
+}
+
+.sol-send-confirm__topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 8px;
+}
+
+.sol-send-confirm__icon-btn {
+  flex: none;
+  width: 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sol-text);
+}
+
+.sol-send-confirm__icon-btn:disabled {
+  opacity: 0.35;
+}
+
+.sol-send-confirm__icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-send-confirm__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sol-send-confirm__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sol-send-confirm__mark {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-top: 38px;
+}
+
+.sol-send-confirm__headline {
+  margin: 16px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 33px;
+  text-align: center;
+  color: var(--sol-text);
+}
+
+.sol-send-confirm__fee {
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sol-label);
+}
+
+.sol-send-confirm__card {
+  width: 100%;
+  margin-top: 34px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: var(--sol-info-bg);
+}
+
+.sol-send-confirm__row {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.sol-send-confirm__label {
+  flex: none;
+  font-size: 15px;
+  color: var(--sol-label);
+}
+
+.sol-send-confirm__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───────────── 받는분 메모 · 내통장 메모 (실제로 편집 가능 — 컴포넌트 머리 주석) ───────────── */
+.sol-send-confirm__memo-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-send-confirm__memo-value:disabled {
+  opacity: 0.5;
+}
+
+.sol-send-confirm__memo-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sol-send-confirm__memo-value svg {
+  flex: none;
+  /* 리뷰 재실측(f_0151 PIL 픽셀 대조): 연필은 옆 메모 글자(15px, 실측 잉크 높이 ≈13px)와 같은 높이의 흰색 —
+     기존 15px 회색(--sol-muted)은 PencilIcon 패스 자체가 24 viewBox 안에서 15.2 유닛만 차지해(여백 포함)
+     실제 잉크가 더 작게 보였다. 박스를 20px로 키우면 잉크 높이 20*(15.2/24)≈12.7px 로 텍스트와 맞아떨어진다. */
+  width: 20px;
+  height: 20px;
+  color: var(--sol-text);
+}
+
+.sol-send-confirm__memo-edit {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sol-send-confirm__memo-input {
+  flex: 1 1 auto;
+  min-width: 48px;
+  height: 30px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--sol-accent);
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+  text-align: right;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.sol-send-confirm__memo-count {
+  flex: none;
+  font-size: 12px;
+  color: var(--sol-muted);
+}
+
+/* 더보기 — 장식(컴포넌트 주석 참고) */
+.sol-send-confirm__more {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px; /* 원 중심이 카드 아래 모서리에 오도록 */
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #2a3040;
+  color: var(--sol-text);
+}
+
+.sol-send-confirm__more svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sol-send-confirm__error {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  color: #f35354; /* SolFinanceSecurities.css 의 기존 "하락"빨강 재사용 */
+}
+
+.sol-send-confirm__footer {
+  flex: none;
+  padding: 14px 20px 20px;
+}
+
+.sol-send-confirm__send {
+  width: 100%;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--sol-blue);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sol-send-confirm__send:disabled {
+  opacity: 0.6;
+}
+
+.sol-send-confirm__send:not(:disabled):active {
+  opacity: 0.85;
+}
+
+/* ───────────── 보내기 → 완료 사이 로컬 스피너 (컴포넌트 머리 주석: 영상의 보안 블랙아웃 자리) ───────────── */
+.sol-send-confirm__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(10, 15, 28, 0.92);
+}
+
+.sol-send-confirm__loading p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--sol-label);
+}
+
+.sol-send-confirm__spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--sol-accent);
+  animation: sol-send-confirm-spin 0.8s linear infinite;
+}
+
+@keyframes sol-send-confirm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

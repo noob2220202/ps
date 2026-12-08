@@ -1,0 +1,44 @@
+/* SolSendResultDetail — SolDetail/SolCert 와 같은 라벨-값 행 수치(라벨 14px 회색 · 값 15px 흰색, 행
+   min-height 40px, 구분선 없이 한 그룹)를 그대로 가져다 쓴다 — 다른 배치 파일(SolDetail.css)을 import 하는
+   대신 같은 수치를 이 파일에 다시 정의한다(배치 간 파일 의존을 만들지 않기 위해). */
+.sol-send-result-detail {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sol-send-result-detail__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 20px 24px;
+}
+
+.sol-send-result-detail__row {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sol-send-result-detail__label {
+  flex: none;
+  font-size: 14px;
+  color: var(--sol-label);
+}
+
+.sol-send-result-detail__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

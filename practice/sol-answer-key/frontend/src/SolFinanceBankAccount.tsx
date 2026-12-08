@@ -111,7 +111,7 @@ export function SolFinanceBankAccountPage() {
 
             <span className="sol-fin-acct__balance">{ACCOUNT_BALANCE}</span>
             <span className="sol-fin-acct__available">출금가능금액 {ACCOUNT_BALANCE}</span>
-            <span className="sol-fin-acct__transfer" aria-hidden="true">
+            <span className="sol-fin-acct__transfer" role="button" onClick={() => void navigate('/send')}>
               이체
             </span>
           </section>

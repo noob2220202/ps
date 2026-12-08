@@ -124,7 +124,7 @@ export default function SolFinanceBank() {
             <span className="sol-fin-bank__balance">{SOL_AMOUNT}</span>
           </button>
 
-          <span className="sol-fin-bank__transfer" aria-hidden="true">
+          <span className="sol-fin-bank__transfer" role="button" onClick={() => void navigate('/send')}>
             이체
           </span>
 

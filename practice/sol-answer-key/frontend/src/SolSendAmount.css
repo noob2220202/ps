@@ -1,0 +1,320 @@
+/* SolSendAmount — '얼마를 보낼까요' (영상 약 287-300초, s_299 국민/고정 시나리오 분기를 576x1280 물리
+     = 논리 360x800 의 1.6배로 PIL 직접 재샘플링):
+     - 배경 #0a0f1c — SolSendWho.css 와 같은 이유(이 흐름 전체의 지역 오버라이드).
+     - 좌우 여백 20px: 하단 "다음" 버튼의 실측 좌우 끝(논리 x ≈ 26~333, 즉 화면 양쪽 각각 약 20~27px 여백)과
+       SolSendWho 의 기존 20px 리듬에 맞춤.
+     - (리뷰 반영, f_0141/f_0144 재실측) "다음" 버튼: 높이 56px, 반경 ≈12px 둥근 사각형(알약 아님),
+       비활성은 중립 진회색 #2a2f3a + 회색 글자. 활성 색은 실측 rgb(2,92,249)
+       가 --sol-blue(#025cf9) 와 정확히 같아 그 토큰을 그대로 쓴다. 이 화면·확인·완료 화면의 "다음/보내기/확인"
+       버튼은 전부 이 알약 모양이라 공용 .sol-btn-primary(10px 모서리, 다른 화면용)를 쓰지 않고 이 흐름만의
+       지역 클래스로 둔다.
+     - 큰 금액 아래 작은 회색 숫자: 라벨이 안 보여서(컴포넌트 주석 참고) 라벨 없이 숫자만.
+     - 칩 배경 실측 rgb(36,39,50) ≈ --sol-panel-bg(#1e2332, 압축 노이즈 범위 안) 라 그 토큰 재사용.
+     - 키패드 3x4, 숫자 큼직하게(실측 비율로 약 27px) · 지우기는 아이콘. */
+.sol-send-amount {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0a0f1c;
+}
+
+/* 상단바 중심 y≈56 = 상태바 24 + 64/2 */
+.sol-send-amount__topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 8px;
+}
+
+.sol-send-amount__icon-btn {
+  flex: none;
+  width: 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sol-text);
+}
+
+.sol-send-amount__icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-send-amount__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px;
+}
+
+.sol-send-amount__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 출금계좌 줄 — 중심 y≈117, 약 19px, 계좌명은 말줄임 */
+.sol-send-amount__src-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  height: 28px;
+  margin-top: 15px;
+}
+
+.sol-send-amount__src-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--sol-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sol-send-amount__src-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--sol-text);
+}
+
+.sol-send-amount__src-chip svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 'OOO님 계좌로' 중심 y≈154, 계좌 줄 ≈179 */
+.sol-send-amount__to-line {
+  margin: 10px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--sol-text);
+}
+
+.sol-send-amount__to-sub {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--sol-label);
+}
+
+/* 금액(또는 안내문) 중심 y≈243, 그 아래 줄 ≈279 */
+.sol-send-amount__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding-top: 38px;
+  text-align: center;
+}
+
+.sol-send-amount__value {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 34px;
+  color: var(--sol-text);
+}
+
+.sol-send-amount__value--empty {
+  font-size: 28px;
+  font-weight: 700;
+  color: #6f7686;
+}
+
+.sol-send-amount__balance {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--sol-label);
+}
+
+.sol-send-amount__balance-amt {
+  font-weight: 700;
+  color: var(--sol-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sol-send-amount__error {
+  min-height: 18px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  color: #f35354; /* SolFinanceSecurities.css 의 기존 "하락"빨강 재사용 — SolSendWho.css 와 같은 전례 */
+}
+
+/* 칩 4개: 콘텐츠 폭을 4등분해 꽉 채운다(각 ≈74x32, y≈380..412), 바로 아래 키패드 */
+.sol-send-amount__chips {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: auto 0 10px;
+}
+
+.sol-send-amount__chip {
+  height: 32px;
+  border-radius: 16px;
+  background: var(--sol-panel-bg);
+  color: var(--sol-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sol-send-amount__chip:active {
+  opacity: 0.75;
+}
+
+/* 키패드: 화면 전체폭 3등분(열 중심 x≈60/180/300), 행 간격 60px(첫 행 중심 y≈452) */
+.sol-send-amount__keypad {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 -20px;
+}
+
+.sol-send-amount__key {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-send-amount__key:active {
+  opacity: 0.7;
+}
+
+.sol-send-amount__key svg {
+  width: 30px;
+  height: 30px;
+}
+
+.sol-send-amount__footer {
+  flex: none;
+  padding: 14px 20px 20px;
+}
+
+/* 둥근 사각형 버튼 — 높이 56px, 반경 12px (이 파일 머리 주석 참고) */
+.sol-send-amount__next {
+  width: 100%;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--sol-blue);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sol-send-amount__next:disabled {
+  background: #2a2f3a;
+  color: #6f7686;
+}
+
+.sol-send-amount__next:not(:disabled):active {
+  opacity: 0.85;
+}
+
+/* [다음] 직후 스피너 (f_0142 실측, 576→360 = ÷1.6): 칩 줄 한가운데, 바깥지름 ≈32px, 선 ≈3.5px,
+   회색 rgb(117,123,142), 원의 약 3/4 원호가 돈다. 화면은 어둡게 하지 않는다 */
+.sol-send-amount__spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  border: 3.5px solid #757b8e;
+  border-top-color: transparent;
+  animation: sol-send-amount-spin 0.8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes sol-send-amount-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 해약 계좌 대화상자 (f_0143 실측, ÷1.6). SolOverlay(.sol-overlay = 상태바 밑~맨 아래)를 그대로 쓰되 이 대화상자일
+   때만 불투명 검정 대신 반투명 딤: 바탕 #0a0f1c → 실측 (4,5,10) ≈ 검정 64%.
+   상자: 좌우 여백 ≈44px(폭 ≈272px), 높이 ≈204px, 세로 중심 ≈389px = 상태바(24)~내비바 위(752) 영역의 가운데,
+   배경 #0a0f1c(딤 안 된 원래 화면색), 모서리 ≈12px, 안쪽 여백 좌우·아래 20px · 위 32px.
+   제목 '응답코드(…)' 빨강 rgb(215,49,48) 16px / 24px, 10px 띄고 본문 흰 16px / 24px(두 줄로 접힘),
+   21px 띄고 [확인] 전체폭 48px 파랑(--sol-blue), 모서리 ≈10px, 굵은 흰 글자.
+   자간 -0.04em: 같은 글자 높이에서 Pretendard 가 영상 폰 글꼴보다 ≈6% 넓어 오버레이 실측으로 맞춘 값. */
+.sol-overlay:has(> .sol-send-alert) {
+  background: rgba(0, 0, 0, 0.64);
+}
+
+.sol-send-alert {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 44px var(--sol-navbar-h);
+}
+
+.sol-send-alert__box {
+  width: 100%;
+  padding: 32px 20px 20px;
+  border-radius: 12px;
+  background: #0a0f1c;
+}
+
+.sol-send-alert__code {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.04em;
+  line-height: 24px;
+  color: #d73130;
+}
+
+.sol-send-alert__msg {
+  margin: 10px 0 0;
+  font-size: 16px;
+  letter-spacing: -0.04em;
+  line-height: 24px;
+  color: var(--sol-text);
+  word-break: keep-all;
+}
+
+.sol-send-alert__ok {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  margin-top: 21px;
+  border-radius: 10px;
+  background: var(--sol-blue);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sol-send-alert__ok:active {
+  opacity: 0.85;
+}
