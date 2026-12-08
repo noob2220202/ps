@@ -11,14 +11,16 @@ export interface SolTab {
   path: string
   /** pathname 이 이것과 같거나 이것 + '/' 로 시작하면 활성 */
   match: string
+  /** false 면 아직 실제 내용이 없는 탭 — 눌러도 아무 반응 없음(자리표시자 화면으로 보내지 않는다) */
+  ready: boolean
 }
 
 export const SOL_TABS: readonly SolTab[] = [
-  { key: 'home', label: '홈', path: '/home', match: '/home' },
-  { key: 'finance', label: '금융', path: '/finance/bank', match: '/finance' },
-  { key: 'product', label: '상품', path: '/product', match: '/product' },
-  { key: 'benefit', label: '혜택', path: '/benefit', match: '/benefit' },
-  { key: 'stock', label: '주식', path: '/stock', match: '/stock' },
+  { key: 'home', label: '홈', path: '/home', match: '/home', ready: true },
+  { key: 'finance', label: '금융', path: '/finance/bank', match: '/finance', ready: true },
+  { key: 'product', label: '상품', path: '/product', match: '/product', ready: false },
+  { key: 'benefit', label: '혜택', path: '/benefit', match: '/benefit', ready: false },
+  { key: 'stock', label: '주식', path: '/stock', match: '/stock', ready: false },
 ]
 
 /** 탭 루트 화면 전부 — 금융 하위 탭 4개 포함. '/stock'(주식 탭)은 '/finance/securities'(금융>증권)와 별개 */

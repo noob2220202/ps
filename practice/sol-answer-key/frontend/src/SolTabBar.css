@@ -34,6 +34,10 @@
   color: var(--sol-blue);
 }
 
+.sol-tabbar__tab--disabled {
+  opacity: 0.38;
+}
+
 .sol-tabbar__icon {
   width: 27px;
   height: 27px;

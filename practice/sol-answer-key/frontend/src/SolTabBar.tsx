@@ -13,14 +13,18 @@ export default function SolTabBar() {
       <div className="sol-tabbar__pill">
         {SOL_TABS.map((tab) => {
           const active = isSolTabActive(tab, pathname)
+          const classes = ['sol-tabbar__tab']
+          if (active) classes.push('sol-tabbar__tab--active')
+          if (!tab.ready) classes.push('sol-tabbar__tab--disabled')
           return (
             <button
               key={tab.key}
               type="button"
-              className={active ? 'sol-tabbar__tab sol-tabbar__tab--active' : 'sol-tabbar__tab'}
+              className={classes.join(' ')}
               aria-current={active ? 'page' : undefined}
+              disabled={!tab.ready}
               onClick={() => {
-                if (!active) void navigate(tab.path, { replace: true })
+                if (tab.ready && !active) void navigate(tab.path, { replace: true })
               }}
             >
               <SolTabIcon tab={tab.key} />
