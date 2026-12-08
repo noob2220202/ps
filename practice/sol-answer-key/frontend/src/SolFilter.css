@@ -1,16 +1,307 @@
-/* SolFilter — 자리표시 레이아웃 (다음 단계에서 통째로 교체) */
+/* SolFilter — "이체결과 조회": 조회 조건(계좌·탭·기간 칩·날짜) + [조회] 버튼 + (조회 후) 결과 리스트.
+   SolHeader(52px) 아래 나머지 영역을 세로로 채우고, 내용이 넘치면 그 영역만 세로 스크롤한다. */
+
 .sol-filter {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
+}
+
+.sol-filter__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 20px 32px;
 }
 
 .sol-filter__label {
-  margin: 0;
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--sol-label);
+}
+
+/* ───────────────────────── 조회계좌 알약 ───────────────────────── */
+.sol-filter__account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+}
+
+.sol-filter__account-badge {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+}
+
+.sol-filter__account-badge img {
+  width: 100%;
+  height: 100%;
+}
+
+.sol-filter__account-text {
+  flex: 1 1 auto;
   font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-filter__account-chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--sol-label);
+}
+
+/* ───────────────────────── 월별 / 기간별 탭 ───────────────────────── */
+.sol-filter__tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sol-filter__tab {
+  flex: 1 1 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-filter__tab--active {
+  border-color: var(--sol-accent);
+  color: var(--sol-accent);
+}
+
+/* ───────────────────────── 기간 칩 (1주일 · 1개월 · 3개월 · 6개월) ───────────────────────── */
+.sol-filter__chips {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.sol-filter__chip {
+  flex: 1 1 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-label);
+}
+
+.sol-filter__chip--active {
+  border-color: var(--sol-accent);
+  color: var(--sol-accent);
+  font-weight: 600;
+}
+
+/* ───────────────────────── 날짜 범위 (밑줄 스타일) ───────────────────────── */
+.sol-filter__date-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.sol-filter__date-field {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 15px;
+  color: var(--sol-text);
+}
+
+.sol-filter__date-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--sol-label);
+}
+
+.sol-filter__date-dash {
+  flex: none;
+  padding-bottom: 10px;
+  color: var(--sol-label);
+}
+
+/* ───────────────────────── 조회 버튼 ───────────────────────── */
+.sol-filter__search-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--sol-blue);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sol-filter__search-btn:active {
+  opacity: 0.85;
+}
+
+/* 조회 후 — 흐린 남색(비활성 톤) 채움 + 파란 강조 글자(밝은 파랑 그대로 두지 않는다) */
+.sol-filter__search-btn--done {
+  background: var(--sol-btn-navy);
+  color: var(--sol-accent);
+}
+
+/* ───────────────────────── 조회 결과 ([조회] 탭 전에는 전부 없음) ───────────────────────── */
+.sol-filter__results {
+  margin-top: 0;
+}
+
+/* 필터 영역 ↔ 결과 영역 사이 — 화면 폭 전체로 번지는(좌우 패딩만큼 음수 마진) 두꺼운 구분 띠.
+   얇은 1px 구분선과 같은 색(--sol-divider)을 그대로 쓰되 두께만 키운다 */
+.sol-filter__section-divider {
+  height: 10px;
+  margin: 20px -20px 20px;
+  background: var(--sol-divider);
+}
+
+.sol-filter__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--sol-label);
+}
+
+.sol-filter__meta-chevron {
+  width: 14px;
+  height: 14px;
+}
+
+.sol-filter__range-count {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--sol-text);
+}
+
+.sol-filter__range-count-badge {
+  color: var(--sol-accent);
+}
+
+/* 결과 항목 — 원본처럼 카드 배경 없이 평평한 리스트(배경·둥근 모서리 없음) */
+.sol-filter__result-card {
+  display: block;
+  width: 100%;
+  padding: 2px 0 18px;
+  text-align: left;
+}
+
+.sol-filter__result-card:active {
+  opacity: 0.85;
+}
+
+.sol-filter__result-chips {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sol-filter__chip-filled,
+.sol-filter__chip-outline {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sol-filter__chip-filled {
+  background: var(--sol-blue);
+  color: #ffffff;
+}
+
+.sol-filter__chip-outline {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: var(--sol-text);
+}
+
+.sol-filter__result-name {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-filter__result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.sol-filter__result-label {
+  color: var(--sol-label);
+}
+
+.sol-filter__result-value {
+  color: var(--sol-text);
+  font-weight: 600;
+  text-align: right;
+}
+
+.sol-filter__result-value--accent {
+  color: var(--sol-accent);
+}
+
+/* ───────────────────────── 꼭! 알아두세요 (접힘/펼침) ───────────────────────── */
+.sol-filter__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 8px;
+  padding: 16px 2px;
+  border-top: 1px solid var(--sol-divider);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-label);
+}
+
+.sol-filter__notice-chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s ease;
+}
+
+.sol-filter__notice-chevron--open {
+  transform: rotate(180deg);
+}
+
+.sol-filter__notice-body {
+  margin: 0 2px 4px;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--sol-label);
 }

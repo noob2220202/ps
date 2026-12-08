@@ -36,7 +36,7 @@
 
 .sol-detail__row {
   flex: none;
-  min-height: 54px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -154,11 +154,11 @@
   height: 48px;
 }
 
-.sol-detail__btn--outline {
-  border: 1px solid var(--sol-muted);
+/* 메시지카드 — 짙은 남색 채움(윤곽선 아님) + 파란 강조 글자(영상과 같은 보조 버튼 톤) */
+.sol-detail__btn--navy {
   border-radius: 10px;
-  background: transparent;
-  color: var(--sol-text);
+  background: var(--sol-btn-navy);
+  color: var(--sol-accent);
   font-size: 15px;
   font-weight: 600;
   display: inline-flex;
@@ -166,6 +166,6 @@
   justify-content: center;
 }
 
-.sol-detail__btn--outline:active {
+.sol-detail__btn--navy:active {
   opacity: 0.8;
 }

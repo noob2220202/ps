@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">슈퍼SOL 답지</string>
+    <string name="title_activity_main">슈퍼SOL 답지</string>
+    <string name="package_name">dev.answerkey.sol</string>
+    <string name="custom_url_scheme">dev.answerkey.sol</string>
+</resources>

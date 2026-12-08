@@ -1,0 +1,21 @@
+/* SolStock — 자리표시자: 가운데 탭 이름 + 공사중 */
+.sol-stock {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sol-stock__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sol-stock__note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sol-label);
+}

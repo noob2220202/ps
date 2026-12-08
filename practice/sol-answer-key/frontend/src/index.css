@@ -12,12 +12,13 @@
   --sol-font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
 
   /* 색 토큰 (공통 디자인 토큰) */
-  --sol-bg: #0a0f1c; /* 배경 — 짙은 남색-검정, 어두운 테마 전체 */
+  --sol-bg: #000000; /* 배경 — 순검정, 어두운 테마 전체 (t_30.png 실측: 카드 밖은 전부 (0,0,0)) */
   --sol-blue: #025cf9; /* 주 버튼 파랑(채움), 글자 흰색 */
   --sol-card-from: #2d94ff; /* 카드 그라데이션(메시지카드) 좌상단 */
   --sol-card-to: #0144fd; /* 카드 그라데이션 우하단 (대각선) */
   --sol-panel-bg: #1e2332; /* 입력창/박스 바탕(짙은 패널) */
   --sol-info-bg: #12182b; /* 정보 박스(이체확인증 상단) */
+  --sol-btn-navy: #072253; /* 짙은 남색 채움 보조 버튼(상세 화면 메시지카드 버튼 · 조회 후 비활성 톤 조회 버튼), 글자는 --sol-accent */
   --sol-text: #f1f3f8; /* 본문 흰 글자 */
   --sol-label: #8b93a8; /* 라벨 회색 */
   --sol-muted: #707173; /* 보조 회색 (날짜 등) */
@@ -104,12 +105,36 @@ button {
   transform: scale(var(--sol-scale));
 }
 
-/* 상태바·내비바 사이 — 화면 컴포넌트(SolFilter/SolDetail)가 이 안을 채운다 */
+/* 상태바·내비바 사이 — 라우트 화면(SolRouter)이 이 안을 채운다 */
 .sol-shell__content {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+}
+
+/* 화면 전환 느낌: 라우트 화면 루트(.sol-screen)가 새로 마운트될 때(탭·하위 화면 전환) 살짝 떠오르며 나타난다.
+   탭 틀(SolTabLayout)은 탭끼리 오가도 남아 있으므로 틀이 아니라 화면 루트에 단다.
+   과한 모션 금지 — opacity + 6px 이동, 150ms 뿐(요청 범위 그대로) */
+@keyframes sol-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sol-screen {
+  animation: sol-fade-in 150ms ease both;
+}
+
+/* 탭바 없는 하위 화면 래퍼 — 상태바·내비바 사이 전체 높이 */
+.sol-page {
+  width: 100%;
+  height: 100%;
 }
 
 /* 전체화면 오버레이(SolMessageCard/SolCert) — 상태바 밑(내비바까지)을 통째로 덮는다.
@@ -122,6 +147,7 @@ button {
   bottom: 0;
   z-index: 10;
   background: var(--sol-bg);
+  animation: sol-fade-in 150ms ease both;
 }
 
 /* ───────────────────────── 공용 버튼 (주 버튼 파랑 채움) ───────────────────────── */

@@ -1,0 +1,680 @@
+/* SolHome — 홈 탭. 머리(position:sticky, 영상 그대로 스크롤 중에도 상단 고정) + 세로 스크롤 본문(카드 스택).
+   카드 배경은 기존 --sol-info-bg, 중첩 박스/아이콘 타일은 기존 --sol-panel-bg 재사용(영상에서 실측한 값과
+   거의 일치 — 새 토큰을 늘리지 않고 기존 디자인 토큰에 맞춘다). CTA 계열 버튼만 이 화면 전용 색(짙은
+   남색-파랑)을 쓴다. */
+.sol-home {
+  /* 카드 배경만 홈 전용 실측값(15,23,39) — 공용 --sol-info-bg(18,24,43)과 미세하게 달라 이체확인증(SolCert)
+     쪽 색은 그대로 둔 채 홈만 분리해서 맞춘다. 중첩 박스는 기존 --sol-panel-bg 그대로(불일치 지적 없음) */
+  --sol-home-card: #0f1727;
+  --sol-home-nested: var(--sol-panel-bg);
+  --sol-home-btn: #0d2a63;
+  --sol-home-btn-wide: #17397a;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ───────────────────────── 머리 (홈 전용, 스크롤 중에도 고정) ───────────────────────── */
+.sol-home__header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--sol-bg);
+}
+
+.sol-home__badge {
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+
+.sol-home__greeting {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sol-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-home__header-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sol-home__header-icon {
+  position: relative;
+  display: flex;
+  color: var(--sol-text);
+}
+
+.sol-home__header-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.sol-home__badge-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4a5a;
+  border: 1.5px solid var(--sol-bg);
+}
+
+/* ───────────────────────── 본문 (카드 스택) ───────────────────────── */
+.sol-home__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 12px 28px; /* 좌우 12px 거터(t_30.png 실측: 카드 12..348) */
+}
+
+.sol-home__card {
+  border-radius: 20px;
+  background: var(--sol-home-card);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-home__card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sol-home__card-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-home__see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-label);
+}
+
+.sol-home__label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sol-label);
+}
+
+.sol-home__chevron {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--sol-label);
+}
+
+.sol-home__divider {
+  flex: none;
+  height: 1px;
+  margin: 14px 0 12px;
+  background: var(--sol-divider);
+}
+
+.sol-home__link-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-home__link-row span + span {
+  position: relative;
+  padding-left: 14px;
+}
+
+.sol-home__link-row span + span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--sol-divider);
+}
+
+.sol-home__bottom-links {
+  padding: 4px 0 6px;
+  gap: 38px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.sol-home__nested-banner {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sol-home-nested);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+.sol-home__nested-box {
+  border-radius: 14px;
+  background: var(--sol-home-nested);
+}
+
+/* ───────────────────────── 공용 버튼 ───────────────────────── */
+.sol-home__btn-fill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--sol-home-btn);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sol-home__btn-fill:active {
+  opacity: 0.85;
+}
+
+.sol-home__btn-outline {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--sol-home-btn);
+  border: 1px solid rgba(76, 141, 255, 0.35);
+  color: var(--sol-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sol-home__btn-outline:active {
+  opacity: 0.85;
+}
+
+.sol-home__btn-wide {
+  flex: none;
+  width: 100%;
+  height: 50px;
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sol-home__btn-wide svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sol-home__btn-wide--accent {
+  background: var(--sol-home-btn-wide);
+  color: var(--sol-accent);
+}
+
+.sol-home__btn-wide--neutral {
+  background: var(--sol-home-nested);
+  color: var(--sol-text);
+}
+
+.sol-home__btn-wide:active {
+  opacity: 0.85;
+}
+
+.sol-home__toggle {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── 프로모션 배너 (오늘 그만보기 — 세션 중에만 숨김) ───────────────────────── */
+.sol-home__promos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sol-home__promos-hide {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 2px 6px;
+  font-size: 13px;
+  color: var(--sol-label);
+}
+
+.sol-home__promos-hide svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sol-home__promo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 20px;
+  background: var(--sol-home-card);
+  padding: 18px;
+}
+
+.sol-home__promo-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sol-home__promo-headline {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── 자산 ───────────────────────── */
+.sol-home__asset-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.sol-home__account-logo {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.sol-home__asset-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sol-home__asset-name {
+  font-size: 13px;
+  color: var(--sol-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-home__asset-amount {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-home__asset-transfer {
+  flex: none;
+}
+
+/* ───────────────────────── 국민내일배움 체크카드 ───────────────────────── */
+.sol-home__kbcard-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sol-home__check-card-icon {
+  flex: none;
+  width: 32px;
+  height: 45px;
+}
+
+.sol-home__kbcard-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sol-home__kbcard-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sol-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-home__kbcard-sub {
+  font-size: 13px;
+  color: var(--sol-label);
+}
+
+/* ───────────────────────── 땡겨요 ───────────────────────── */
+.sol-home__ddygeyo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.sol-home__santa-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.sol-home__ddygeyo-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sol-home__ddygeyo-label {
+  font-size: 13px;
+  color: var(--sol-label);
+}
+
+.sol-home__ddygeyo-headline {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-home__ddygeyo-body {
+  font-size: 13px;
+  color: var(--sol-label);
+}
+
+.sol-home__ddygeyo-cta {
+  flex: none;
+}
+
+/* ───────────────────────── 12월 소비 ───────────────────────── */
+.sol-home__refresh {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--sol-label);
+  margin-right: auto;
+}
+
+.sol-home__consume-today {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.sol-home__calendar-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.sol-home__consume-today-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sol-home__consume-today-amount {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-home__consume-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+}
+
+.sol-home__trip-card-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.sol-home__consume-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sol-home__consume-item-text .sol-home__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-home__consume-item-amount {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── 대출비교/갈아타기 (카드 배경 없음, 페이지 바탕 그대로) ───────────────────────── */
+.sol-home__loan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 2px;
+}
+
+.sol-home__loan-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sol-home__loan-line {
+  font-size: 13px;
+  color: var(--sol-label);
+}
+
+.sol-home__loan-cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-home__loan-cta .sol-home__chevron {
+  color: var(--sol-text);
+}
+
+.sol-home__loan-chars {
+  flex: none;
+  width: 118px;
+  height: auto;
+}
+
+/* ───────────────────────── 보험 ───────────────────────── */
+.sol-home__insurance-sub {
+  margin-top: 4px;
+}
+
+.sol-home__insurance-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sol-home__heart-icon,
+.sol-home__pill-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.sol-home__insurance-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sol-home__insurance-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── 마이신한포인트 (대각선 그라데이션) ───────────────────────── */
+.sol-home__point {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  /* 끝색을 기존보다 밝게(실측 (16,57,207)) — 너무 어두우면 아래 모으기 버튼 채움과 명도차가 없어져 버튼이
+     테두리만 있는 것처럼 보인다 */
+  background: linear-gradient(135deg, #0b46f0 0%, #1039cf 100%);
+}
+
+.sol-home__point-badge {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 광택 있는 연파랑 원(채움) — 반투명 테두리만 있던 것에서 변경(t_30.png 실측) */
+  background: radial-gradient(circle at 32% 28%, #8fc2ff 0%, #4e8ff7 45%, #1c4fd6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sol-home__point-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sol-home__point-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.sol-home__point-amount {
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.sol-home__btn-point {
+  flex: none;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #0f2995;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sol-home__btn-point:active {
+  opacity: 0.85;
+}
+
+/* ───────────────────────── 추천서비스 ───────────────────────── */
+.sol-home__recommend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sol-home__icon-tile {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--sol-home-nested);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sol-home__icon-tile svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sol-home__recommend-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sol-home__recommend-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-home__pin {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--sol-label);
+}
+
+.sol-home__pin--filled {
+  color: var(--sol-blue);
+}

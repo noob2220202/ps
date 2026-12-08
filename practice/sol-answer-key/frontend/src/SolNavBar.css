@@ -1,4 +1,4 @@
-/* SolNavBar — 하단 내비바. 높이 48px(논리), 폭 360px, 어두운 바탕, 3칸 */
+/* SolNavBar — 하단 내비바. 높이 48px(논리), 폭 360px, 순검정 바탕, 3칸, 구분선 없음(t_30.png 실측) */
 .sol-navbar {
   position: relative;
   flex: none;
@@ -8,7 +8,6 @@
   align-items: center;
   justify-content: space-around;
   background: var(--sol-bg);
-  border-top: 1px solid var(--sol-divider);
   z-index: 5;
 }
 

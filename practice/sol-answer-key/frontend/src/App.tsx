@@ -1,20 +1,15 @@
-// App — 상태 기계 전체 (화면 4개뿐이라 로컬 state 로 충분, 라우터 없음).
-//   screen: 'filter' | 'detail' (기본 'filter') — 가운데 영역에 SolFilter 또는 SolDetail.
-//   overlay: 'none' | 'card' | 'cert' (기본 'none') — 있으면 그 위에 전체화면으로 SolMessageCard/SolCert.
-//   폰 뒤로가기(@capacitor/app backButton): 오버레이 있으면 닫기 → 없고 screen 'detail' 이면 'filter' → 아니면 네이티브면 앱 종료.
+// App — 앱 셸: 상태바 / 라우트 화면(SolRouter) / 장식용 시스템 내비바. 화면 구성·이동 규칙은 SolRouter.tsx 맨 위 주석.
+//   폰 뒤로가기(@capacitor/app backButton): 화면 안 뒤로 버튼과 같은 solBack(SolNav.ts) — 기록 pop → 홈이면 앱 종료 → 탭 루트면 홈 → 아니면 부모 경로.
 //   화면 맞춤: 논리 360x800 캔버스(.sol-shell)를 실제 창 크기에 맞춰 --sol-scale 로 확대·축소 (index.css).
-import { useEffect, useState } from 'react'
-import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import type { PluginListenerHandle } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import SolStatusBar from './SolStatusBar.tsx'
 import SolNavBar from './SolNavBar.tsx'
-import SolFilter from './SolFilter.tsx'
-import SolDetail from './SolDetail.tsx'
-import SolMessageCard from './SolMessageCard.tsx'
-import SolCert from './SolCert.tsx'
-
-type SolScreen = 'filter' | 'detail'
-type SolOverlay = 'none' | 'card' | 'cert'
+import SolRouter from './SolRouter.tsx'
+import { SolShellContext } from './SolShell.ts'
+import { solBack } from './SolNav.ts'
 
 const LOGICAL_W = 360
 const LOGICAL_H = 800
@@ -41,24 +36,22 @@ function useSolFit() {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<SolScreen>('filter')
-  const [overlay, setOverlay] = useState<SolOverlay>('none')
+  const [shell, setShell] = useState<HTMLDivElement | null>(null)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const backRef = useRef<() => void>(() => {})
 
   useSolFit()
 
-  // 폰 하드웨어 뒤로가기 — 오버레이 > 화면 순서로 하나만 처리, 둘 다 없으면 네이티브에서 앱 종료
+  // 리스너는 한 번만 달고, 매 렌더의 navigate·pathname 으로 부르게 ref 만 바꾼다
+  useEffect(() => {
+    backRef.current = () => solBack(navigate, pathname)
+  })
+
   useEffect(() => {
     let handle: PluginListenerHandle | undefined
     let cancelled = false
-    void CapacitorApp.addListener('backButton', () => {
-      if (overlay !== 'none') {
-        setOverlay('none')
-      } else if (screen === 'detail') {
-        setScreen('filter')
-      } else if (Capacitor.isNativePlatform()) {
-        void CapacitorApp.exitApp()
-      }
-    }).then((h) => {
+    void CapacitorApp.addListener('backButton', () => backRef.current()).then((h) => {
       if (cancelled) {
         void h.remove()
       } else {
@@ -69,25 +62,18 @@ export default function App() {
       cancelled = true
       void handle?.remove()
     }
-  }, [screen, overlay])
+  }, [])
 
   return (
     <div className="sol-viewport">
-      <div className="sol-shell">
-        <SolStatusBar />
-        <div className="sol-shell__content">
-          {screen === 'filter' ? (
-            <SolFilter onSelectResult={() => setScreen('detail')} />
-          ) : (
-            <SolDetail onBack={() => setScreen('filter')} onMessageCard={() => setOverlay('card')} onCert={() => setOverlay('cert')} />
-          )}
-        </div>
-        <SolNavBar />
-        {overlay !== 'none' && (
-          <div className="sol-overlay">
-            {overlay === 'card' ? <SolMessageCard onClose={() => setOverlay('none')} /> : <SolCert onClose={() => setOverlay('none')} />}
+      <div className="sol-shell" ref={setShell}>
+        <SolShellContext.Provider value={shell}>
+          <SolStatusBar />
+          <div className="sol-shell__content">
+            <SolRouter />
           </div>
-        )}
+          <SolNavBar />
+        </SolShellContext.Provider>
       </div>
     </div>
   )

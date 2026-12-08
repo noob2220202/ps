@@ -74,7 +74,7 @@ export default function SolDetail({
       </div>
 
       <div className="sol-detail__footer">
-        <button type="button" className="sol-detail__btn sol-detail__btn--outline" onClick={onMessageCard}>
+        <button type="button" className="sol-detail__btn sol-detail__btn--navy" onClick={onMessageCard}>
           메시지카드
         </button>
         {/* 다시 이체하기 — onClick 없음 = 탭해도 아무 동작 없음(절대 규칙 1, 새 송금 화면 연결 금지) */}
