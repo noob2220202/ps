@@ -1,0 +1,171 @@
+/* SolDetail — "이체결과 조회" 상세 화면.
+   머리(SolHeader) 아래: 구분선으로 나뉜 3개 그룹(행 라벨 왼쪽 회색 · 값 오른쪽 흰색/파란색, 행 높이 넉넉하게) +
+   화면 맨 아래 고정 버튼 바(메시지카드 · 다시 이체하기). */
+.sol-detail {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 머리 아래 ~ 버튼 바 위, 내용이 넘치면 이 영역만 스크롤 */
+.sol-detail__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 20px;
+}
+
+.sol-detail__divider {
+  height: 1px;
+  margin: 10px 0;
+  background: var(--sol-divider);
+  flex: none;
+}
+
+.sol-detail__divider--first {
+  margin-top: 2px;
+}
+
+.sol-detail__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-detail__row {
+  flex: none;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sol-detail__label {
+  flex: none;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--sol-label);
+}
+
+.sol-detail__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol-text);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-detail__value--accent {
+  color: var(--sol-accent);
+}
+
+.sol-detail__value--amount {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* 받는분 — 두 줄(이름 · 은행+계좌) 값, 라벨은 첫 줄 기준 위 정렬 */
+.sol-detail__row--tall {
+  align-items: flex-start;
+  min-height: 0;
+  padding: 15px 0;
+}
+
+.sol-detail__value-stack {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.sol-detail__value--name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sol-detail__value--sub {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--sol-text);
+}
+
+.sol-detail__copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--sol-muted);
+}
+
+.sol-detail__copy svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sol-detail__copy:active {
+  opacity: 0.7;
+}
+
+/* 이체확인증 보기 > — 라벨 없이 우측 정렬 단독 행(링크) */
+.sol-detail__cert-link {
+  flex: none;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 14px;
+  padding: 4px 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sol-accent);
+}
+
+.sol-detail__cert-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 화면 맨 아래 고정 버튼 바 */
+.sol-detail__footer {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px 18px;
+}
+
+.sol-detail__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+}
+
+.sol-detail__btn--outline {
+  border: 1px solid var(--sol-muted);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sol-text);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sol-detail__btn--outline:active {
+  opacity: 0.8;
+}

@@ -1,0 +1,17 @@
+{
+  "appId": "dev.answerkey.sol",
+  "appName": "슈퍼SOL 답지",
+  "webDir": "dist",
+  "android": {
+    "path": "android"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    },
+    "CapacitorHttp": {
+      "enabled": false
+    }
+  }
+}

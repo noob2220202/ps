@@ -1,0 +1,57 @@
+/* SolHeader — 일반 화면 머리. 높이 52px(논리), 폭 360px, 투명(화면 배경과 같은 색) */
+.sol-header {
+  position: relative;
+  flex: none;
+  width: 360px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  background: var(--sol-bg);
+  z-index: 2;
+}
+
+.sol-header__back {
+  flex: none;
+  width: 40px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 10px;
+  color: var(--sol-text);
+}
+
+.sol-header__back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sol-header__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--sol-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-header__right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 18px;
+}
+
+.sol-header__icon {
+  display: flex;
+  color: var(--sol-text);
+}
+
+.sol-header__icon svg {
+  width: 20px;
+  height: 20px;
+}

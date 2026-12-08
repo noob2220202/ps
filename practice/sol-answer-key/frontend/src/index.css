@@ -1,0 +1,143 @@
+/*
+ * index.css — 전역 리셋 + 디자인 토큰 + 앱 셸(고정 캔버스·화면 맞춤)
+ *
+ * 단위: dp (= CSS px). 논리 뷰포트 360 x 800dp (실제 폰 물리 해상도 576 x 1280px, 배율 1.6x — woori-answer-key 와 같은 dp 관례).
+ * 상태바 24dp + 하단 내비바 48dp 를 공용 컴포넌트(SolStatusBar·SolNavBar)가 맡고, 화면은 그 사이(728dp)만 채운다.
+ * 글꼴: Pretendard Variable (public/fonts/woori-font.css 의 @font-face 를 그대로 가져와 쓴다).
+ */
+@import url('/fonts/woori-font.css');
+
+:root {
+  color-scheme: dark;
+  --sol-font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+
+  /* 색 토큰 (공통 디자인 토큰) */
+  --sol-bg: #0a0f1c; /* 배경 — 짙은 남색-검정, 어두운 테마 전체 */
+  --sol-blue: #025cf9; /* 주 버튼 파랑(채움), 글자 흰색 */
+  --sol-card-from: #2d94ff; /* 카드 그라데이션(메시지카드) 좌상단 */
+  --sol-card-to: #0144fd; /* 카드 그라데이션 우하단 (대각선) */
+  --sol-panel-bg: #1e2332; /* 입력창/박스 바탕(짙은 패널) */
+  --sol-info-bg: #12182b; /* 정보 박스(이체확인증 상단) */
+  --sol-text: #f1f3f8; /* 본문 흰 글자 */
+  --sol-label: #8b93a8; /* 라벨 회색 */
+  --sol-muted: #707173; /* 보조 회색 (날짜 등) */
+  --sol-accent: #4c8dff; /* 파란 강조 글자 (값, 링크) */
+  --sol-divider: rgba(255, 255, 255, 0.08); /* 구분선 */
+
+  /* 레이아웃 기준 (논리 뷰포트) */
+  --sol-col-w: 360px;
+  --sol-col-h: 800px;
+  --sol-statusbar-h: 24px;
+  --sol-navbar-h: 48px;
+  /* main.tsx/App.tsx 가 실제 화면 크기에 맞춰 덮어쓴다 (화면 맞춤) */
+  --sol-scale: 1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  /* 고정 캔버스(.sol-viewport)를 꽉 채우고 스크롤하지 않는다 */
+  overflow: hidden;
+  font-family: var(--sol-font);
+  letter-spacing: 0;
+  font-variant-numeric: normal;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  /* 길게 눌러도 글자가 선택되지 않게 (입력 칸이 없는 앱이라 예외를 둘 필요가 없다 — 절대 규칙 1) */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body {
+  background: var(--sol-bg);
+  color: var(--sol-text);
+}
+
+#root {
+  height: 100%;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ───────────────────────── 앱 셸 (고정 360x800 캔버스 + 화면 맞춤) ───────────────────────── */
+
+/* 뷰포트 전체를 덮고 셸을 가운데 둔다. 레터박스(여백)도 배경과 같은 색이라 경계가 보이지 않는다 */
+.sol-viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sol-bg);
+  overflow: hidden;
+}
+
+/* 논리 360x800 고정 캔버스 — 실제 화면에는 transform: scale(var(--sol-scale)) 로 확대·축소해서 보인다 */
+.sol-shell {
+  position: relative;
+  flex: none;
+  width: var(--sol-col-w);
+  height: var(--sol-col-h);
+  background: var(--sol-bg);
+  color: var(--sol-text);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: scale(var(--sol-scale));
+}
+
+/* 상태바·내비바 사이 — 화면 컴포넌트(SolFilter/SolDetail)가 이 안을 채운다 */
+.sol-shell__content {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 전체화면 오버레이(SolMessageCard/SolCert) — 상태바 밑(내비바까지)을 통째로 덮는다.
+   상태바는 실제 폰의 시스템 상태바처럼 오버레이 상태에서도 그대로 보인다 */
+.sol-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--sol-statusbar-h);
+  bottom: 0;
+  z-index: 10;
+  background: var(--sol-bg);
+}
+
+/* ───────────────────────── 공용 버튼 (주 버튼 파랑 채움) ───────────────────────── */
+.sol-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--sol-blue);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sol-btn-primary:active {
+  opacity: 0.85;
+}
