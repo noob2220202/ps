@@ -26,8 +26,11 @@
   flex: none;
   display: flex;
   align-items: center;
-  height: 52px;
-  padding: 0 16px 0 20px;
+  box-sizing: border-box;
+  /* 2차 겹쳐보기(37.0s): 서브탭 라벨 잉크가 원본보다 13px(720) 높았다 → 머리 높이 52→58.5(제목 중심 y=31 은 그대로,
+     SolFinanceCard 머리와 같은 58.5/3.5 조합) */
+  height: 58.5px;
+  padding: 3.5px 16px 0 20px;
 }
 
 .sol-fin-bank__title {
@@ -56,6 +59,11 @@
   top: 0;
   z-index: 3;
   background: var(--sol-bg);
+  /* 2차 겹쳐보기(39.4s~42.8s 스크롤 상태): 원본은 붙은 서브탭 띠의 검은 바탕이 720 스케일 y=157 에서 끝나는데
+     공용 서브탭 높이(61.6)를 그대로 두면 172 까지 내려와 카드 윗부분을 7.5 논리 더 가렸다 → 띠를 54px 로 자르고
+     (활성 밑줄은 위에서 약 50-52px 라 그대로 보임) 잘린 7.6px 은 본문 윗여백으로 옮겨 맨 위 배치는 그대로 둔다 */
+  height: 54px;
+  overflow: hidden;
 }
 
 /* ───────────── 본문 ───────────── */
@@ -63,15 +71,15 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px 12px 28px;
+  gap: 0;
+  padding: 29.6px 12px 79.75px;
 }
 
 .sol-fin-bank__amount-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 8px;
+  padding: 0 8px 0 12px;
 }
 
 .sol-fin-bank__amount-label {
@@ -112,21 +120,33 @@
   align-items: center;
   gap: 2px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--sol-text);
 }
 
 .sol-fin-bank__chevron {
   width: 14px;
   height: 14px;
+  stroke-width: 1.8;
 }
 
 .sol-fin-bank__card {
+  margin-top: 14px;
   border-radius: 22px;
   background: var(--sol-fin-bank-card);
   padding: 18px 16px;
   display: flex;
   flex-direction: column;
+}
+
+.sol-fin-bank__solmate {
+  margin-top: 7.5px;
+}
+
+/* 2차 실측(39.4s, 720 스케일): 카드 높이 306, 윗변→제목 잉크 61.5, 윗변→타일 156.5, 타일 아래→아랫변 58.5 */
+.sol-fin-bank__feature-card {
+  padding-top: 28.25px;
+  padding-bottom: 28.25px;
 }
 
 .sol-fin-bank__card-head {
@@ -137,12 +157,14 @@
 
 .sol-fin-bank__card-title {
   margin: 0 0 0 4px;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--sol-text);
 }
 
 .sol-fin-bank__see-all {
+  /* 2차 실측: 전체계좌 잉크 오른쪽 끝 654 vs 원본 642(720) → 6px 안쪽으로 */
+  margin-right: 6px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -152,13 +174,17 @@
 
 .sol-fin-bank__divider {
   height: 1px;
-  margin: 14px 0 0;
-  background: var(--sol-fin-bank-line);
+  margin: 14px 0 0 27px;
+  background: linear-gradient(to right, var(--sol-fin-bank-line) 0%, var(--sol-fin-bank-line) 75%, transparent 100%);
+  opacity: 0.8;
 }
 
 /* ───────────── 계좌 카드 ───────────── */
 .sol-fin-bank__account {
-  padding-bottom: 18px;
+  /* 2차 실측(720 스케일): 카드 윗변 413.5, 제목/구분선 +8 논리, 칩 아래 여백 40(=20 논리), 카드 아랫변 1039 */
+  margin-top: 16.25px;
+  padding-top: 20.25px;
+  padding-bottom: 19.75px;
 }
 
 .sol-fin-bank__account-main {
@@ -166,7 +192,7 @@
   flex-direction: column;
   align-items: stretch;
   text-align: left;
-  padding: 16px 0 0;
+  padding: 19.5px 0 0;
 }
 
 .sol-fin-bank__account-main:active {
@@ -176,13 +202,13 @@
 .sol-fin-bank__account-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 13px;
 }
 
 .sol-fin-bank__logo {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
 }
 
 .sol-fin-bank__account-info {
@@ -190,7 +216,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  /* 2차 실측: 계좌번호 줄 잉크가 원본보다 7px(720) 위 → 2→5.5 */
+  gap: 5.5px;
 }
 
 .sol-fin-bank__account-name {
@@ -224,8 +251,8 @@
 }
 
 .sol-fin-bank__balance {
-  margin: 26px 0 0 4px;
-  font-size: 24px;
+  margin: 25.5px 0 0 4px;
+  font-size: 26px;
   font-weight: 700;
   color: var(--sol-text);
 }
@@ -235,7 +262,7 @@
   align-items: center;
   justify-content: center;
   height: 40px;
-  margin-top: 14px;
+  margin-top: 11px;
   border-radius: 12px;
   background: var(--sol-fin-bank-btn);
   color: var(--sol-fin-bank-btn-text);
@@ -246,7 +273,7 @@
 .sol-fin-bank__recent {
   display: flex;
   gap: 8px;
-  margin: 18px -16px 0 0;
+  margin: 19.75px -16px 0 0;
   padding-right: 16px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -262,7 +289,7 @@
   align-items: center;
   gap: 8px;
   height: 50px;
-  padding: 0 14px 0 10px;
+  padding: 0 9px 0 8px;
   border-radius: 12px;
   background: var(--sol-fin-bank-chip);
 }
@@ -276,9 +303,11 @@
 .sol-fin-bank__recent-text {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
 .sol-fin-bank__recent-name {
+  /* 2차 실측: 원본 이름 잉크 폭 75/146(720) — 16px 은 79/158 로 넓어 세 번째 칩이 카드 밖으로 밀렸다 */
   font-size: 15px;
   font-weight: 600;
   color: var(--sol-text);
@@ -293,8 +322,8 @@
 .sol-fin-bank__pager {
   align-self: center;
   width: 20px;
-  height: 7px;
-  margin-top: -2px;
+  height: 7.5px;
+  margin-top: 16px;
   border-radius: 999px;
   background: #d1d5dd;
 }
@@ -302,19 +331,22 @@
 /* ───────────── 나의 퇴직연금 ───────────── */
 .sol-fin-bank__pension {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 18px 8px 18px 22px;
+  margin-top: 14px;
+  /* 2차 실측(39.4s, 계좌 카드 아랫변 기준): 자산관리 카드 윗변이 원본보다 5.5px(720) 아래 → 26→23.25 */
+  padding: 47px 0 23.25px 16px;
 }
 
 .sol-fin-bank__pension-text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 9px;
 }
 
 .sol-fin-bank__pension-title {
-  font-size: 16px;
+  /* 2차 실측: 원본 잉크 폭 379 vs 17px 의 370(720) */
+  font-size: 17.4px;
   font-weight: 700;
   color: var(--sol-text);
 }
@@ -330,16 +362,18 @@
 
 .sol-fin-bank__pension-illust {
   flex: none;
-  width: 84px;
-  height: 60px;
+  /* 2차 실측: 원본 외곽 720 스케일 x 480-656 / y 1194-1310(=논리 88x58) — 제목 잉크 윗변보다 9 논리 위 */
+  width: 88px;
+  height: 58px;
+  margin: -7px 20px 0 0;
 }
 
 /* ───────────── 자산관리 / SOL메이트 ───────────── */
 .sol-fin-bank__feature {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 25.5px;
 }
 
 .sol-fin-bank__feature-tile {
@@ -347,53 +381,64 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
   background: var(--sol-fin-bank-chip);
 }
 
 .sol-fin-bank__feature-tile svg {
-  width: 26px;
-  height: 26px;
+  width: 29px;
+  height: 29px;
 }
 
 .sol-fin-bank__feature-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 7px;
 }
 
 .sol-fin-bank__feature-sub {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--sol-fin-bank-gray);
 }
 
 .sol-fin-bank__feature-main {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--sol-text);
 }
 
 /* ───────────── 은행 추천 서비스 ───────────── */
 .sol-fin-bank__recommend {
-  padding-bottom: 10px;
+  /* 2차 실측(41.0s/42.8s, 720 스케일): SOL메이트 아랫변→이 카드 윗변 16-17, 윗변→제목 잉크 60.5, 카드 높이 956 */
+  margin-top: 8px;
+  padding-top: 27.5px;
+  padding-bottom: 12.5px;
 }
 
 .sol-fin-bank__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: 8px 0 0;
-  padding: 0 0 0 4px;
+  /* 2차 실측: 아이콘 중심 x 83/404, 라벨 잉크 시작 128.5/449.5(720) */
+  column-gap: 18.5px;
+  /* 2차 실측: 한 줄 행 중심 간격 96-98(=48.5 논리), 두 줄 라벨 행(대출비교/갈아타기)만 약 15 논리 더 높다 */
+  row-gap: 0.5px;
+  margin: 12.6px 0 0;
+  padding: 0 0 0 1.5px;
   list-style: none;
 }
 
 .sol-fin-bank__grid-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10.25px;
   min-height: 48px;
   padding: 4px 0;
+}
+
+.sol-fin-bank__grid-item--tall {
+  padding: 7.75px 0;
 }
 
 .sol-fin-bank__grid-icon {
@@ -405,6 +450,6 @@
 .sol-fin-bank__grid-label {
   font-size: 15px;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.6;
   color: var(--sol-text);
 }

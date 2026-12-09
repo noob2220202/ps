@@ -1,5 +1,18 @@
 /* SolTabLayout — 상태바·내비바 사이를 꽉 채우는 세로 플렉스: 스크롤 영역 + 하단 탭바 */
+/* 하단 탭바는 스크롤 영역 "아래"에 따로 자리를 차지하지 않고, 스크롤 영역 위에 떠 있는 오버레이다.
+   원본 영상 실측(58.5s·8s 프레임): 본문(카드 등)이 탭바 알약 윗변에서 칼같이 잘리지 않고 알약 양옆·모서리
+   바깥으로 계속 보이다가, 알약 윗변(물리 y≈1083)부터 아래로 약 57물리px(≈35.6px) 동안 선형으로 검게
+   어두워진다(--sol-tabbar 의 검정 그라데이션 스크림, SolTabBar.css). 예전에는 탭바가 플렉스 형제로 아래
+   75px 를 따로 차지해서 본문이 그 경계에서 평평하게 잘려 보였다.
+   스크롤 끝 위치는 예전과 똑같이 유지: 본문 아래 패딩 = 탭바 전체 높이(75px)라, scrollHeight 와
+   clientHeight 가 똑같이 75px 씩 늘어 최대 scrollTop·각 scrollTop 에서의 콘텐츠 위치가 그대로다.
+   (본문 안 화면들의 height:100% 기준인 콘텐츠 박스 높이도 그대로.) */
 .sol-tab-layout {
+  --sol-tab-layout-tabbar-h: 75px; /* SolTabBar: 알약 66 + 아래 여백 9 */
+  position: relative;
+  /* 자체 쌓임 맥락 — 탭바 z-index(20)가 이 틀 안에서만 통하고, 셸 위 오버레이(.sol-overlay z10, 홈 바텀시트 z20)
+     보다 위로 새어 나가지 않게 한다 */
+  isolation: isolate;
   width: 100%;
   height: 100%;
   display: flex;
@@ -10,6 +23,7 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  padding-bottom: var(--sol-tab-layout-tabbar-h);
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: none;

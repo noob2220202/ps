@@ -1,54 +1,36 @@
-/* SolStatusBar — 고정 상태바. 높이 24px(논리), 폭 360px, 밝은(흰색) 아이콘 */
+/* SolStatusBar — 고정 상태바. 높이 24px(논리), 폭 360px.
+   내용은 전부 한 장의 SVG(viewBox = 원본 프레임 물리 픽셀 좌표 576 x 38.4)로 그린다 — SolStatusBar.tsx 주석 참고. */
 .sol-statusbar {
   position: relative;
   flex: none;
   width: 360px;
   height: var(--sol-statusbar-h, 24px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 14px;
   background: var(--sol-bg);
   color: #ffffff;
   z-index: 5;
 }
 
-.sol-statusbar__time {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-.sol-statusbar__icons {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.sol-statusbar__icon {
+.sol-statusbar__svg {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: block;
-  color: #ffffff;
+  overflow: visible;
 }
 
-.sol-statusbar__icon--mute {
-  width: 13px;
-  height: 13px;
-}
-
-.sol-statusbar__icon--lte {
-  font-size: 10.5px;
+/* 글자 크기는 viewBox(물리 픽셀) 단위 — 실측 잉크 박스에 맞춰 조정 */
+.sol-statusbar__time {
+  font-family: var(--sol-font);
+  font-size: 21.4px;
   font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1;
+  letter-spacing: 0;
+  fill: #ffffff;
 }
 
-.sol-statusbar__icon--signal {
-  width: 15px;
-  height: 11px;
-}
-
-.sol-statusbar__icon--battery {
-  width: 21px;
-  height: 11px;
+.sol-statusbar__battery {
+  font-family: var(--sol-font);
+  font-size: 17.2px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  fill: #161616;
 }

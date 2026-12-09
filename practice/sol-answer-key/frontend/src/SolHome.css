@@ -6,12 +6,38 @@
   /* 카드 배경만 홈 전용 실측값(15,23,39) — 공용 --sol-info-bg(18,24,43)과 미세하게 달라 이체확인증(SolCert)
      쪽 색은 그대로 둔 채 홈만 분리해서 맞춘다. 중첩 박스는 기존 --sol-panel-bg 그대로(불일치 지적 없음) */
   --sol-home-card: #0f1727;
-  --sol-home-nested: var(--sol-panel-bg);
+  /* 중첩 박스 — round 2 원본 실측 (26,34,48) (자산 IRP 배너·슈퍼SOL 배너 둘 다), 기존 --sol-panel-bg (30,35,50) */
+  --sol-home-nested: #1a2230;
   --sol-home-btn: #0d2a63;
-  --sol-home-btn-wide: #17397a;
+  /* '앱카드 등록' 채움 — 원본 실측 (11,39,90), 기존 (23,57,122) 은 너무 밝았다 */
+  --sol-home-btn-wide: #0b275a;
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  /* 페이지 배경 — 원본 실측(x=5 세로 스캔): '오늘 그만보기'로 프로모션을 닫은 뒤(t≥9.7s)는 머리 뒤까지 전부
+     순검정 (0,0,0). 프로모션이 보이는 맨 위 상태(t7)에서만 프로모션 구간 뒤에 남색 (9,17,36) 빛이 깔리고,
+     화면 y≈305 부터 아래로 약 75px 에 걸쳐 검정으로 꺼진다(y380 부터 순검정). 아래 .sol-home--promos 참고. */
+  background: #000;
+}
+
+/* 프로모션이 보이는 상태 — 루트(화면 y24 기준) 좌표: 0~40 은 머리가 덮는 구간(머리 자체 그라데이션 참고),
+   남색은 루트 y281(화면 305)까지, 이후 화면 y320 (6,11,26) · 332 (6,9,20) · 344 (4,8,16) · 356 (2,3,10) ·
+   368 (1,2,5) · 380 (0,0,0) 실측값 그대로. */
+.sol-home--promos {
+  background: linear-gradient(
+      180deg,
+      #091124 0px,
+      #091124 281px,
+      #0a0f20 284px,
+      #090e1d 290px,
+      #060b1a 296px,
+      #060914 308px,
+      #040810 320px,
+      #02030a 332px,
+      #010205 344px,
+      #000000 356px
+    )
+    no-repeat #000;
 }
 
 /* ───────────────────────── 머리 (홈 전용, 스크롤 중에도 고정) ───────────────────────── */
@@ -22,10 +48,19 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   height: 56px;
-  padding: 0 16px;
-  background: var(--sol-bg);
+  /* 원본 머리 내용(배지·이름·아이콘) 세로 중심은 화면 y≈54.7, 기존 52.5 — 위 4px 패딩으로 내린다.
+     좌우: 배지 왼끝 22.5(기존 17), 마지막 아이콘 오른끝 338(기존 342) */
+  padding: 4px 20px 0 22px;
+  /* 불투명 — 원본은 스크롤 중에도 머리 밑으로 본문이 비치지 않는다(프로모션 닫힌 뒤 순검정). */
+  background: #000;
+}
+
+/* 프로모션 보이는 맨 위 상태의 머리 — 원본 화면 y24→64 실측: (5,8,19) · (6,9,22) · (6,11,26) · (9,14,31) ·
+   (10,15,32) · (11,16,36) · (9,17,36) */
+.sol-home--promos .sol-home__header {
+  background: linear-gradient(180deg, #050813 0px, #060916 8px, #060b1a 16px, #090e1f 24px, #0a0f20 32px, #0b1024 36px, #091124 40px);
 }
 
 .sol-home__badge {
@@ -37,7 +72,8 @@
 .sol-home__greeting {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 15px;
+  /* 원본 글자 높이 15px(기존 13.5) — 17px */
+  font-size: 17px;
   font-weight: 700;
   color: var(--sol-text);
   white-space: nowrap;
@@ -49,7 +85,8 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 16px;
+  /* 원본 아이콘 중심 간격 약 40.4px(208/248/288.5/329), 기존 37 */
+  gap: 18.4px;
 }
 
 .sol-home__header-icon {
@@ -59,16 +96,16 @@
 }
 
 .sol-home__header-icon svg {
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
 }
 
 .sol-home__badge-dot {
   position: absolute;
   top: -1px;
   right: -1px;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #ef4a5a;
   border: 1.5px solid var(--sol-bg);
@@ -79,14 +116,21 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 2px 12px 28px; /* 좌우 12px 거터(t_30.png 실측: 카드 12..348) */
+  /* 카드 사이 간격 — 원본 x=34 세로 스캔: 자산→FANtastic→땡겨요→12월소비 모두 약 7.5px(기존 16, 두 배) */
+  gap: 8px;
+  /* 위쪽 18px — 프로모션 닫은 상태에서 원본 '자산' 카드 윗변 y98.1(기존 102). 프로모션 보이는 상태의 위치는
+     .sol-home__promos 의 margin-top 으로 따로 맞춘다 */
+  /* 아래 31 — 끝까지 스크롤했을 때 원본 하단 링크 글자 y624.4(기존 627, 아래 여백이 클수록 더 위로 올라간다) */
+  padding: 18px 12px 31px; /* 좌우 12px 거터(t_30.png 실측: 카드 12..348) */
 }
 
+/* 카드 — round 2 원본 실측(t10.5, x 를 13/16/20/34 로 바꿔 가며 윗변이 꺾이는 양으로 역산): 반경 약 24.
+   넓은 요소(IRP 배너·앱카드/슈퍼SOL 버튼·KB 박스·구분선)는 x 28~332 — 좌우 16. 제목·행 글자는 그보다
+   3.5 더 안쪽(왼끝 31.2~31.9)에서 시작한다 → 아래 .sol-home__card-head 등 행 요소에 padding-left 3.5. */
 .sol-home__card {
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--sol-home-card);
-  padding: 18px 18px 16px;
+  padding: 21.5px 16px 18px;
   display: flex;
   flex-direction: column;
 }
@@ -97,10 +141,24 @@
   gap: 6px;
 }
 
+.sol-home__card-head,
+.sol-home__asset-row,
+.sol-home__kbcard-head,
+.sol-home__ddygeyo-row,
+.sol-home__consume-today {
+  padding-left: 3.5px;
+}
+
+/* 카드 머리 오른쪽 쉐브론 — 원본은 모든 카드에서 보이는 획 오른끝 x≈321 (기존 328) */
+.sol-home__card-head > .sol-home__chevron {
+  margin-right: 6.5px;
+}
+
 .sol-home__card-title {
   flex: 1 1 auto;
   margin: 0;
-  font-size: 18px;
+  /* 원본 '자산' 글자 폭 33.7 / 높이 17.5, 기존 18px 은 31 / 16 — 19.5px */
+  font-size: 19.5px;
   font-weight: 700;
   color: var(--sol-text);
 }
@@ -134,19 +192,24 @@
   background: var(--sol-divider);
 }
 
+/* 기본형 — 땡겨요 '이벤트|쿠폰|포인트'(3칸), 보험 '건강사전|보장에너지'(2칸): 카드 전체 폭에 걸쳐 균등한
+   칸으로 퍼지고 각 칸 안에서 가운데 정렬된다(실측: 가운데로 몰려있지 않고 폭 전체에 고르게 분포, 칸 사이에
+   옅은 구분선). span 에 flex:1 을 줘서 몇 칸이든 자동으로 균등 분할 */
 .sol-home__link-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
   font-size: 14px;
   font-weight: 500;
   color: var(--sol-text);
 }
 
+.sol-home__link-row span {
+  flex: 1 1 0;
+  text-align: center;
+}
+
 .sol-home__link-row span + span {
   position: relative;
-  padding-left: 14px;
 }
 
 .sol-home__link-row span + span::before {
@@ -159,12 +222,19 @@
   background: var(--sol-divider);
 }
 
+/* 쉬운홈 | 홈화면 설정 | 금액 숨기기 — round 2 원본 실측(t22): 글자 폭은 그대로(38 / 67.6 / 66.8)지만 칸 중심이
+   67.9 / 180 / 292.2 — 본문 폭(12~348)을 3 등분한 균등 칸이다(기존은 가운데로 모인 좁은 묶음이라 양쪽 글자가
+   각각 15px 씩 안쪽에 있었다). 추천서비스 카드 아래→글자 윗변 25(기존 14) */
 .sol-home__bottom-links {
   padding: 4px 0 6px;
-  gap: 38px;
+  margin-top: 11px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   color: #fff;
+}
+
+.sol-home__bottom-links span + span::before {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 .sol-home__nested-banner {
@@ -183,17 +253,20 @@
   background: var(--sol-home-nested);
 }
 
-/* ───────────────────────── 공용 버튼 ───────────────────────── */
+/* ───────────────────────── 공용 버튼 ─────────────────────────
+   전부 알약(pill)이 아니라 라운드 사각형(반경 약 8px) — t8/t20 프레임 실측: 이체/시작/참여/쿠폰 바로받기/분석/
+   모으기 전부 작은 라운드 사각형, 짙은 남색 채움(실측 rgb(12,36,86))에 파란 글자(실측 시작 버튼 글자 스트로크가
+   --sol-accent 와 거의 동일). 흰 글자 풀필 알약이 아니다. */
 .sol-home__btn-fill {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--sol-home-btn);
-  color: #fff;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #0c2456;
+  color: var(--sol-accent);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -203,16 +276,17 @@
   opacity: 0.85;
 }
 
+/* 분석 버튼 — round 2 재검증 실측(2x y705-762): 28.5px 높이의 단색 채움, 테두리 없음(기존 32px + 옅은 테두리는
+   소스에 없는 디테일이었다) */
 .sol-home__btn-outline {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 34px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--sol-home-btn);
-  border: 1px solid rgba(76, 141, 255, 0.35);
+  height: 28.5px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--sol-home-btn-wide);
   color: var(--sol-accent);
   font-size: 13px;
   font-weight: 600;
@@ -222,16 +296,18 @@
   opacity: 0.85;
 }
 
+/* 넓은 버튼 2개 — 원본(FANtastic 카드 윗변 기준): 앱카드 87.5~128.7(높이 41), 슈퍼SOL 144.4~189.4(높이 45),
+   카드 아래 여백 20. 기존은 둘 다 50 높이라 카드가 짧은데도 버튼은 뚱뚱했다 */
 .sol-home__btn-wide {
   flex: none;
   width: 100%;
-  height: 50px;
-  margin-top: 12px;
+  height: 42px;
+  margin-top: 13.5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-size: 15px;
   font-weight: 600;
 }
@@ -246,9 +322,14 @@
   color: var(--sol-accent);
 }
 
+/* 슈퍼SOL결제 배너 — round 2 재측정: 글자는 회색이 아니라 흰색, 폭 161.3(13px/400 은 153.5) → 13.5px·500 */
 .sol-home__btn-wide--neutral {
+  height: 46px;
+  margin-top: 15.5px;
   background: var(--sol-home-nested);
   color: var(--sol-text);
+  font-size: 13.5px;
+  font-weight: 500;
 }
 
 .sol-home__btn-wide:active {
@@ -262,30 +343,53 @@
   gap: 4px;
   padding: 4px 10px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--sol-text);
 }
 
+.sol-home__toggle .sol-home__chevron {
+  width: 14px;
+  height: 14px;
+}
+
+/* 보험 섹션의 '건강사전 | 보장에너지' 줄 — round 2 재검증 실측(f_19, 2x): 안내 배너 중심→이 줄 중심 간격이
+   소스 111 vs 기존(20px 적용 시) 98 — 9.5px 더 필요. 이 간격만큼 보험 카드 전체가 짧아서 아래 마이신한포인트
+   카드 이하가 전부 그만큼 위로 밀려 있었다(카드 높이 복원으로 해결, 다른 카드의 공용 padding 은 건드리지 않음) */
+.sol-home__insurance-links {
+  margin-top: 29.5px;
+}
+
+.sol-home__insurance .sol-home__nested-banner {
+  margin-top: 11px;
+}
+
 /* ───────────────────────── 프로모션 배너 (오늘 그만보기 — 세션 중에만 숨김) ───────────────────────── */
+/* 원본 t7 실측: '오늘 그만보기' 글자 y105.6, 프로모션1 135~212, 프로모션2 219~296(높이 77, 사이 7),
+   프로모션2 아래→'자산' 카드 윗변 318.8 (23px — 공용 카드 간격 8 + 아래 여백 15) */
 .sol-home__promos {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
+  margin: 4px 0 15px;
 }
 
 .sol-home__promos-hide {
   align-self: flex-end;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 2px 6px;
+  gap: 0;
+  padding: 2px 2px 3px;
+  margin-bottom: 6px;
   font-size: 13px;
   color: var(--sol-label);
 }
 
+/* 원본 ✕ 는 글자 바로 옆(간격 5)에 붙은 약 9.4px 크기, 오른끝 x337 — 19px 상자(선 6~18 → 9.5px)에 위아래
+   음수 여백으로 줄 높이는 그대로 */
 .sol-home__promos-hide svg {
-  width: 13px;
-  height: 13px;
+  width: 19px;
+  height: 19px;
+  margin: -3px 4px -3px 0;
 }
 
 .sol-home__promo {
@@ -293,8 +397,15 @@
   align-items: center;
   gap: 10px;
   border-radius: 20px;
-  background: var(--sol-home-card);
-  padding: 18px;
+  /* 거의 페이지 배경과 같은 짙은 남색 채움 + 옅은 1px 테두리(t8 실측: 채움 rgb(11-14,16-22,34-38),
+     카드 배경(15,23,39)과는 분리된 더 어두운 값 — 테두리 없이는 배경과 거의 구분이 안 된다) */
+  background: #0e1626;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  /* 패딩은 20px 가 아니라 14px — 실측 재측정(logical-px 피크 비교): 프로모션 구간 전체 높이가 소스보다
+     약 36px 더 길어서 '자산' 제목이 그만큼 아래로 밀려나 있었다. 배경/테두리(위 주석)는 그대로 두고 여기.
+     round 2 재측정: 원본 카드 높이 77 vs 73 → 위아래 16. 글자 왼끝 원본 32.5~33.8(기존 27.5) → 왼쪽 19.5,
+     버튼 글자도 원본이 2.5 더 왼쪽 → 오른쪽 16.5 */
+  padding: 16px 16.5px 16px 19.5px;
 }
 
 .sol-home__promo-text {
@@ -307,7 +418,7 @@
 
 .sol-home__promo-headline {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--sol-text);
 }
 
@@ -316,13 +427,43 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 14px;
+  margin-top: 16px;
+}
+
+/* 자산 카드 전용 재조정 — 위 프로모션 구간을 줄인 뒤 재측정하니 '자산' 제목 기준으로는 맞았지만 그 아래
+   'FANtastic' 제목까지의 구간은 반대로 소스보다 약 16px 짧았다(카드 사이 공용 gap/패딩은 다른 미검증
+   카드에도 영향을 주므로 건드리지 않고, 이 카드 내부 간격만 넓힌다). */
+/* 원본(카드 윗변 기준): 로고 원 30px 68.1~98.1, 계좌명 글자 윗변 70, 금액 189.4−98.1=91.3~106.3 — 글자 묶음은
+   로고 가운데가 아니라 로고 윗변에 맞춰 시작하고(로고보다 5px 아래로 처진다), 이체 버튼은 글자 묶음 가운데. */
+.sol-home__asset {
+  padding-bottom: 19px;
+}
+
+.sol-home__asset .sol-home__see-all {
+  gap: 3px;
+  margin-right: 4px;
+}
+
+.sol-home__asset .sol-home__asset-row {
+  align-items: flex-start;
+  margin-top: 21.5px;
+}
+
+.sol-home__asset .sol-home__asset-info {
+  margin-top: 1px;
+  gap: 6px;
+}
+
+.sol-home__asset .sol-home__nested-banner {
+  margin-top: 11px;
+  padding: 16px 16px;
 }
 
 .sol-home__account-logo {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
 }
 
 .sol-home__asset-info {
@@ -341,14 +482,20 @@
   text-overflow: ellipsis;
 }
 
+/* 원본 '1원' 폭 21.8 / 글자 높이 15 (기존 20px·700 은 24.5 / 17.5 로 크고 굵었다) — 18px·600 */
 .sol-home__asset-amount {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--sol-text);
 }
 
+/* 원본 이체 버튼 47.5x31.5, 글자는 다른 채움 버튼보다 작다 */
 .sol-home__asset-transfer {
   flex: none;
+  align-self: center;
+  height: 31.5px;
+  padding: 0 11px;
+  font-size: 13px;
 }
 
 /* ───────────────────────── 국민내일배움 체크카드 ───────────────────────── */
@@ -359,9 +506,20 @@
 }
 
 .sol-home__check-card-icon {
+  /* 원본 확대: 폭 23 x 높이 37.4, 모서리 반경 작음(약 3), 카드 윗변에서 26.3 아래 */
   flex: none;
-  width: 32px;
-  height: 45px;
+  width: 23px;
+  height: 37.5px;
+  margin-left: 2px;
+}
+
+.sol-home__kbcard {
+  padding-top: 24px;
+  padding-bottom: 19px;
+}
+
+.sol-home__kbcard .sol-home__btn-wide--accent {
+  margin-top: 20.5px;
 }
 
 .sol-home__kbcard-info {
@@ -372,8 +530,9 @@
   gap: 5px;
 }
 
+/* 원본 글자 높이 16.2 (기존 16px 은 14.5) */
 .sol-home__kbcard-title {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--sol-text);
   white-space: nowrap;
@@ -382,22 +541,29 @@
 }
 
 .sol-home__kbcard-sub {
-  font-size: 13px;
+  font-size: 13.3px;
   color: var(--sol-label);
 }
 
-/* ───────────────────────── 땡겨요 ───────────────────────── */
+/* ───────────────────────── 땡겨요 ─────────────────────────
+   round 2 원본 실측(t15, 카드 윗변 기준): 글자 네 줄 윗변 66.8 / 89.4 / 111.2 / 135.0 — 줄 간격 약 22.7 로 일정
+   (기존은 마지막 '쿠폰팩' 줄만 17 로 좁았다: span 사이 gap 과 줄바꿈 줄 높이가 달라서). 첫 줄 폭 145.7
+   (기존 13px 은 124.5) → 15px, 글자 왼끝 76.2(기존 84) → 아이콘 33 + 간격 12. 쿠폰 버튼은 94x32·글자 13px,
+   글자 묶음 세로 가운데. 구분선 169, 링크 줄 글자 191.8~203.1, 카드 높이 229.4. */
 .sol-home__ddygeyo-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 14px;
+  margin-top: 17px;
 }
 
+/* 케이크 그림 자체가 원본(약 32x35)보다 작게 그려져서 상자를 36 으로 키우고, 글자 왼끝(76.2)은 그대로
+   유지하도록 오른쪽 여백을 3 줄인다 */
 .sol-home__santa-icon {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
+  margin-right: -3px;
 }
 
 .sol-home__ddygeyo-text {
@@ -405,43 +571,73 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 0;
+  line-height: 22.7px;
 }
 
-.sol-home__ddygeyo-label {
-  font-size: 13px;
-  color: var(--sol-label);
-}
-
-.sol-home__ddygeyo-headline {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
+.sol-home__ddygeyo-label,
+.sol-home__ddygeyo-headline,
 .sol-home__ddygeyo-body {
-  font-size: 13px;
-  color: var(--sol-label);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--sol-text);
 }
 
 .sol-home__ddygeyo-cta {
   flex: none;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 
-/* ───────────────────────── 12월 소비 ───────────────────────── */
+.sol-home__ddygeyo .sol-home__divider {
+  margin: 17px 0 0;
+}
+
+/* 링크 줄 — 원본 글자 폭 이벤트 32.5 / 쿠폰 21.8 / 포인트 33 (기존 14px·500 은 35/23/35.5), 칸 중심
+   83.8 / 180.3 / 276.5 (칸 폭 96.4 — 카드 내용 폭보다 좌우 6 씩 좁다), 굵기는 더 굵다 */
+.sol-home__ddygeyo .sol-home__link-row {
+  margin-top: 19.5px;
+  padding: 0 8px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sol-home__ddygeyo {
+  padding-bottom: 23px;
+}
+
+/* ───────────────────────── 12월 소비 ─────────────────────────
+   새로고침 아이콘은 제목 바로 옆(아이콘 한 개짜리 ↻)에 붙고, 쉐브론만 맨 오른쪽 — 제목+아이콘을 묶는
+   title-row 래퍼가 flex:1 을 가져가고 제목 자체는 그 안에서 flex:none(JSX 쪽 구조 변경과 짝) */
+.sol-home__consume-title-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sol-home__consume-title-row .sol-home__card-title {
+  flex: none;
+}
+
+/* 원본 ↻(시계방향, 화살촉 오른쪽 위) 보이는 크기 약 17.5, 제목 글자 뒤 x115~132.5 */
 .sol-home__refresh {
   flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--sol-label);
-  margin-right: auto;
+  width: 21px;
+  height: 21px;
+  color: #9aa1b2;
 }
 
+/* round 2 원본 실측(t15, 카드 윗변 기준): '오늘 쓴 돈' 74.4(기존 81), 글자 왼끝 72.5(기존 79), 달력 32.5~58.8 ×
+   79.4~107.6, '0원' 96.3~111.3 폭 23.7. KB 박스 135.7~214.4(높이 78.7, 기존 66), 박스 x 28~332, 안쪽 아이콘
+   48.1~65.6 × 160.7~189.4, 라벨 85 에서 시작·글자 높이 12.5(=13px), 라벨→금액 윗변 21.9, 카드 높이 235 */
 .sol-home__consume-today {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 14px;
+  gap: 7px;
+  margin-top: 27.5px;
 }
 
 .sol-home__calendar-icon {
@@ -453,11 +649,11 @@
 .sol-home__consume-today-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .sol-home__consume-today-amount {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--sol-text);
 }
@@ -465,15 +661,15 @@
 .sol-home__consume-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 14px;
+  gap: 19px;
+  margin-top: 21.7px;
+  padding: 19px 14px 19px 20px;
 }
 
 .sol-home__trip-card-icon {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 18px;
+  height: 30px;
 }
 
 .sol-home__consume-item-text {
@@ -481,13 +677,18 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
 }
 
 .sol-home__consume-item-text .sol-home__label {
+  font-size: 12.7px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.sol-home__consume {
+  padding-bottom: 20.5px;
 }
 
 .sol-home__consume-item-amount {
@@ -499,9 +700,13 @@
 /* ───────────────────────── 대출비교/갈아타기 (카드 배경 없음, 페이지 바탕 그대로) ───────────────────────── */
 .sol-home__loan {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  height: 115.2px;
   gap: 8px;
-  padding: 4px 4px 2px;
+  /* 왼쪽 여백이 소스보다 좁았다(실측: 카드 공통 12px 거터 + 이 패딩 합이 소스에서 약 29px, 기존엔 16px) */
+  /* round 2 원본 실측(t17, 위 카드 아랫변 기준): 첫 줄 글자 윗변 35(기존 30.5), 줄 간격 20.6(기존 17.5),
+     다음 보험 카드 윗변 131.2(기존 117). 그림은 x237~345, 높이 약 85 */
+  padding: 0 0 0 17px;
 }
 
 .sol-home__loan-text {
@@ -509,7 +714,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 5px;
+  margin-top: 25px;
 }
 
 .sol-home__loan-line {
@@ -520,8 +726,8 @@
 .sol-home__loan-cta {
   display: inline-flex;
   align-items: center;
-  margin-top: 8px;
-  font-size: 15px;
+  margin-top: 5px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--sol-text);
 }
@@ -532,23 +738,33 @@
 
 .sol-home__loan-chars {
   flex: none;
-  width: 118px;
-  height: auto;
+  width: 114px;
+  height: 91px;
+  margin: 11px -1px 0 0;
 }
 
 /* ───────────────────────── 보험 ───────────────────────── */
+/* round 2 원본 실측(t17, 보험 카드 윗변 기준): 행1 제목 91.3(기존 86.8), 행2 146.3(행 간격 55, 기존 57),
+   안내 배너 209.4, '월 보험료' 글자 왼끝 32.5(기존 28.5) */
 .sol-home__insurance-sub {
   margin-top: 4px;
+  margin-bottom: 6.5px;
+  padding-left: 3.5px;
 }
 
 .sol-home__insurance-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
-.sol-home__heart-icon,
+.sol-home__heart-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
 .sol-home__pill-icon {
   flex: none;
   width: 28px;
@@ -570,10 +786,13 @@
 }
 
 /* ───────────────────────── 마이신한포인트 (대각선 그라데이션) ───────────────────────── */
+/* round 2 원본 실측(t22): 카드 높이 77.5(기존 82 — 아래 추천서비스 카드가 그만큼 밀려 있었다), 뱃지 지름 약 34,
+   글자 왼끝 76.2, 모으기 버튼 58x31.5, '0P' 글자 높이 13.1 */
 .sol-home__point {
   flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 19px 16px 18px 20px;
   /* 끝색을 기존보다 밝게(실측 (16,57,207)) — 너무 어두우면 아래 모으기 버튼 채움과 명도차가 없어져 버튼이
      테두리만 있는 것처럼 보인다 */
   background: linear-gradient(135deg, #0b46f0 0%, #1039cf 100%);
@@ -581,14 +800,15 @@
 
 .sol-home__point-badge {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* 광택 있는 연파랑 원(채움) — 반투명 테두리만 있던 것에서 변경(t_30.png 실측) */
-  background: radial-gradient(circle at 32% 28%, #8fc2ff 0%, #4e8ff7 45%, #1c4fd6 100%);
+  /* 광택 있는 연파랑 원(채움), 하이라이트를 더 밝게(t20 실측 하이라이트 지점 rgb(240,243,255) 근처 —
+     기존보다 한 단계 더 밝고 또렷한 베벨) */
+  background: radial-gradient(circle at 32% 26%, #cfe6ff 0%, #8fc2ff 35%, #4e8ff7 65%, #1c4fd6 100%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   color: #fff;
   font-size: 15px;
@@ -609,16 +829,20 @@
 }
 
 .sol-home__point-amount {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
   color: #fff;
 }
 
 .sol-home__btn-point {
+  /* 알약이 아니라 작은 라운드 사각형(실측 약 56x30) — 채움색은 기존 값(#0f2995 = rgb(15,41,149))이
+     t20 프레임 실측과 정확히 일치해서 그대로 둔다. 단, 글자색은 분석/이체 버튼과 달리 흰색이 맞다(t20에서
+     '모으기' 글자 픽셀을 직접 스캔하면 (240~255,240~255,240~255) 대로 흰색으로 찍힌다 — 다른 버튼들과
+     똑같이 파랑으로 바꾸면 안 된다) */
   flex: none;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 999px;
+  height: 31.5px;
+  padding: 0 12px;
+  border-radius: 8px;
   background: #0f2995;
   border: 1px solid rgba(255, 255, 255, 0.4);
   color: #fff;
@@ -659,7 +883,22 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  /* 원본 제목→부제 윗변 26.3 (기존 23) */
+  gap: 7.3px;
+}
+
+/* round 2 원본 실측(t22, 카드 윗변 기준): 아이콘 타일 65 / 129.4 / 193.8 (기존 62 / 126 / 190), 구분선 257.5,
+   '더보기' 글자 281.2~294.4(글자 높이 13.2, 기존 12) */
+.sol-home__recommend .sol-home__card-head {
+  margin-bottom: 3px;
+}
+
+.sol-home__recommend .sol-home__divider {
+  margin: 15.6px 0 16.7px;
+}
+
+.sol-home__recommend .sol-home__toggle {
+  font-size: 15px;
 }
 
 .sol-home__recommend-title {
@@ -670,11 +909,112 @@
 
 .sol-home__pin {
   flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--sol-label);
+  width: 21px;
+  height: 21px;
+  /* 원본 핀 안 된 윤곽선은 회색 라벨색이 아니라 거의 흰색 */
+  color: #dfe2ea;
 }
 
 .sol-home__pin--filled {
   color: var(--sol-blue);
+}
+
+/* ───────────────────────── 홈 진입 이벤트 시트 (떠 있는 카드) ─────────────────────────
+   SolOverlay 와 같은 이유로 .sol-shell 에 포털(TSX 쪽 주석 참고). 원본 f_5.5 실측(논리 px):
+   - 바닥에 붙은 바텀시트가 아니라 좌 20 / 우 20.5 안쪽으로 떠 있는 카드, 위 y463 ~ 아래 y743(내비바 위 약 9px),
+     네 모서리 모두 둥글다(반경 약 30), 옅은 1px 테두리.
+   - 뒤 배경은 검게 어두워지는 게 아니라 '파랗게' 물든다: 같은 지점의 시트 전/후 프레임을 비교하면
+     rgb(4,52,136) 를 위→아래로 진해지는 알파(y110 ≈0.23, y290 ≈0.58, y450 ≈0.77, y690 ≈1.0)로 덮은 값과 일치.
+     내비바 아이콘도 그 파랑 너머로 비친다(내비바까지 덮는다).
+   - 카드 자체는 거의 불투명한 짙은 남색 그라데이션((2,10,24) → (11,27,55))이고, 아래 탭바 아이콘·카드 글자가
+     희미하게 비친다(약 8% 투과). */
+.sol-home__sheet-backdrop {
+  position: absolute;
+  top: var(--sol-statusbar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 19.5px 56px 20px;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 52, 136, 0.05) 0px,
+    rgba(4, 52, 136, 0.23) 86px,
+    rgba(4, 52, 136, 0.58) 266px,
+    rgba(4, 52, 136, 0.77) 426px,
+    rgba(4, 52, 136, 1) 666px,
+    rgba(10, 40, 125, 0.95) 776px
+  );
+  animation: sol-fade-in 150ms ease both;
+}
+
+.sol-home__sheet {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 30px;
+  border: 1px solid rgba(150, 175, 225, 0.42);
+  background: linear-gradient(180deg, rgba(2, 9, 23, 0.93) 0%, rgba(9, 21, 45, 0.92) 60%, rgba(10, 26, 55, 0.92) 100%);
+  padding: 19px 22px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sol-home__sheet-head {
+  width: 100%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sol-home__sheet-eyebrow {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-label);
+}
+
+.sol-home__sheet-close {
+  display: flex;
+  color: var(--sol-text);
+}
+
+.sol-home__sheet-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sol-home__sheet-mascot {
+  flex: none;
+  width: 116px;
+  height: 116px;
+  margin: -2px 0 0;
+}
+
+.sol-home__sheet-title {
+  margin: 19px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+}
+
+.sol-home__sheet-sub {
+  margin: 7.5px 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--sol-text);
+  text-align: center;
+}
+
+.sol-home__sheet-skip {
+  align-self: flex-end;
+  margin-top: 16.5px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sol-label);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

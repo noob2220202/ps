@@ -44,24 +44,27 @@ function SolTabIcon({ tab }: { tab: SolTab['key'] }) {
     <svg className="sol-tabbar__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       {tab === 'home' && <path d="M12 2.6 2.5 10.3V21.4h6.6v-6.2h5.8v6.2h6.6V10.3z" />}
       {tab === 'finance' && (
-        // 원 안에 굵은 "W" 모양 구멍(음각) — 획 굵은 지그재그 한 줄, 신한 W마크처럼 가운데가 더 뾰족하게 솟는다
+        // 원 안에 '₩'(원화 기호) 음각 — 원본 확대(round 2): 단순 굵은 W 가 아니라 W 위에 가로 획 두 줄이 지나가는
+        // 원화 기호. W 획은 기존보다 가늘다
         <>
-          <circle cx="12" cy="12" r="11" />
+          <circle cx="12" cy="12" r="10.6" />
           <path
-            d="M7 9 L9 16 L12 6 L15 16 L17 9"
+            d="M7.6 8.2 L9.7 16 L12 9.6 L14.3 16 L16.4 8.2"
             fill="none"
             stroke="var(--sol-bg)"
-            strokeWidth="2.6"
+            strokeWidth="1.55"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          <path d="M7.4 11.3 H16.6 M7.4 13.4 H16.6" fill="none" stroke="var(--sol-bg)" strokeWidth="1" strokeLinecap="round" />
         </>
       )}
       {tab === 'product' && (
-        // 위가 좁고 아래가 넓은 쇼핑백(사다리꼴) + 위쪽 가운데 큰 미소 모양 손잡이 구멍(음각)
+        // 원본 확대(round 2): 윗변이 평평한(모서리 홈 없음) 넓은 쇼핑백 — 아래가 아주 조금 더 넓은 사다리꼴.
+        // 손잡이 구멍은 윗변에 닿지 않는 U 자 음각(기존은 U 가 윗변을 파고들어 윗모서리에 홈이 생겼다)
         <>
-          <path d="M8.30 2.00 L15.70 2.00 Q18.00 2.00 18.22 4.29 L19.78 20.71 Q20.00 23.00 17.70 23.00 L6.30 23.00 Q4.00 23.00 4.22 20.71 L5.78 4.29 Q6.00 2.00 8.30 2.00 Z" />
-          <path d="M7.4 6.8a4.6 4.6 0 0 0 9.2 0" fill="none" stroke="var(--sol-bg)" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M4.4 3.6 H19.6 Q20.7 3.6 20.8 4.7 L21.6 19.2 Q21.7 20.6 20.3 20.6 H3.7 Q2.3 20.6 2.4 19.2 L3.2 4.7 Q3.3 3.6 4.4 3.6 Z" />
+          <path d="M8.7 7.4 Q8.7 11.3 12 11.3 Q15.3 11.3 15.3 7.4" fill="none" stroke="var(--sol-bg)" strokeWidth="1.6" strokeLinecap="round" />
         </>
       )}
       {tab === 'benefit' && (

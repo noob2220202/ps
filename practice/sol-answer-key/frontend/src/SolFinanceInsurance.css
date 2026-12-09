@@ -1,418 +1,264 @@
-/* SolFinanceInsurance — 금융 탭 > 보험. 자체 프레임(scratchpad/linkvid/insurance/t_62~71.png, 1초/0.3초 간격
-   재추출 + t_65.6/66.2/66.8/68.3/68.7.png 세분화, 576x1280 물리 = 논리 360x800 의 1.6배) PIL 직접 실측.
-     - 카드 배경 실측 (15,23,39) → 기존 --sol-home-card(#0f1727)와 정확히 일치. 단, --sol-home-card 는
-       SolHome.css 의 .sol-home 스코프 지역 변수라 .sol-fin-ins 트리에서는 매칭되지 않아 var() 가 무효가
-       되고 배경이 통째로 빠지는 버그였다(카드 탭 리뷰에서 지적된 것과 같은 원인 — SolFinanceSecurities.css
-       머리 주석이 먼저 지적한 패턴). --sol-fin-ins-card 지역 변수를 새로 두어 고친다(SolFinanceBank/
-       SolFinanceSecurities 가 각자 --sol-fin-bank-card/--sol-fin-sec-card 를 쓰는 것과 같은 방식) —
-       값 자체(#0f1727)는 그대로라 세 화면이 같은 "금융 탭 카드" 스타일을 공유하는 것은 맞다.
-     - "보험료 납입" 버튼 띠 실측 (11,38,87)~(17,45,101) → 기존 SolFinanceBank 의 [이체] 버튼(#0b275a 배경/
-       #4f7bfc 글자, 실측 (11,39,90))과 1~3 단위 차이뿐이라 같은 값 재사용(같은 "카드 안 주 액션 버튼" 패턴).
-     - 리스트행 아이콘 타일 2개를 각각 정밀 샘플링: 보험금청구 타일 rgb(101,217,120)≈#65d978(초록),
-       보험계약대출신청 타일 rgb(101,204,239)≈#65ccef(하늘파랑) — 둘 다 기존 토큰과 달라 이 화면 지역
-       변수로 새로 둔다(SolHome 이 --sol-home-card 를 따로 둔 것과 같은 원칙).
-     - "신한라이프의 든든한 보험!" 테두리 박스: 박스 밖 순검정(0,0,0)~박스 안 rgb(9,14,27)~(11,16,31)≈
-       #0a0e1b로 뚜렷이 구분되는 중간 톤 확인(두 프레임에서 재확인) → 박스 전용 채움색 지역 변수.
-       테두리는 경계 1px 에서만 살짝 밝아지는 정도(약한 흰 테두리)로 확인.
-     - 구분선은 기존 --sol-divider(반투명 흰색) 그대로 재사용 — 실측 밝기 차이가 그 값으로 설명되는 범위.
-     - 서브탭 줄은 영상에서 스크롤해도 화면 상단에 고정되고(t_63→t_65→t_67→t_69 비교, "금융" 제목은 사라지고
-       서브탭만 남음) "금융" 제목 줄은 같이 스크롤되어 사라진다 — SolFinanceCard 의 sticky 래퍼와 같은 패턴.
-     - 배터리(보장에너지)·막대그래프(건강분석)·곰 마스코트 등 복합 일러스트는 색 계열만 실측 참고(파랑
-       그라데이션 계열, 민트→파랑→진파랑 막대) 하고 실제 그림은 단순화한 오리지널 도형으로 새로 그렸다
-       (SolHome 의 LoanCharacters/BearMascot 과 같은 원칙 — 실제 일러스트를 그대로 베끼지 않는다). */
+/* SolFinanceInsurance — 금융 > 보험. 기준 이미지: 영상 64.5/66.2/67.6/69.2초 정지 프레임을 픽셀 정합으로 이어 붙인
+   전체 페이지(스크롤 오프셋 0/645/1401/2135 물리px). 576x1280 물리 = 논리 360x800 의 1.6배 — 아래 모든 px 는
+   그 이미지에서 PIL 로 잰 물리 좌표 / 1.6.
+   세로 기준점: 공용 서브탭(SolFinanceSubTabs, 파일은 수정 안 함)의 활성 밑줄 아래끝(기준 이미지 y215.6) = 본문 시작.
+   영상은 스크롤 중 고정된 서브탭 줄이 밑줄 바로 아래에서 끝나(y126 부터 내용이 보임) 공용 nav 의 아래 여백 8px 를
+   이 화면 래퍼에서만 0 으로 눌렀다. 그 위(상태바·머리·서브탭 글자)는 은행/카드/증권과 공유하는 틀이라 여기서
+   따로 맞추지 않는다(공용 상태바가 영상보다 약 8물리 짧고, 서브탭 글자 크기·간격도 영상과 다름 — 공용 몫).
+     - 카드: x19.5~556.5(좌우 거터 12.19px), 모서리 r 36물리(=22.5px, 위 모서리 가장자리 곡선 실측), 배경
+       (15,23,39)=#0f1727, 카드 사이 간격 13~13.5물리. 카드 위/높이(물리): 내 보험 241/519.5, 보장에너지
+       1180/454.5, 건강분석 1648/457.5, 건강사전 2118.5/269.5, 보험 추천서비스 2401/615.5.
+     - 보험료 납입 버튼 x50.5~525.5 · y470.5~535.5, 모서리 r≈19물리, 채움 (11,39,90)=#0b275a, 글자 (80,123,249).
+     - 구분선 y561~562(2물리) (22,30,46), x50.5~525.
+     - 신한라이프 박스: 카드와 같은 폭, y799.5~929.5, 테두리 1물리 (44,50,66) 내외, 안쪽은 가장자리 카드색
+       (14,22,38) → 가로 가운데로 갈수록 어두워짐(위/아래 줄 가운데 (9,14,27), 가운데 줄은 (12,20,39)).
+       박스 뒤로 화면 전체 폭 세로 그라데이션 띠(y761~970, x=5 열 7물리 간격 실측, 최고 (9,18,37) @y863).
+     - 검색창 테두리 x44~531.5 · y2265~2356.5, 2물리 선 (≈62,70,86), 모서리 r≈20.5물리.
+     - 글자: 위치는 잉크 박스 왼쪽·위 끝을 맞췄고(line-height 1 상자 + 빌드 화면 잉크 실측 보정), 크기는 영상 잉크
+       폭을 Pretendard 의 canvas measureText 잉크 폭으로 역산한 값, 색은 각 글자 잉크의 상위 10% 픽셀 평균. */
 .sol-fin-ins {
-  --sol-fin-ins-btn: #0b275a;
-  --sol-fin-ins-btn-text: #4f7bfc;
-  --sol-fin-ins-green: #65d978;
-  --sol-fin-ins-blue: #65ccef;
-  --sol-fin-ins-promo-bg: #0a0e1b;
-  --sol-fin-ins-card: #0f1727;
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  background: var(--sol-bg);
 }
 
-/* ───────────────────────── 머리 ("금융" + 아이콘, 스크롤에 같이 사라짐) ───────────────────────── */
 .sol-fin-ins__header {
+  position: relative;
   flex: none;
-  display: flex;
-  align-items: center;
-  height: 52px;
-  padding: 0 16px 0 20px;
+  height: 57.09375px; /* 51.78125(상태바 24+이 머리+서브탭 53.59375=207물리 정수 맞춤) + 5.3125 보정.
+    fidelity 감사(overlay_diff)로 재확인: 네 정지 프레임(0/645/1401/2135 스크롤) 전부에서 빌드가 영상보다
+    머리 포함 전체가 물리 8~9px(평균 8.5 ≈ 논리 5.3125) 위에 떠 있었다 — 공용 상태바(SolStatusBar, 이
+    화면이 수정하지 않는 파일)가 영상 상태바보다 그만큼 짧은 게 원인. 공용 틀은 건드리지 않고 이 화면
+    머리 높이에 그 차이만큼 더해 화면 전체(머리 글자 포함)를 아래로 미는 것으로 상쇄 — header 가 키워진
+    만큼 subtabs-sticky·body 가 문서상 그만큼 더 내려가 앉아, 어느 scrollTop 에서도 본문이 그대로 5.3125px
+    아래로 이동한다(아래 title/sparkle/searchmenu 의 top 값에도 같은 5.3125 를 더했다). */
 }
 
-.sol-fin-ins__title {
-  flex: 1 1 auto;
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-.sol-fin-ins__header-icons {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.sol-fin-ins__icon {
-  display: flex;
-  color: var(--sol-text);
-}
-
-.sol-fin-ins__icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-/* ───────────────────────── 서브탭 (sticky 래퍼 — SolFinanceSubTabs 자체는 수정하지 않는다) ───────────────────────── */
 .sol-fin-ins__subtabs-sticky {
   position: sticky;
   top: 0;
   z-index: 5;
 }
 
-/* ───────────────────────── 본문 ───────────────────────── */
+.sol-fin-ins__subtabs-sticky .sol-finance-subtabs {
+  padding-bottom: 0;
+}
+
 .sol-fin-ins__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 2px 0 28px;
-}
-
-.sol-fin-ins__card {
-  margin: 0 12px;
-  border-radius: 20px;
-  background: var(--sol-fin-ins-card);
-  padding: 18px 18px 16px;
-  display: flex;
-  flex-direction: column;
-}
-
-.sol-fin-ins__card-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 2px;
-}
-
-.sol-fin-ins__card-title {
-  flex: 1 1 auto;
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-.sol-fin-ins__see-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--sol-label);
-}
-
-.sol-fin-ins__label {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--sol-label);
-}
-
-.sol-fin-ins__chevron {
+  position: relative;
   flex: none;
-  width: 17px;
-  height: 17px;
-  color: var(--sol-label);
+  height: 1882px; /* 영상 맨 아래 정지 프레임(69.2초)의 스크롤 2135물리 = 1334.375px 가 최대 스크롤이 되도록 */
 }
 
-/* ───────────────────────── 내 보험 ───────────────────────── */
-/* "이번달 보험료" 라벨만 카드 바로 아래 직속 자식이라 이 선택자로 한정(건강사전 카드의 같은 클래스는
-   .sol-fin-ins__dict-text 안에 더 깊이 중첩돼 있어 영향받지 않는다) */
-.sol-fin-ins__card > .sol-fin-ins__label {
-  margin-top: 14px;
+.sol-fin-ins__s {
+  position: absolute;
 }
 
-.sol-fin-ins__amount-big {
-  margin-top: 6px;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
+.sol-fin-ins__s--c1,
+.sol-fin-ins__s--c2,
+.sol-fin-ins__s--c3,
+.sol-fin-ins__s--c4,
+.sol-fin-ins__s--c5 {
+  border-radius: 22.5px;
+  background: #0f1727;
 }
 
-.sol-fin-ins__pay-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 40px;
-  margin-top: 14px;
-  border-radius: 12px;
-  background: var(--sol-fin-ins-btn);
-  color: var(--sol-fin-ins-btn-text);
-  font-size: 16px;
-  font-weight: 600;
+.sol-fin-ins__s--band {
+  background: linear-gradient(
+    180deg,
+    #000000 0%,
+    #000104 5.4%,
+    #02030a 12.1%,
+    #04080f 18.8%,
+    #050813 25.6%,
+    #050a17 32.3%,
+    #090e1f 39%,
+    #091124 45.7%,
+    #091225 49%,
+    #081124 52.4%,
+    #07101f 59.1%,
+    #060b18 65.8%,
+    #050916 72.5%,
+    #040810 79.3%,
+    #030409 82.6%,
+    #010205 89.4%,
+    #000101 96.2%,
+    #000000 100%
+  );
+}
+
+.sol-fin-ins__s--promo {
+  box-sizing: border-box;
+  border: 0.625px solid #2c3242;
+  border-radius: 22.5px;
+  background:
+    radial-gradient(ellipse 46% 34% at 50% 50%, rgba(13, 21, 38, 0.95) 0%, rgba(13, 21, 38, 0) 100%),
+    linear-gradient(90deg, #0e1626 0%, #0c1422 16%, #0a0f1d 33%, #080d1a 50%, #0a0f1d 67%, #0c1422 84%, #0e1626 100%);
+}
+
+.sol-fin-ins__t {
+  position: absolute;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sol-fin-ins__i {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sol-fin-ins__btn {
+  position: absolute;
+  left: 19.375px;
+  top: 143.75px;
+  width: 296.875px;
+  height: 40.625px;
+  border-radius: 11.875px;
+  background: #0b275a;
 }
 
 .sol-fin-ins__divider {
+  position: absolute;
+  left: 19.375px;
+  top: 200px;
+  width: 296.25px;
+  height: 1.25px;
+  background: #161e2e;
+}
+
+.sol-fin-ins__searchbox {
+  position: absolute;
+  box-sizing: border-box;
+  left: 15px;
+  top: 91.25px;
+  width: 305px;
+  height: 57.5px;
+  border: 1.25px solid #3e4656;
+  border-radius: 12.8px;
+}
+
+/* ───────── 로딩 스켈레톤 (영상 62~63초, f63.png PIL 실측 물리/1.6) ───────── */
+.sol-fin-ins__skeleton {
+  position: relative;
   flex: none;
-  height: 1px;
-  margin: 16px 0 2px;
-  background: var(--sol-divider);
+  height: 560px;
 }
 
-.sol-fin-ins__icon-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 0 0;
+.sol-fin-ins__sk-card {
+  position: absolute;
+  left: 12.5px;
+  width: 335.625px;
+  border-radius: 22.5px;
+  background: #0f1727;
 }
 
-.sol-fin-ins__icon-tile {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.sol-fin-ins__sk-card--1 {
+  top: 16.25px;
+  height: 203.75px;
 }
 
-.sol-fin-ins__icon-tile--green {
-  background: var(--sol-fin-ins-green);
+.sol-fin-ins__sk-card--2 {
+  top: 227.5px;
+  height: 225.625px;
 }
 
-.sol-fin-ins__icon-tile--blue {
-  background: var(--sol-fin-ins-blue);
+.sol-fin-ins__sk-bar {
+  position: absolute;
+  border-radius: 999px;
+  background: #272f3d;
 }
 
-.sol-fin-ins__icon-tile svg {
-  width: 20px;
-  height: 20px;
+.sol-fin-ins__sk-bar--dark {
+  background: #191919;
 }
 
-.sol-fin-ins__icon-row-label {
-  flex: 1 1 auto;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--sol-text);
+.sol-fin-ins__sk-btn {
+  position: absolute;
+  border-radius: 11.875px;
+  background: #0b275a;
 }
 
-/* ───────────────────────── 신한라이프 보험찾기 (테두리 박스) ───────────────────────── */
-.sol-fin-ins__promo-box {
-  margin: 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 18px;
-  border-radius: 20px;
-  background: var(--sol-fin-ins-promo-bg);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+.sol-fin-ins__sk-tile {
+  position: absolute;
+  border-radius: 13.75px;
+  background: #272f3d;
 }
 
-.sol-fin-ins__promo-box-icon {
-  flex: none;
-  width: 28px;
-  height: 28px;
-}
-
-.sol-fin-ins__promo-box-icon svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sol-fin-ins__promo-box-text {
-  flex: 1 1 auto;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--sol-text);
-}
-
-/* ───────────────────────── AI 영양분석 (카드 배경 없음) ───────────────────────── */
-.sol-fin-ins__nutri {
-  margin: 0 12px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 2px 6px;
-}
-
-.sol-fin-ins__nutri-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.sol-fin-ins__nutri-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--sol-accent);
-}
-
-.sol-fin-ins__nutri-link .sol-fin-ins__chevron {
-  width: 14px;
-  height: 14px;
-  color: var(--sol-accent);
-}
-
-.sol-fin-ins__nutri-line {
-  margin-top: 8px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-.sol-fin-ins__mascot {
-  flex: none;
-  width: 78px;
-  height: auto;
-  margin-bottom: -4px;
-}
-
-/* ───────────────────────── 보장에너지 / 건강분석 (가운데 정렬 일러스트 카드) ───────────────────────── */
-.sol-fin-ins__feature-card {
-  align-items: stretch;
-}
-
-.sol-fin-ins__illust {
-  align-self: center;
-  width: 92px;
-  height: auto;
-  margin: 18px 0 6px;
-}
-
-.sol-fin-ins__illust--bars {
-  width: 112px;
-}
-
-.sol-fin-ins__feature-caption {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--sol-text);
-  text-align: center;
-}
-
-/* ───────────────────────── 건강사전 ───────────────────────── */
-.sol-fin-ins__dict-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.sol-fin-ins__dict-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sol-fin-ins__dict-text .sol-fin-ins__card-title {
-  margin: 0;
-}
-
-.sol-fin-ins__book {
-  flex: none;
-  width: 46px;
-  height: auto;
-  margin-top: 2px;
-}
-
-.sol-fin-ins__search {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 46px;
-  margin-top: 16px;
-  padding: 0 16px;
-  border-radius: 23px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.sol-fin-ins__search-placeholder {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--sol-text);
-}
-
-.sol-fin-ins__search-icon {
-  flex: none;
-  width: 19px;
-  height: 19px;
-  color: var(--sol-label);
-}
-
-/* ───────────────────────── 보험 추천서비스 ───────────────────────── */
-.sol-fin-ins__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 16px;
-  row-gap: 22px;
-  margin-top: 16px;
-}
-
-.sol-fin-ins__grid-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.sol-fin-ins__grid-icon {
-  flex: none;
-  width: 32px;
-  height: 32px;
-}
-
-.sol-fin-ins__grid-icon svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sol-fin-ins__grid-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--sol-text);
-  line-height: 1.3;
-}
-
-/* ───────────────────────── 신한라이프 제공 푸터 ───────────────────────── */
-.sol-fin-ins__footer {
-  margin: 4px 12px 0;
-  padding: 16px 0 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.sol-fin-ins__footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sol-fin-ins__footer-mark {
-  width: 20px;
-  height: 20px;
-  color: var(--sol-label);
-}
-
-.sol-fin-ins__footer-brand span {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--sol-label);
-}
-
-.sol-fin-ins__footer-caption {
-  font-size: 12px;
-  color: var(--sol-muted);
-}
+/* ───────── 아래는 측정값에서 생성한 위치 표 (scratchpad gen.py) ───────── */
+.sol-fin-ins__t--title { left: 19.375px; top: 19.4375px; font-size: 24.5px; font-weight: 650; color: #f9f9f9; }
+.sol-fin-ins__t--c1-title { left: 19.375px; top: 24.375px; font-size: 19.5px; font-weight: 600; color: #f8f8fe; }
+.sol-fin-ins__t--c1-seeall { left: 254.375px; top: 26.875px; font-size: 13.2px; font-weight: 580; color: #cfd3de; }
+.sol-fin-ins__t--c1-label { left: 19.375px; top: 70px; font-size: 15.3px; font-weight: 580; color: #828a9f; }
+.sol-fin-ins__t--c1-amount { left: 18.125px; top: 98.125px; font-size: 23.5px; font-weight: 650; color: #f8f8fd; }
+.sol-fin-ins__t--c1-btntext { left: 133.125px; top: 156.875px; font-size: 15.3px; font-weight: 560; color: #507bf9; }
+.sol-fin-ins__t--row1-text { left: 46.875px; top: 234.375px; font-size: 15.3px; font-weight: 580; color: #e3e5ee; }
+.sol-fin-ins__t--row2-text { left: 46.875px; top: 278.125px; font-size: 15.3px; font-weight: 580; color: #e3e5ee; }
+.sol-fin-ins__t--promo-l1 { left: 74.375px; top: 21.25px; font-size: 15.3px; font-weight: 580; color: #d1d5e3; }
+.sol-fin-ins__t--promo-l2 { left: 75px; top: 43.75px; font-size: 15.3px; font-weight: 580; color: #d1d5e3; }
+.sol-fin-ins__t--nutri-link { left: 27.5px; top: 504.375px; font-size: 13px; font-weight: 600; color: #577ae7; }
+.sol-fin-ins__t--nutri-l1 { left: 26.875px; top: 530.625px; font-size: 15.2px; font-weight: 700; color: #e7e6ea; }
+.sol-fin-ins__t--nutri-l2 { left: 28.125px; top: 554.375px; font-size: 15.2px; font-weight: 700; color: #e7e6ea; }
+.sol-fin-ins__t--c2-title { left: 19.375px; top: 27.5px; font-size: 19.5px; font-weight: 600; color: #f8f9fe; }
+.sol-fin-ins__t--c2-l1 { left: 29.375px; top: 201.875px; font-size: 17.45px; font-weight: 700; color: #e4e6f0; }
+.sol-fin-ins__t--c2-l2 { left: 125.625px; top: 227.5px; font-size: 17.45px; font-weight: 700; color: #e4e6f0; }
+.sol-fin-ins__t--c3-title { left: 19.375px; top: 27.5px; font-size: 19.5px; font-weight: 600; color: #f8f9fe; }
+.sol-fin-ins__t--c3-l1 { left: 110.625px; top: 204.375px; font-size: 17.45px; font-weight: 700; color: #e4e6f0; }
+.sol-fin-ins__t--c3-l2 { left: 50px; top: 230px; font-size: 17.45px; font-weight: 700; color: #e4e6f0; }
+.sol-fin-ins__t--c4-title { left: 19.375px; top: 26.25px; font-size: 19.5px; font-weight: 600; color: #f8f9fe; }
+.sol-fin-ins__t--c4-sub { left: 18.75px; top: 56.25px; font-size: 15.25px; font-weight: 420; color: #ced2e0; }
+.sol-fin-ins__t--search-text { left: 31.25px; top: 111.25px; font-size: 17.5px; font-weight: 600; color: #f8f9fe; }
+.sol-fin-ins__t--c5-title { left: 18.75px; top: 26.875px; font-size: 19.5px; font-weight: 600; color: #f8f9fe; }
+.sol-fin-ins__t--footer-cap { left: 20px; top: 1823.125px; font-size: 12.9px; font-weight: 500; color: #848693; }
+.sol-fin-ins__t--g0L-t { left: 51.25px; top: 76.875px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g0R-t { left: 211.25px; top: 76.875px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g1L-t { left: 51.25px; top: 126.25px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g1R-t { left: 211.25px; top: 126.25px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g2L-t { left: 51.25px; top: 174.375px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g2R-t { left: 210.625px; top: 175px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g3L-t { left: 51.25px; top: 223.75px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g3R-t { left: 211.25px; top: 223.75px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g4L-t { left: 51.25px; top: 280.625px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g4R-t1 { left: 211.25px; top: 270px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g4R-t2 { left: 211.875px; top: 292.5px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g5L-t { left: 51.25px; top: 339.375px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__t--g5R-t { left: 211.25px; top: 339.375px; font-size: 15.3px; font-weight: 590; color: #e2e6f1; }
+.sol-fin-ins__i--sparkle { left: 276.25px; top: 18.8125px; width: 23.75px; height: 23.125px; }
+.sol-fin-ins__i--searchmenu { left: 317.5px; top: 19.4375px; width: 23.125px; height: 21.875px; }
+.sol-fin-ins__i--chev-seeall { left: 303.125px; top: 26.25px; width: 9.375px; height: 13.125px; }
+.sol-fin-ins__i--row-claim { left: 15px; top: 232.5px; width: 24.375px; height: 16.875px; }
+.sol-fin-ins__i--row-loan { left: 15px; top: 276.875px; width: 24.375px; height: 17.5px; }
+.sol-fin-ins__i--chev-row { left: 304.375px; top: 233.125px; width: 10.625px; height: 15.625px; }
+.sol-fin-ins__i--chev-row2 { left: 304.375px; top: 276.875px; width: 10.625px; height: 15.625px; }
+.sol-fin-ins__i--shield { left: 30px; top: 23.75px; width: 28.125px; height: 33.75px; }
+.sol-fin-ins__i--chev-link { left: 146.25px; top: 503.75px; width: 9.375px; height: 13.75px; }
+.sol-fin-ins__i--bear { left: 236.875px; top: 503.125px; width: 90px; height: 74.375px; }
+.sol-fin-ins__i--chev-card { left: 300.625px; top: 28.75px; width: 10.625px; height: 15.625px; }
+.sol-fin-ins__i--battery { left: 130px; top: 72.5px; width: 77.5px; height: 96.875px; }
+.sol-fin-ins__i--chev-card3 { left: 300.625px; top: 28.75px; width: 10.625px; height: 15.625px; }
+.sol-fin-ins__i--bars { left: 121.875px; top: 91.875px; width: 90.625px; height: 75px; }
+.sol-fin-ins__i--book { left: 231.25px; top: 27.5px; width: 85px; height: 48.75px; }
+.sol-fin-ins__i--search { left: 280.625px; top: 108.75px; width: 21.875px; height: 22.5px; }
+.sol-fin-ins__i--footer-logo { left: 17.5px; top: 1778.125px; width: 108.75px; height: 25.625px; }
+.sol-fin-ins__i--g0L { left: 16.875px; top: 72.5px; width: 25.625px; height: 25.625px; }
+.sol-fin-ins__i--g0R { left: 176.875px; top: 71.875px; width: 25px; height: 25px; }
+.sol-fin-ins__i--g1L { left: 15.625px; top: 123.125px; width: 27.5px; height: 19.375px; }
+.sol-fin-ins__i--g1R { left: 178.125px; top: 119.375px; width: 22.5px; height: 27.5px; }
+.sol-fin-ins__i--g2L { left: 18.125px; top: 167.5px; width: 22.5px; height: 28.125px; }
+.sol-fin-ins__i--g2R { left: 180.625px; top: 168.75px; width: 18.125px; height: 26.25px; }
+.sol-fin-ins__i--g3L { left: 16.875px; top: 217.5px; width: 25px; height: 25.625px; }
+.sol-fin-ins__i--g3R { left: 175.625px; top: 220.625px; width: 27.5px; height: 19.375px; }
+.sol-fin-ins__i--g4L { left: 18.125px; top: 274.375px; width: 22.5px; height: 28.125px; }
+.sol-fin-ins__i--g4R { left: 176.25px; top: 276.875px; width: 28.125px; height: 24.375px; }
+.sol-fin-ins__i--g5L { left: 16.875px; top: 333.75px; width: 24.375px; height: 26.25px; }
+.sol-fin-ins__i--g5R { left: 175.625px; top: 336.875px; width: 28.75px; height: 18.75px; }
+/* c1 */ .sol-fin-ins__s--c1 { left: 12.5px; top: 15.625px; width: 335.625px; height: 325px; }
+/* band */ .sol-fin-ins__s--band { left: 0px; top: 340.625px; width: 360px; height: 130.625px; }
+/* promo */ .sol-fin-ins__s--promo { left: 12.5px; top: 24.375px; width: 335.625px; height: 81.25px; }
+/* c2 */ .sol-fin-ins__s--c2 { left: 12.5px; top: 602.5px; width: 335.625px; height: 284.375px; }
+/* c3 */ .sol-fin-ins__s--c3 { left: 12.5px; top: 895px; width: 335.625px; height: 286.25px; }
+/* c4 */ .sol-fin-ins__s--c4 { left: 12.5px; top: 1189.375px; width: 335.625px; height: 168.125px; }
+/* c5 */ .sol-fin-ins__s--c5 { left: 12.5px; top: 1365.625px; width: 335.625px; height: 385px; }

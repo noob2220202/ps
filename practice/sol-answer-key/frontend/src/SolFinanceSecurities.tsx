@@ -1,20 +1,35 @@
 // SolFinanceSecurities — 금융 탭 > 증권 하위 탭 루트 ('/finance/securities', 탭바 있음).
-//   영상 약 58~61.3초(카드 탭 푸터가 끝나는 57초 직후부터, 세그먼트가 보험으로 바뀌는 61.6초 직전까지 —
-//   최초의 거친 2초 간격 프레임만으로는 스크롤 위치를 오판하기 쉬워, 그 구간을 0.5~1초 단위로 다시
-//   추출해 재생 순서 그대로 확인함: 58s→59s→59.5s→60s→60.5s→61s→61.3s) 기준 픽셀 충실 재현.
-//   이 데모 계정은 증권계좌가 없어 화면 전체가 온보딩/교차판매뿐이고(공모주 신청 유도 CTA, 연금ETF 홍보,
-//   추천서비스 그리드, 제공사 푸터), 보유 종목·평가금액 같은 개인 자산 수치는 전혀 없음 — 이 화면은
-//   privacy banlist 에 새로 추가할 항목이 없다(회사명·상품명·일반 홍보문구만).
-//   실제 상호작용이 영상으로 확인된 건 세그먼트 서브탭 전환(공용 컴포넌트 담당)뿐 — 그 외 모든 버튼·링크는
-//   장식용(onClick 없음, SolFinanceBank/Card 와 같은 "조용히 무시" 관례, 대상 화면 전부 이번 배치 범위 밖).
-//   색은 영상 프레임(59/59.5/60초, 576x1280 = 논리 360x800 의 1.6배)을 PIL 로 직접 샘플링 — 자세한 근거는
-//   SolFinanceSecurities.css 머리 주석 참고.
+//   영상에서 증권 세그먼트가 활성인 구간은 57.0~61.0초 한 번뿐(57.5초 로딩 스켈레톤, 58.0초부터 실제 콘텐츠).
+//   기준 프레임(576x1280 물리 = 논리 360x800 의 1.6배):
+//     - 위쪽: 58.5초(58.0~58.5초 프레임 전부 같은 스크롤 위치·같은 픽셀로 확인).
+//     - 아래쪽: 60.2초 — 60.5초 프레임은 안드로이드 오버스크롤 '늘어남(stretch)' 효과가 걸린 상태라
+//       (카드2 제목→마지막 면책 줄 간격이 60.2/60.8초는 525~527물리인데 60.5초만 535물리) 세로 간격 실측에서 제외.
+//   화면 구성(영상 그대로, 위→아래): 금융 머리(제목 + ✦ + 검색메뉴) → 공용 서브탭(증권 활성)
+//     → 증권계좌 개설 카드(달력 일러스트 + '증권계좌 만들고/공모주 신청 준비할까요?' + [증권계좌 만들기])
+//     → 카드 배경 없는 연금ETF 홍보 줄(제목 2줄 + 파란 링크 + 3D 캔들 일러스트)
+//     → '증권 추천서비스' 카드(2열 x 3행) → 신한투자증권 제공 푸터(엠블럼+워드마크, 안내문, 면책문구). 여기가 스크롤 끝.
+//   개인정보: 이 화면에는 사람 이름·계좌번호·금액이 하나도 없다(회사명·서비스명·고정 안내문뿐).
+//   상호작용: 영상에서 확인된 건 세그먼트 전환(공용 컴포넌트)뿐 — 나머지 버튼·링크는 장식용(onClick 없음).
+//   SVG 는 전부 viewBox 를 '영상 물리 픽셀' 단위로 잡고(원점 = 그 그림의 영상 속 왼쪽 위), CSS 폭/높이를
+//   물리/1.6 논리 px 로 준다 — 영상 프레임에서 잰 좌표를 그대로 옮겨 적기 위함. 각 좌표 근거는 해당 함수 주석.
 import './SolFinanceSecurities.css'
 import SolFinanceSubTabs from './SolFinanceSubTabs.tsx'
+// 영상 프레임에서 직접 벡터화(색 군집 → 윤곽선 추적)한 그림들. 각 SVG 는 1단위 = 영상 물리 1px, 원점 = 아래 표기한
+// 영상 좌표 상자의 왼쪽 위 — 손으로 다시 그린 도형보다 겹쳐보기 오차가 확실히 작았던 것만 이 방식으로 바꿨다
+// (주식검색·주식순위 두 아이콘은 손그림 쪽이 겹쳐보기 오차가 더 작아 아래 SecGridIcon 에 그대로 둠).
+import secBrand from './assets/sec/brand.svg'
+import secCalendar from './assets/sec/calendar.svg'
+import secCandles from './assets/sec/candles.svg'
+import secCoupon from './assets/sec/coupon.svg'
+import secExchange from './assets/sec/exchange.svg'
+import secIpo from './assets/sec/ipo.svg'
+import secOrder from './assets/sec/order.svg'
+import secSearchMenu from './assets/sec/searchmenu.svg'
+import secSparkle from './assets/sec/sparkle.svg'
 
 type SecKind = 'order' | 'coupon' | 'search' | 'rank' | 'exchange' | 'ipo'
 
-/** 증권 추천서비스 — 영상 순서 그대로 6개(짝수라 은행/카드 그리드와 달리 마지막 줄도 2열 꽉 참) */
+/** 증권 추천서비스 — 영상 순서 그대로 6개(왼→오, 위→아래) */
 const SEC_RECOMMEND: readonly { label: string; kind: SecKind }[] = [
   { label: '주문내역', kind: 'order' },
   { label: '투자쿠폰함', kind: 'coupon' },
@@ -30,8 +45,9 @@ export default function SolFinanceSecurities() {
       <header className="sol-fin-sec__header">
         <h1 className="sol-fin-sec__title">금융</h1>
         <div className="sol-fin-sec__header-icons" aria-hidden="true">
-          <SparkleIcon />
-          <SearchMenuIcon />
+          {/* ✦ 58.5초 x443~479 · 검색메뉴 x509~547, y69~105 물리 */}
+          <img className="sol-fin-sec__hicon sol-fin-sec__hicon--sparkle" src={secSparkle} alt="" />
+          <img className="sol-fin-sec__hicon sol-fin-sec__hicon--search" src={secSearchMenu} alt="" />
         </div>
       </header>
 
@@ -40,9 +56,10 @@ export default function SolFinanceSecurities() {
       </div>
 
       <div className="sol-fin-sec__body">
-        {/* ───────────── 증권계좌 온보딩 (이 데모 계정은 증권계좌 미보유) ───────────── */}
+        {/* ───────────── 증권계좌 개설 카드 ───────────── */}
         <section className="sol-fin-sec__card sol-fin-sec__onboard">
-          <NotebookIcon />
+          {/* 58.5초 x220~358, y306~420 물리 */}
+          <img className="sol-fin-sec__illust" src={secCalendar} alt="" />
           <h2 className="sol-fin-sec__onboard-title">
             증권계좌 만들고
             <br />
@@ -53,7 +70,7 @@ export default function SolFinanceSecurities() {
           </span>
         </section>
 
-        {/* ───────────── 연금ETF 홍보 (카드 배경 없음, 은행 탭 '나의 퇴직연금' 과 같은 레이아웃) ───────────── */}
+        {/* ───────────── 연금ETF 홍보 (카드 배경 없음) ───────────── */}
         <section className="sol-fin-sec__etf">
           <div className="sol-fin-sec__etf-text">
             <span className="sol-fin-sec__etf-title">
@@ -62,13 +79,15 @@ export default function SolFinanceSecurities() {
               투자할 수 있어요!
             </span>
             <span className="sol-fin-sec__etf-link">
-              연금ETF 투자하기 <Chevron />
+              연금ETF 투자하기
+              <Chevron />
             </span>
           </div>
-          <CandlestickIcon />
+          {/* 58.5초 x398~524, y752~876 물리 */}
+          <img className="sol-fin-sec__candles" src={secCandles} alt="" />
         </section>
 
-        {/* ───────────── 증권 추천 서비스 (스크롤 끝 직전) ───────────── */}
+        {/* ───────────── 증권 추천서비스 ───────────── */}
         <section className="sol-fin-sec__card sol-fin-sec__recommend">
           <h2 className="sol-fin-sec__card-title">증권 추천서비스</h2>
           <ul className="sol-fin-sec__grid">
@@ -83,13 +102,17 @@ export default function SolFinanceSecurities() {
 
         {/* ───────────── 신한투자증권 제공 푸터 (스크롤 끝) ───────────── */}
         <footer className="sol-fin-sec__footer">
-          <div className="sol-fin-sec__footer-brand">
-            <SwanMarkIcon />
-            <span>신한투자증권</span>
-          </div>
-          <p className="sol-fin-sec__footer-caption">신한투자증권에서 제공하는 화면입니다.</p>
-          <p className="sol-fin-sec__footer-disclaimer">
-            신한투자증권에서 제공하는 투자정보는 고객의 투자판단을 위한 단순 참고용일 뿐, 제안 및 권유 종목 추천을 위해 작성된 것은 아닙니다.
+          {/* 엠블럼 + 워드마크 한 덩어리 — 60.2초 x28~228, y836~878 물리 */}
+          <img className="sol-fin-sec__footer-brand" src={secBrand} alt="신한투자증권" />
+          {/* 줄바꿈 위치는 영상 그대로 고정(60.2초: 안내문 1줄 + 면책문구 3줄) */}
+          <p className="sol-fin-sec__footer-text">
+            신한투자증권에서 제공하는 화면입니다.
+            <br />
+            신한투자증권에서 제공하는 투자정보는 고객의 투자판단을 위한
+            <br />
+            단순 참고용일 뿐, 제안 및 권유 종목 추천을 위해 작성된 것은
+            <br />
+            아닙니다.
           </p>
         </footer>
       </div>
@@ -97,156 +120,65 @@ export default function SolFinanceSecurities() {
   )
 }
 
-/* ───────────────────────── 아이콘 (단순 도형 — 실제 로고·일러스트를 그대로 베끼지 않는다) ───────────────────────── */
+/* ───────────────────────── 아이콘 ───────────────────────── */
 
+/** 링크 '>' — 58.5초 x195~202, y852~864 물리, 2물리 획 */
 function Chevron() {
   return (
-    <svg className="sol-fin-sec__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <polyline points="9 5 16 12 9 19" />
+    <svg className="sol-fin-sec__chevron" viewBox="0 0 10 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="2.5 2 8 8 2.5 14" />
     </svg>
   )
 }
 
-function SparkleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" />
-    </svg>
-  )
+/** 영상에서 벡터화한 그리드 아이콘(44x44 물리 상자: 왼쪽 열 x46, 오른쪽 열 x300, 위 = 행 중심 - 22, 60.2초 기준) */
+const SEC_TRACED: Partial<Record<SecKind, string>> = {
+  order: secOrder,
+  coupon: secCoupon,
+  exchange: secExchange,
+  ipo: secIpo,
 }
 
-function SearchMenuIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 6 H13" />
-      <path d="M4 11 H8" />
-      <path d="M4 16 H7" />
-      <circle cx="15" cy="13" r="4.5" />
-      <path d="M18.4 16.4 L21 19" />
-    </svg>
-  )
-}
-
-/** 온보딩 카드 일러스트 — 파란 표지 수첩(넘어간 페이지 2장 + 표지의 작은 'S' 백조 마크), 영상 속
-    공모주 안내 아이콘을 베끼지 않은 단순화 버전. 표지 파랑은 실측 (1,98,253)≈#0162fd → var(--sol-blue)
-    와 사실상 동일해 재사용. */
-function NotebookIcon() {
-  return (
-    <svg className="sol-fin-sec__notebook" viewBox="0 0 100 96" aria-hidden="true">
-      <rect x="21" y="31" width="58" height="56" rx="7" fill="#dde4f3" transform="rotate(-7 50 59)" />
-      <rect x="24" y="28" width="55" height="56" rx="7" fill="#eef2fb" transform="rotate(-2.5 51 56)" />
-      <rect x="21" y="17" width="57" height="61" rx="9" fill="var(--sol-blue)" />
-      <circle cx="49.5" cy="40" r="11" fill="rgba(255,255,255,0.16)" />
-      <path d="M45 35.3c3.7-2 6.2.9 6.2 3 0 3.2-6.2 3.2-6.2 6.4 0 2.1 2.5 4.9 6.2 3" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-/** 연금ETF 캔들차트 — 적/청 4개 몸통 + 위아래 꼬리선. 색은 실측: 청 rgb(20,126,253)≈#147efd,
-    적 rgb(243,83,84)≈#f35354 (t_59.5.png 캔들 영역 직접 샘플링, 둘 다 수십~수백 픽셀 단위로 반복 확인). */
-function CandlestickIcon() {
-  const bars: readonly { x: number; top: number; h: number; wickTop: number; wickBot: number; color: string }[] = [
-    { x: 4, top: 20, h: 28, wickTop: 10, wickBot: 54, color: '#147efd' },
-    { x: 24, top: 6, h: 40, wickTop: 0, wickBot: 52, color: '#f35354' },
-    { x: 44, top: 22, h: 24, wickTop: 12, wickBot: 50, color: '#147efd' },
-    { x: 61, top: 32, h: 16, wickTop: 24, wickBot: 54, color: '#f35354' },
-  ]
-  return (
-    <svg className="sol-fin-sec__candles" viewBox="0 0 80 64" aria-hidden="true">
-      {bars.map((b) => (
-        <g key={b.x}>
-          <line x1={b.x + 6} y1={b.wickTop} x2={b.x + 6} y2={b.wickBot} stroke={b.color} strokeWidth="2" strokeLinecap="round" />
-          <rect x={b.x} y={b.top} width="12" height={b.h} rx="2.6" fill={b.color} />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
-/** 증권 추천서비스 아이콘 6종 — t_60.png 의 2x3 그리드를 각 아이콘 타일 단위로 확대 샘플링해서 정한 색
-    (SolFinanceSecurities.css 머리 주석 참고), 모양은 실제 아이콘을 참고한 단순 도형. */
+/** 증권 추천서비스 아이콘 — 같은 44x44 물리 상자. 주식검색·주식순위는 60.2초 프레임을 픽셀 단위로 따라 그린 손그림
+    (벡터화본보다 겹쳐보기 오차가 작았음: 주식검색 6.2 vs 8.0, 주식순위 5.2 vs 5.3 평균 절대차). 색 실측:
+    주식검색 바탕 (230,230,244) 클립·은행 (74,82,96) · 주식순위 띠 (31,105,255) 몸통 (101,155,253) 아래테 (56,103,202).
+    2차 겹쳐보기 감사로 두 군데 보정: 주식검색 클립은 기준 프레임보다 살짝 크고 진했어서 폭/높이를 줄이고
+    옅게 했다. 주식순위는 기준 프레임이 아래 모서리가 둥글고 아래쪽이 하드엣지 띠가 아니라 부드러운 그림자라,
+    아래 두 모서리만 둥글게 하고(패스로 분리) 하드엣지 띠 대신 투명도 그라데이션 그림자로 바꿨다. */
 function SecGridIcon({ kind }: { kind: SecKind }) {
-  const body = (() => {
-    switch (kind) {
-      case 'order':
-        return (
-          <>
-            <rect x="4" y="5" width="16" height="15" rx="2.4" fill="#e9eef8" />
-            <rect x="4.2" y="5" width="15.6" height="4" fill="var(--sol-accent)" />
-            <path d="M8 2.6v3.2M16 2.6v3.2" stroke="var(--sol-accent)" strokeWidth="1.7" strokeLinecap="round" />
-            <path d="M8.2 13.4l2.4 2.3 5.2-5.3" fill="none" stroke="#4b4f5c" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </>
-        )
-      case 'coupon':
-        return (
-          <>
-            <rect x="3" y="5" width="14.5" height="14" rx="3" fill="#6b9bfb" />
-            <rect x="15.5" y="5" width="5.5" height="14" rx="2" fill="#2461f8" />
-            <line x1="7.6" y1="15" x2="13.2" y2="9" stroke="#eef2fb" strokeWidth="1.6" strokeLinecap="round" />
-            <circle cx="8.3" cy="9.6" r="1.3" fill="#eef2fb" />
-            <circle cx="12.6" cy="14.3" r="1.3" fill="#eef2fb" />
-          </>
-        )
-      case 'search':
-        return (
-          <>
-            <rect x="4" y="3.6" width="16" height="17" rx="2.4" fill="#e9eef8" />
-            <rect x="9" y="2" width="6" height="3" rx="1.3" fill="#3d4352" />
-            <path d="M12 7.6 L17 10.4 V11.4 H7 V10.4 Z" fill="#4b4f5c" />
-            <rect x="7.6" y="11.6" width="1.5" height="5.2" fill="#4b4f5c" />
-            <rect x="11.2" y="11.6" width="1.5" height="5.2" fill="#4b4f5c" />
-            <rect x="14.8" y="11.6" width="1.5" height="5.2" fill="#4b4f5c" />
-            <rect x="7" y="16.9" width="10" height="1.4" fill="#4b4f5c" />
-          </>
-        )
-      case 'rank':
-        return (
-          <>
-            <rect x="3" y="7" width="18" height="12" rx="3" fill="#6b9bfb" />
-            <rect x="3" y="7" width="18" height="3.6" rx="2" fill="#2461f8" />
-          </>
-        )
-      case 'exchange':
-        return (
-          <>
-            <path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3" fill="none" stroke="#5bd0e8" strokeWidth="2" strokeLinecap="round" />
-            <path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3" fill="none" stroke="#2f6fff" strokeWidth="2" strokeLinecap="round" />
-            <circle cx="12" cy="12" r="5.3" fill="#3d4352" />
-            <text x="12" y="15" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#fff">
-              $
-            </text>
-          </>
-        )
-      case 'ipo':
-        return (
-          <>
-            <path d="M6 4.5h9.2V21H6z" fill="#5bd0e8" />
-            <path d="M15.2 7.6 19.5 10V21h-4.3z" fill="#2461f8" />
-            <rect x="8" y="7.4" width="2" height="2" fill="#eef2fb" />
-            <rect x="11.6" y="7.4" width="2" height="2" fill="#eef2fb" />
-            <rect x="8" y="10.9" width="2" height="2" fill="#eef2fb" />
-            <rect x="11.6" y="10.9" width="2" height="2" fill="#eef2fb" />
-            <rect x="8" y="14.4" width="2" height="2" fill="#eef2fb" />
-            <rect x="11.6" y="14.4" width="2" height="2" fill="#eef2fb" />
-            <circle cx="17" cy="13.4" r="0.9" fill="#ffd45e" />
-          </>
-        )
-    }
-  })()
+  const traced = SEC_TRACED[kind]
+  if (traced) return <img className="sol-fin-sec__grid-icon" src={traced} alt="" />
   return (
-    <svg className="sol-fin-sec__grid-icon" viewBox="0 0 24 24" aria-hidden="true">
-      {body}
-    </svg>
-  )
-}
-
-/** 푸터 'Ⓢ' 신한 그룹 공용 백조 마크 — 실제 로고를 베끼지 않은 원 안 S자 곡선(SolFinanceCard 의
-    SwanMarkIcon 과 같은 모양 — 같은 그룹 계열사 제공 화면이라 같은 추상 마크를 공유하는 게 자연스럽다). */
-function SwanMarkIcon() {
-  return (
-    <svg className="sol-fin-sec__footer-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M8 8c3-1.6 5 0.6 5 2.4 0 2.6-5 2.6-5 5.2 0 1.8 2 4 5 2.4" strokeLinecap="round" />
+    <svg className="sol-fin-sec__grid-icon" viewBox="0 0 44 44" aria-hidden="true">
+      {kind === 'search' ? (
+        <>
+          <rect x="6" y="6.5" width="28.5" height="35" rx="1" fill="#e6e6f4" />
+          <rect x="14.6" y="4.8" width="12.2" height="4.8" rx="0.8" fill="#575f70" />
+          <polygon points="20 15.8 27.6 20.6 12.4 20.6" fill="#4a5260" />
+          <rect x="15.2" y="20.6" width="2.2" height="7" fill="#4a5260" />
+          <rect x="19.2" y="20.6" width="2.2" height="7" fill="#4a5260" />
+          <rect x="23.2" y="20.6" width="2.2" height="7" fill="#4a5260" />
+          <rect x="13.6" y="27.5" width="13.6" height="2.4" fill="#4a5260" />
+        </>
+      ) : (
+        <>
+          <defs>
+            <linearGradient id="secRankShadow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#1b3f8a" stopOpacity="0" />
+              <stop offset="100%" stopColor="#15316e" stopOpacity="0.55" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M4.5 9 H41 V32.5 Q41 36.5 37 36.5 H8.5 Q4.5 36.5 4.5 32.5 Z"
+            fill="#659bfd"
+          />
+          <path d="M4.5 10.2 Q4.5 9 5.7 9 H39.8 Q41 9 41 10.2 V14 H4.5 Z" fill="#1f69ff" />
+          <path
+            d="M4.5 27 H41 V32.5 Q41 36.5 37 36.5 H8.5 Q4.5 36.5 4.5 32.5 Z"
+            fill="url(#secRankShadow)"
+          />
+        </>
+      )}
     </svg>
   )
 }

@@ -1,36 +1,27 @@
 /* SolFinanceSecurities — 금융 > 증권 탭 루트.
-   영상 58~61.3초 구간(거친 2초 간격 프레임이 준 "스크롤이 왔다갔다 한다"는 착시를 0.5~1초 간격 재추출로
-   바로잡은 뒤)을 576x1280 물리(=논리 360x800 의 1.6배)로 PIL 직접 샘플링. 헤더·서브탭은 SolFinanceBank
-   와 같은 자리에 같은 크기로 나오는 것까지 프레임으로 확인해, 그 화면과 동일한 수치를 그대로 맞췄다
-   (높이 52px 머리, sticky 서브탭, 12px 카드 거터, 22px 카드 라운드 — 네 하위 탭이 같은 틀을 공유해야
-   스와이프하듯 넘길 때 어색하지 않다).
-     - 카드 바깥 가장자리 x=18..557 물리 → 논리 11..348 (은행 탭과 물리 픽셀 단위까지 동일) → 12px 거터.
-     - 카드 배경 (15,23,39)=#0f1727 — 은행 탭 카드와 같은 값이지만, 이 값은 전역 토큰이 아니라
-       SolHome.css 안 .sol-home 지역 변수(--sol-home-card)라 다른 화면 트리에서는 쓸 수 없다(참고로
-       SolFinanceCard.css 가 자기 카드에 var(--sol-home-card) 를 그대로 썼는데, .sol-finance-card 는
-       .sol-home 의 자손이 아니라 실제로는 매칭되지 않는 변수라 배경이 투명하게 빠지는 버그로 보임 —
-       이 화면은 그 실수를 따라하지 않고 은행 탭처럼 자기 지역 변수로 새로 둔다).
-     - 온보딩 카드: 버튼 좌우가 카드 패딩과 정확히 맞물림(카드 x18..557, 버튼 x50..525 → 패딩 32물리
-       =20논리 양쪽) → 카드 padding 32px 20px. 버튼 자체는 y562..639(77물리=48.1논리 높이), 폭
-       x50..525(475물리=296.9논리) → height 48px, 거의 알약에 가깝게 라운드.
-     - 버튼 그라데이션(왼쪽 연한 하늘색 → 가운데 진한 파랑 → 오른쪽 인디고)을 y575/630 두 줄, x 60~510
-       15px 간격으로 스캔해 고정값 3곳 확정: x60 ≈ rgb(143,200,247)=#8fc8f7, 가운데 트로프(x~285~300)
-       ≈ rgb(18,110,248)=#126ef8, x510 ≈ rgb(99,110,232)=#636ee8 — 가운데가 더 진한 'V자' 곡선이라
-       단순 2색 그라데이션이 아니라 3-stop 으로 재현.
-     - 연금ETF 캔들차트 색: t_59.5.png 에서 적(243,83,84)=#f35354·청(20,126,253)=#147efd 를 각각
-       수십~수백 픽셀 반복 확인(SolFinanceSecurities.tsx 주석 참고).
-     - 추천서비스 그리드 아이콘 6개: t_60.png 를 아이콘 타일 단위로 6배 확대해 모양을 직접 보고, 각
-       타일 안쪽 포인트를 재샘플링 — 공통 파랑 타일색 rgb(103,155,253)≈#6b9bfb(쿠폰 몸통·순위 타일이
-       공유), 진한 파랑 포인트(쿠폰 꼬리 등) ≈ #2461f8, 청록 ≈ rgb(88~109,202~208,227~244)→#5bd0e8,
-       흰 카드 바탕 ≈ rgb(228,231,246)→#e9eef8(은행 탭 PensionIllust 의 #e9eef8 과 동일값이라 그대로
-       재사용), 글자획 짙은 회색 ≈ #4b4f5c, 중앙 원판(환전신청) ≈ 은행 탭 자체 RecIcon 'exchange' 와
-       똑같이 #3d4352 를 재사용(두 화면 모두 "환전" 아이콘의 어두운 원판 색이 같아, 새로 고르지 않고
-       기존 값을 그대로 맞췄다).
-     - 푸터 텍스트: '신한투자증권' 라벨 줄은 전역 --sol-label, 안내문·면책문구는 더 옅은 --sol-muted —
-       실측 brand줄 rgb(121,121,133)≈--sol-label(139,147,168 대역)과 큰 차이 없고, 전역 토큰을 쓰면
-       .sol-home-card 류 스코프 버그를 피할 수 있어 전역 토큰을 우선했다.
-     - '금액' 토글/편집 줄 없음 — 은행·카드 탭과 달리 증권 탭은 보유 계좌가 없어 토글 줄 자체가 영상에
-       아예 나오지 않음(세그먼트 탭 바로 아래가 온보딩 카드) → 구현하지 않음. */
+   기준 프레임: 영상 58.5초(위쪽) · 60.2초(아래쪽, 60.5초는 오버스크롤 늘어남이 걸려 세로 실측 제외) — 576x1280 물리
+   = 논리 360x800 의 1.6배. 아래 모든 수치는 그 두 프레임을 PIL 로 잰 물리 좌표를 /1.6 한 값이고, 빌드 화면
+   스크린숏(deviceScaleFactor 1.6)과 overlay_diff.py 로 겹쳐 보며 맞췄다.
+   세로 기준점: 공용 서브탭 밑줄. 그 위쪽(상태바·머리·서브탭)은 은행/카드/보험과 공유하는 틀이라 이 파일에서
+   따로 보정하지 않는다(상태바가 영상보다 약 8~9물리 짧아 화면 전체가 그만큼 위로 붙는 건 공용 셸 몫).
+     - 카드 바깥 x19.5~556.5 물리 → 좌우 거터 12.19px, 라운드: 위 모서리 곡선 실측으로 r≈36물리 → 22.5px.
+     - 카드 배경 (15,23,39)=#0f1727, 페이지 배경 순검정.
+     - 카드1: 위 242 · 아래 704 물리. 일러스트 y310~415(카드 위에서 42.5px), 제목 잉크 469~496 / 515~542
+       (줄 간격 46물리 = 28.75px), 버튼 x50.5~525.5 · y589.5~666.5(296.9x48.1px), 버튼 라운드 r≈17물리 → 10.6px,
+       테두리 흰색 1px(실측 (247,252,255)~(198,230,255)), 버튼 가로 그라데이션 실측
+       x54 (148,202,247) · x100 (123,187,248) · x200 (65,146,248) · x288 (15,112,247) · x400 (57,110,239) · x500 (95,111,233) · x522 (103,110,229)
+       — 가운데가 가장 진한 'V' 꼴이라 7-stop 으로 그대로 옮김. 세로 방향 그라데이션 없음(x150 열 y592~663 전부 (94~98,165~168,247~249)).
+     - 연금ETF: 제목 잉크 763~786 / 803~827(40물리 간격 = 25px), 링크 850~866, 글자 시작 x46. 캔들 x404~518 · y756~872.
+     - 카드2: 위 923 · 아래 1269 물리(60.2초 +489 스크롤 환산). 제목 잉크 971~999 x51, 아이콘 행 중심 1055.5 / 1132.5 / 1208.5
+       (행 간격 약 76.5물리 = 47.8px), 왼쪽 아이콘 x50, 글자 x103, 오른쪽 아이콘 x304, 글자 x359.
+     - 푸터: 엠블럼 x32~63 · y1330~1361, 워드마크 x72~221, 안내/면책 4줄 잉크 1397 / 1430 / 1463 / 1496(33물리 = 20.625px 간격).
+     - 글자색 실측: 카드1 제목 (249,248,253), ETF 제목 (230,229,234), 링크 (81,121,241), 카드2 제목 (249,248,254),
+       그리드 라벨 (226,229,240), 워드마크·엠블럼 (130,139,160), 안내/면책 (132,137,151).
+       (라운드2 재검: 원본 576 프레임 그대로 상위 1% 밝기 = ETF (231,230,235)·그리드 (227,229,240)·워드마크 (131,139,160)
+        — 빌드를 576 으로 BOX 축소해 같은 방식으로 재면 ±1~4 이내 일치. 프레임을 720 으로 LANCZOS 확대해서 재면
+        가장자리 링잉으로 (249,248,251) 처럼 부풀려 나오므로 그 값으로 색을 올리지 말 것.)
+     - 글꼴 크기: 영상 글꼴(앱 전용 서체)과 Pretendard 의 글자 폭·높이 비가 달라 둘 다 100% 일치는 불가 —
+       잉크 폭(canvas measureText 로 역산)과 잉크 높이(Pretendard 한글 잉크 높이 ≈ 1.5물리/px)의 중간값으로 정함. */
 .sol-fin-sec {
   --sol-fin-sec-card: #0f1727;
   min-height: 100%;
@@ -39,13 +30,19 @@
   background: var(--sol-bg);
 }
 
-/* ───────────── 머리 (SolFinanceBank 와 동일 수치 — 네 하위 탭이 같은 틀을 공유) ───────────── */
+/* ───────────── 머리 (높이·제목은 SolFinanceBank 와 동일 — 네 하위 탭 공유 틀) ───────────── */
+/* 머리 높이·위 패딩은 3차(라운드2) 겹쳐보기 실측으로 다시 잡음: 공용 상태바가 이번 라운드에 영상과 같은 높이로
+   고쳐져(상태바 행 오프셋 0 확인) 예전 '상태바 짧음 보정'(52→62, 위 10px)이 오히려 화면 전체를 720 스케일
+   +10~11px(논리 5~5.5) 아래로 밀고 있었다. 실측(58.5초 대비, 720 스케일): 제목·아이콘 +11, 서브탭 라벨 +8.
+   서브탭 래퍼에 sticky 상태용 위 패딩 2.5px 를 새로 넣으므로(아래 .sol-fin-sec__subtabs 주석) 머리 바닥은
+   4+2.5 = 6.5px 올리고(62→55.5), 제목 중심((height+padding-top)/2)은 5.5px 올린다(36→30.5 → padding-top 5.5).
+   전역 리셋이 border-box 라 height 가 박스 전체 높이. */
 .sol-fin-sec__header {
   flex: none;
   display: flex;
   align-items: center;
-  height: 52px;
-  padding: 0 16px 0 20px;
+  height: 55.5px;
+  padding: 5.5px 18.125px 0 20px;
 }
 
 .sol-fin-sec__title {
@@ -56,24 +53,49 @@
   color: var(--sol-text);
 }
 
+/* ✦ 상자 x443~479(36물리 = 22.5px), 검색메뉴 상자 x509~547(38물리 = 23.75px), 사이 30물리 = 18.75px,
+   오른쪽 끝 여백 29물리 = 18.125px, 둘 다 y69~105(제목 잉크 중심과 같은 높이) */
 .sol-fin-sec__header-icons {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 18px;
-  color: var(--sol-text);
+  gap: 18.75px;
 }
 
-.sol-fin-sec__header-icons svg {
-  width: 22px;
-  height: 22px;
+.sol-fin-sec__hicon {
+  display: block;
+  height: 22.5px;
 }
 
+.sol-fin-sec__hicon--sparkle {
+  width: 22.5px;
+}
+
+.sol-fin-sec__hicon--search {
+  width: 23.75px;
+  margin-top: -1.25px;
+}
+
+/* 서브탭 sticky 래퍼. 60.2초(스크롤 끝) 기준 프레임 실측(720 스케일): 고정된 라벨 잉크 y91~121, 활성 밑줄
+   y153~156, 불투명 띠는 밑줄 바로 아래(y156)에서 끝나고 그 아래부터 CTA 가 보인다 — 즉 띠 바닥 = 밑줄 바닥.
+   (58.5초 위쪽 상태에서도 라벨 윗변→밑줄 = 62px@720 로 같음.)
+   공용 컴포넌트(61.6px: 위 14 + 탭 39.6 + 아래 8, 밑줄은 탭 바닥에서 1.75~3.75 위 = 컴포넌트 위에서 49.85~51.85)
+   를 이 래퍼가 overflow:hidden 으로 잘라 밑줄 바로 아래까지만 남긴다: 계산상 61.6 - 51.85 = 9.75, 실렌더 겹쳐보기로
+   -9.5 일 때 띠가 기준보다 1px@720 길어(본문 시작 y158 vs 157) -10 으로 맞춤.
+   (2차 라운드의 -16px 은 탭 버튼 안쪽까지 잘라 밑줄이 통째로 사라졌던 회귀 — 위·스크롤 두 상태 모두에서.)
+   빌드의 고정 라벨이 기준보다 5px@720 위에 붙어 있어 래퍼 위쪽에 2.5px 패딩(불투명 배경이라 그 틈으로 본문이
+   비치지 않음)을 둬 라벨·밑줄을 같이 내린다. */
 .sol-fin-sec__subtabs {
   position: sticky;
   top: 0;
   z-index: 3;
+  overflow: hidden;
+  padding-top: 2.5px;
   background: var(--sol-bg);
+}
+
+.sol-fin-sec__subtabs .sol-finance-subtabs {
+  margin-bottom: -10px;
 }
 
 /* ───────────── 본문 ───────────── */
@@ -81,167 +103,195 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px 12px 28px;
+  /* 위: 58.5초 대비 카드1 이하가 +10@720(논리 5) 아래였고, 위쪽 틀(머리 -6.5, 서브탭 래퍼 +2.5 패딩 +6.5 덜 잘림)
+     변화가 합쳐 +2.5 이므로 5 + 2.5 = 7.5 를 뺀다: 24.125 → 16.625.
+     아래: 스크롤 끝은 바닥 기준 정렬이라 아래 패딩이 클수록 내용이 위로 올라간다. 2차 라운드에서 30.5→24 로 줄인
+     건 방향이 반대였다(내용이 +12~14@720 아래로 처짐) — 30.5 로 되돌린다. */
+  padding: 16.625px 12.1875px 30.5px;
 }
 
 .sol-fin-sec__card {
-  border-radius: 22px;
+  border-radius: 22.5px;
   background: var(--sol-fin-sec-card);
   display: flex;
   flex-direction: column;
 }
 
-.sol-fin-sec__card-title {
-  margin: 0 0 0 4px;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-.sol-fin-sec__chevron {
-  width: 14px;
-  height: 14px;
-}
-
-/* ───────────── 증권계좌 온보딩 카드 ───────────── */
+/* ───────────── 카드1: 증권계좌 개설 ───────────── */
 .sol-fin-sec__onboard {
   align-items: center;
-  padding: 32px 20px 28px;
+  height: 288.75px;
+  padding: 40px 19.375px 0;
   text-align: center;
 }
 
-.sol-fin-sec__notebook {
-  width: 100px;
-  height: 96px;
+/* 상자 중심 x289 물리(화면 중심 288 보다 1물리 오른쪽) */
+.sol-fin-sec__illust {
+  flex: none;
+  display: block;
+  position: relative;
+  left: 0.625px;
+  width: 86.25px;
+  height: 71.25px;
 }
 
 .sol-fin-sec__onboard-title {
-  margin: 20px 0 0;
-  font-size: 20px;
+  margin: 25.575px 0 0;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 1.4;
-  color: var(--sol-text);
+  line-height: 28.75px;
+  letter-spacing: 1.15px;
+  color: #f9f8fd;
 }
 
 .sol-fin-sec__cta {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 48px;
-  margin-top: 28px;
-  border-radius: 24px;
-  background: linear-gradient(100deg, #8fc8f7 0%, #126ef8 55%, #636ee8 100%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  width: 296.875px;
+  height: 48.125px;
+  margin-top: 23.375px;
+  border: 1px solid rgba(240, 248, 255, 0.88);
+  border-radius: 10.6px;
+  background: linear-gradient(
+    90deg,
+    #94caf7 0%,
+    #7bbbf8 10.4%,
+    #4192f8 31.4%,
+    #0f70f7 50%,
+    #396eef 73.6%,
+    #5f6fe9 94.7%,
+    #676ee5 100%
+  );
   color: #ffffff;
-  font-size: 16px;
-  font-weight: 700;
+  padding-top: 2.5px;
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.75px;
 }
 
-/* ───────────── 연금ETF (카드 배경 없음 — 은행 탭 '나의 퇴직연금' 과 같은 레이아웃) ───────────── */
+/* ───────────── 연금ETF (카드 배경 없음) ───────────── */
 .sol-fin-sec__etf {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 8px 18px 22px;
+  position: relative;
+  height: 136.875px;
+  padding: 32.35px 0 0 15.95px;
 }
 
 .sol-fin-sec__etf-text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-width: 210px;
+  align-items: flex-start;
 }
 
 .sol-fin-sec__etf-title {
-  font-size: 16px;
+  font-size: 16.25px;
   font-weight: 700;
-  line-height: 1.3;
-  color: var(--sol-text);
+  line-height: 25px;
+  letter-spacing: 0.7px;
+  color: #e6e5ea;
 }
 
 .sol-fin-sec__etf-link {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  font-size: 13px;
+  gap: 4.4px;
+  margin-top: 5.7px;
+  font-size: 12.5px;
+  letter-spacing: 0.1px;
   font-weight: 500;
-  color: var(--sol-accent);
+  line-height: 18px;
+  color: #5179f1;
 }
 
+.sol-fin-sec__chevron {
+  width: 6.25px;
+  height: 10px;
+}
+
+/* 캔들 상자 x398~524 · y752~876 물리 */
 .sol-fin-sec__candles {
-  flex: none;
-  width: 76px;
-  height: 60px;
+  position: absolute;
+  top: 30.15px;
+  left: 236.4px;
+  width: 78.75px;
+  height: 77.5px;
 }
 
-/* ───────────── 증권 추천 서비스 ───────────── */
+/* ───────────── 카드2: 증권 추천서비스 ───────────── */
 .sol-fin-sec__recommend {
-  padding: 18px 16px 20px;
+  height: 216.25px;
+  padding: 26px 0 0 16.5625px;
+}
+
+.sol-fin-sec__card-title {
+  margin: 0 0 0 2.8px;
+  font-size: 18.75px;
+  letter-spacing: 0.6px;
+  font-weight: 700;
+  line-height: 28px;
+  color: #f9f8fe;
 }
 
 .sol-fin-sec__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 8px 0 0;
-  padding: 0 0 0 4px;
+  grid-template-columns: 158.75px 1fr;
+  grid-auto-rows: 47.8px;
+  margin: 5.4px 0 0;
+  padding: 0;
   list-style: none;
 }
 
 .sol-fin-sec__grid-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 4px 0;
+}
+
+/* 오른쪽 열 라벨 x359 물리 — 왼쪽 열보다 아이콘→글자 간격이 2물리 넓다 */
+.sol-fin-sec__grid-item:nth-child(even) .sol-fin-sec__grid-label {
+  margin-left: 8.85px;
 }
 
 .sol-fin-sec__grid-icon {
   flex: none;
-  width: 24px;
-  height: 24px;
+  display: block;
+  width: 27.5px;
+  height: 27.5px;
 }
 
 .sol-fin-sec__grid-label {
-  font-size: 15px;
+  position: relative;
+  top: 1.25px;
+  margin-left: 7.6px;
+  font-size: 14.75px;
+  letter-spacing: 0.5px;
   font-weight: 500;
-  line-height: 1.35;
-  color: var(--sol-text);
+  line-height: 20px;
+  color: #e2e5f0;
 }
 
 /* ───────────── 신한투자증권 제공 푸터 ───────────── */
 .sol-fin-sec__footer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 6px 8px 4px;
+  align-items: flex-start;
+  padding: 35.5px 0 0 7.8px;
 }
 
+/* 엠블럼 + 워드마크(벡터화) 상자 x28~228 · y836~878 물리 = 125x26.25px, 왼쪽 x28 */
 .sol-fin-sec__footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--sol-label);
-  font-size: 15px;
-  font-weight: 600;
+  display: block;
+  width: 125px;
+  height: 26.25px;
+  margin-left: -2.5px;
 }
 
-.sol-fin-sec__footer-mark {
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
-
-.sol-fin-sec__footer-caption {
-  margin: 0;
-  font-size: 12px;
-  color: var(--sol-muted);
-}
-
-.sol-fin-sec__footer-disclaimer {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.55;
-  color: var(--sol-muted);
+.sol-fin-sec__footer-text {
+  margin: 15.1px 0 0 0.625px;
+  font-size: 12.75px;
+  font-weight: 400;
+  line-height: 20.625px;
+  color: #848997;
+  white-space: nowrap;
 }

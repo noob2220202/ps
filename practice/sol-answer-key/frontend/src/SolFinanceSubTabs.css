@@ -3,7 +3,10 @@
      - 좌측 시작 x=32 물리(=20 논리) — 같은 프레임의 "금융" 페이지 제목 시작 x 와 동일, 같은 좌측 거터를 공유.
      - 네 라벨(은행/카드/증권/보험) 전부 글자잉크 폭 약 44-45 물리(≈28 논리)로 거의 동일 — 활성(볼드)도 폭이
        안 늘어남(한글 완성형 글자는 자소 폭이 굵기와 무관하게 고정). → 활성/비활성 font-size 는 같고 굵기만 다르다.
-     - 탭 사이 간격 36-38 물리(≈23-24 논리) 세 군데 모두 비슷 → gap 24px.
+     - (2차 겹쳐보기 감사로 교체) 탭 사이 간격: 58.5s(증권 활성)·64.5s(보험 활성) 프레임 720 스케일 실측 라벨 잉크
+       시작 x = 40/144/244/347, 밑줄 = 활성 라벨 잉크 시작점부터 62px 폭(31 논리), 두께 2 논리,
+       라벨 잉크 윗변 + 62px(720) 에 위치. → font-size 17.5, gap 19.4, 왼쪽 패딩 18.5, 증권 앞만 -1.5 로 맞춤
+       (예전 gap 24 / 18px 은 라벨이 40/158/272/386 으로 점점 오른쪽으로 밀렸다).
      - 글자잉크 세로 범위 y 162-186(24 물리≈15 논리) — 같은 프레임 "금융" 제목(34 물리≈21 논리, 폭/높이 비율로
        역산한 font-size 약 28px)과 같은 폰트로 비례 추정하면 라벨 font-size 는 약 18-20px → 기존에 이미 쓰는
        "강조 라벨" 스케일 18px(SolHome .sol-home__card-title, 자리표시자였던 SolFinanceBank __title 과 동일)에 맞춤.
@@ -21,8 +24,8 @@
   --sol-finance-subtabs-underline: #686f81;
   display: flex;
   align-items: flex-start;
-  gap: 24px;
-  padding: 14px 20px 8px;
+  gap: 19.4px;
+  padding: 14px 20px 8px 18.5px;
   background: var(--sol-bg);
 }
 
@@ -30,9 +33,11 @@
   position: relative;
   flex: none;
   padding: 2px 1px 16px;
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 500;
-  line-height: 1.2;
+  /* 줄 높이는 예전 18px x 1.2 = 21.6px 그대로 고정 — 이 컴포넌트 전체 높이(61.6px)를 금융 하위 화면 4개가
+     각자 세로 기준점으로 쓰고 있어서, 글자 크기만 줄이고 세로 치수는 한 픽셀도 바꾸지 않는다 */
+  line-height: 21.6px;
   color: var(--sol-finance-subtabs-inactive);
   white-space: nowrap;
 }
@@ -40,13 +45,17 @@
 .sol-finance-subtabs__tab::after {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: 28px;
-  height: 3px;
+  left: 1.25px;
+  bottom: 1.75px;
+  width: 31px;
+  height: 2px;
   border-radius: 999px;
   background: transparent;
+}
+
+/* 원본 실측 라벨 피치(720 스케일)는 104/100/103 로 카드→증권 사이만 1.5px 좁다 — 증권 앞만 당긴다(보험은 증권을 따라 같이 당겨짐) */
+.sol-finance-subtabs__tab:nth-child(3) {
+  margin-left: -1.5px;
 }
 
 .sol-finance-subtabs__tab--active {

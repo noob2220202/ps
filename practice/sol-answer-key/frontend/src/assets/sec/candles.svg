@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 124" width="126" height="124"><!-- rebuilt as smooth-shaded rounded candles (gradient fill) to replace the old flat color-cluster trace, which
+     rendered as hard-edged posterized bands with a stray dark blob inside the tall candle. Body/wick boxes and
+     gradient stops were re-measured directly from video frame 58.5s x398-524 y752-876 (576x1280 phys px; 1 unit =
+     1 phys px) via per-column/per-row pixel sampling of the source frame (not estimated): each body is a flat
+     left-lit / right-shaded 3D column, bright through roughly its left half then darkening over the last third,
+     with a measured corner radius of ~5 units (checked on 2 of the 4 bodies' top-edge rounding profiles). -->
+<defs>
+<linearGradient id="secCandleA"><stop offset="0%" stop-color="#147efa"/><stop offset="50%" stop-color="#107af8"/><stop offset="75%" stop-color="#2849c1"/><stop offset="100%" stop-color="#2e45b2"/></linearGradient>
+<linearGradient id="secCandleB"><stop offset="0%" stop-color="#f25253"/><stop offset="40%" stop-color="#f15152"/><stop offset="65%" stop-color="#b93846"/><stop offset="100%" stop-color="#943242"/></linearGradient>
+<linearGradient id="secCandleC"><stop offset="0%" stop-color="#147df9"/><stop offset="50%" stop-color="#0a74f3"/><stop offset="75%" stop-color="#2458db"/><stop offset="100%" stop-color="#2651d0"/></linearGradient>
+<linearGradient id="secCandleD"><stop offset="0%" stop-color="#f15152"/><stop offset="50%" stop-color="#f0514f"/><stop offset="65%" stop-color="#ce3e41"/><stop offset="100%" stop-color="#c53a3d"/></linearGradient>
+</defs>
+<rect x="16.5" y="23" width="6" height="81" rx="3" fill="#c7c7cf"/>
+<rect x="46" y="4" width="6" height="107" rx="3" fill="#c7c7cf"/>
+<rect x="74" y="33" width="7" height="62" rx="3" fill="#c7c7cf"/>
+<rect x="102.5" y="59" width="7" height="61" rx="3" fill="#c7c7cf"/>
+<rect x="6" y="34" width="27" height="59" rx="5" fill="url(#secCandleA)"/>
+<rect x="35" y="17" width="28" height="82" rx="5" fill="url(#secCandleB)"/>
+<rect x="64" y="43" width="27" height="42" rx="5" fill="url(#secCandleC)"/>
+<rect x="92" y="68" width="27" height="43" rx="5" fill="url(#secCandleD)"/>
+</svg>
