@@ -1,0 +1,242 @@
+/* SolProductSavings — 모든상품 > 저축 탭.
+   이 탭은 과제 지시대로 "플랫 스크롤 리스트"(섹션들을 카드로 가두지 않고 한 배경 위에 그냥 순서대로 쌓는
+   방식) — SolProductSection.tsx 머리 주석이 이미 구분해둔 두 스타일(발견 탭처럼 섹션마다 독립 카드로 감싸는
+   방식 vs 입출금 탭처럼 카드 테두리 없이 화면 전체가 한 배경인 방식) 중 후자를 따른다. 저축 탭 자체의
+   배경색은 이 빌드 세션에서 직접 재확인하지 못해(영상 파일 접근 불가) 같은 "플랫, 카드 없음" 계열인
+   SolProductDeposit 이 이미 확정한 톤(#0a0f1c 본문 / #0f1727 서브탭 sticky 줄)을 그대로 재사용한다 —
+   이 메가메뉴 전체가 공유하는 "플랫 스타일" 색 어휘라 임의로 새 값을 짓지 않음.
+   타이틀 바 치수(58.5px / 24px / 아이콘 gap 18px)는 SolFinanceBank/Card·SolProductDiscover/Deposit 와 같은
+   치수 패밀리를 그대로 재사용(공유 프리미티브 머리 주석에 이미 기록된 72.0s 실측). */
+.sol-product-savings {
+  --sol-product-savings-bg: #0a0f1c;
+  --sol-product-savings-subtabs-bg: #0f1727;
+  --sol-product-savings-badge-bg: #512231; /* SolProductSection 의 뱃지 톤과 동일 값(파일이 달라 var() 로 못
+    물려받아 다시 선언 — 이 메가메뉴의 "뱃지" 색은 전부 이 톤으로 통일) */
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sol-product-savings-bg);
+}
+
+/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ───────────────────────── */
+.sol-product-savings__header {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 58.5px;
+  padding: 3.5px 20px 0 20px;
+}
+
+.sol-product-savings__title {
+  flex: 1 1 auto;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-product-savings__title .sol-product-savings__chevron {
+  width: 18px;
+  height: 18px;
+}
+
+.sol-product-savings__header-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--sol-text);
+}
+
+.sol-product-savings__header-icons svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.sol-product-savings__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍼 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
+.sol-product-savings__subtabs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--sol-product-savings-subtabs-bg);
+}
+
+/* ───────────────────────── 본문 ───────────────────────── */
+.sol-product-savings__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 32px;
+}
+
+/* ───────────────────────── 탭 전용 프로모 캐러셀 (2슬라이드, JSON tabLevelPromoCarousel) ───────────────────────── */
+.sol-product-savings__carousel {
+  position: relative;
+  margin: 14px 20px 6px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--sol-panel-bg);
+}
+
+.sol-product-savings__carousel-track {
+  display: flex;
+  width: 200%;
+  transition: transform 320ms ease;
+}
+
+.sol-product-savings__slide {
+  flex: 0 0 50%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 34px;
+}
+
+.sol-product-savings__slide-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sol-product-savings__slide-headline {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sol-text);
+}
+
+.sol-product-savings__slide-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-product-savings__slide-badge {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--sol-product-savings-badge-bg);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sol-product-savings__slide-rate {
+  font-size: 12.5px;
+  color: var(--sol-accent);
+}
+
+.sol-product-savings__slide-visual {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+
+.sol-product-savings__slide-visual svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-product-savings__carousel-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sol-product-savings__carousel-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--sol-label);
+}
+
+.sol-product-savings__carousel-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.sol-product-savings__carousel-btn:active {
+  opacity: 0.8;
+}
+
+.sol-product-savings__carousel-index {
+  min-width: 24px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-product-savings__carousel-pause {
+  margin-left: 2px;
+}
+
+.sol-product-savings__carousel-pause svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ───────────────────────── 섹션 묶음 (플랫 — 섹션별 카드 테두리 없음) ───────────────────────── */
+.sol-product-savings__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  margin-top: 16px;
+  padding: 0 20px;
+}
+
+.sol-product-savings__group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ───────────────────────── 적금 15 — 더보기/접기 (SolProductSection 에 토글 슬롯이 없어 바로 밑에 별도 버튼) ───────────────────────── */
+.sol-product-savings__more {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 18px 2px;
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-product-savings__more:active {
+  opacity: 0.8;
+}
+
+.sol-product-savings__more .sol-product-savings__chevron {
+  width: 16px;
+  height: 16px;
+}

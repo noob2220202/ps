@@ -1,0 +1,145 @@
+/* SolProductSection — 상품 탭(모든상품) 공용 섹션 블록(헤더 + 선택적 CTA 카드 + items 행 리스트).
+   바깥 카드 틀(마진/배경/둥근모서리)은 스스로 칠하지 않는다 — 탭마다 다르게 나타나 각 화면이 직접 입힌다
+   (SolProductSection.tsx 머리 주석 "스코프 결정" 참고). 아래 수치는 전부 영상 post-input-seek 프레임
+   (576x1280 물리 = 논리 360x800 의 1.6배) PIL 실측 또는 그 실측에 가장 가까운 기존 프로젝트 스케일 재사용.
+
+   - 섹션 제목: 영상 72.0초 "특화 ZONE" 글자잉크 세로범위 22px 물리(≈13.75 논리) — 기존 "카드 제목" 스케일
+     19px(SolFinanceBank/Card 의 __card-title 과 동일)과 가장 가깝게 맞아떨어져 그대로 재사용.
+   - 카운트: 82.3초 "입출금 14" 프레임 실측 — 숫자가 배지/알약이 아니라 제목 바로 뒤 일반 텍스트로, 색만
+     파랑 (78,123,249)≈#4e7bf9 로 다르다(추측 금지, 직접 샘플링). --sol-accent(#4c8dff)와 비슷하지만
+     소폭 달라(SolFinanceSubTabs 가 비슷한 이유로 지역 변수를 둔 것과 같은 원칙) 지역 변수로 둔다.
+   - CTA 카드: 82.3초("우리아이 통장 만들기") 실측 배경 (26,31,51)≈#1a1f33 — 기존 전역 토큰
+     --sol-panel-bg(#1e2332, 입력창/박스 바탕)와 사실상 같은 값이라 그대로 재사용(새 토큰 안 만듦).
+     테두리 선(stroke)은 없음(실측: 카드 가장자리에 배경과 다른 테두리 색 없이 바로 전환) — "강조 테두리"는
+     리스트와 분리된 별도 채움 카드 자체로 구현, 리스트 1번 항목처럼 안 보이게 margin-bottom 으로 분리.
+   - items 아이콘 타일: 44x44, 라운드 12px — 기존 SolFinanceBankAccount 의 44px 타일 컨벤션 재사용.
+     타일 배경은 SolProductChipRow 의 비활성 칩과 같은 톤(#171c29)으로 통일(이 메가메뉴 전용 "짙은 틸" 어휘).
+   - 뱃지(badge): 84.0초 "추천" 뱃지 실측 배경 (81,34,43)≈#512231(짙은 와인), 흰 글자 — 계약상 배지는
+     문자열 하나뿐이라(색상 variant 없음) 이 한 가지 톤을 전부에 적용.
+   - 항목 사이 구분선 없음(실측: 특화 ZONE·입출금14 목록 모두 줄 사이는 여백뿐, 선 없음) — 기존 "은행 추천
+     서비스" 그리드와 같은 무구분선 리스트 관례. */
+.sol-product-section {
+  --sol-product-accent: #4e7bf9;
+  --sol-product-tile-bg: #171c29;
+  --sol-product-badge-bg: #512231;
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-product-section__head {
+  display: flex;
+  align-items: center;
+}
+
+.sol-product-section__title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-product-section__count {
+  color: var(--sol-product-accent);
+}
+
+/* ───────────────────────── CTA 강조 카드 ───────────────────────── */
+.sol-product-section__cta {
+  margin-top: 16px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  background: var(--sol-panel-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sol-product-section__cta-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--sol-text);
+}
+
+.sol-product-section__cta-row {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--sol-label);
+}
+
+/* ───────────────────────── items 리스트 ───────────────────────── */
+.sol-product-section__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-product-section__item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 0;
+}
+
+.sol-product-section__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--sol-product-tile-bg);
+}
+
+.sol-product-section__icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.sol-product-section__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sol-product-section__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sol-product-section__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sol-text);
+}
+
+.sol-product-section__badge {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--sol-product-badge-bg);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sol-product-section__subtitle {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--sol-label);
+}
+
+.sol-product-section__chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--sol-label);
+}

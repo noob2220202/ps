@@ -1,0 +1,225 @@
+/* SolProductDiscover — 모든상품 메가메뉴 > 발견 탭.
+   타이틀 바 수치는 공유 프리미티브 머리 주석에 이미 기록된 72.0s 실측(576x1280 물리 = 논리 360x800 의
+   1.6배)을 그대로 재사용한다 — "모든상품 ⌄" + 장바구니/반짝임/검색 3아이콘 바는 SolFinanceCard 의
+   "금융"+✦+⌕ 머리(.sol-finance-card__header: height 58.5px, padding 3.5px 20px 0 20px, title 24px/700,
+   아이콘 gap 18px/22px)와 완전히 같은 치수 패밀리라고 그 주석에 명시돼 있어 그 값을 그대로 가져왔다
+   (아이콘 한 개 늘어난 것만 다름). 스크롤하면 이 타이틀 바는 같이 사라지고 9탭 서브탭만 sticky 로 남는다
+   (SolFinanceCard/Bank 와 동일 패턴) — 배경은 SolProductSubTabs 자체가 칠하지 않으므로 이 sticky 래퍼가
+   var(--sol-bg) 를 칠한다(발견 탭은 카드 밖이 전부 순검정이라 다른 색이 필요 없다).
+   섹션 카드 바깥 틀(좌우 마진 12px, 둥근 모서리, 패널 배경)은 SolProductSection.css 머리 주석이 명시한 대로
+   "발견 탭 72.0초: 각 섹션이 좌우 12px 마진 + 둥근 모서리의 독립 카드, 카드 밖은 순검정" 실측값을 그대로 쓴다.
+   카드 안쪽 가로 패딩은 20px(이 화면의 검색창/칩 로우가 쓰는 공통 거터와 맞춰, SolProductSection 의 제목/행이
+   margin:0 으로 카드 안쪽 경계에 바로 붙는 점 + SolProductChipRow 자체 padding(20px, 수정 불가)을 상쇄하는
+   음수 마진까지 셋이 전부 같은 x 선에 맞도록 역산한 값 — 아래 __chips 주석 참고). */
+.sol-product-discover {
+  --sol-product-discover-card: #0f1727; /* 기존 카드 톤(--sol-fin-bank-card 등)과 동일 값 재사용 */
+  --sol-product-discover-accent: #4e7bf9; /* SolProductSection 의 카운트 색(--sol-product-accent)과 같은 값 — 이
+    메가메뉴 전체가 공유하는 "강조 숫자" 색이라 순위 숫자에도 그대로 맞춰 재사용(파일이 달라 var() 로는
+    못 물려받아 같은 값을 다시 선언) */
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sol-bg);
+}
+
+/* ───────────────────────── 타이틀 바 ───────────────────────── */
+.sol-product-discover__titlebar {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 58.5px;
+  padding: 3.5px 20px 0 20px;
+}
+
+.sol-product-discover__title-group {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sol-product-discover__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-product-discover__title-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--sol-text);
+}
+
+.sol-product-discover__title-icons svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ───────────────────────── 화살표 / 드롭다운 ───────────────────────── */
+.sol-product-discover__chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--sol-label);
+}
+
+.sol-product-discover__chevron--title {
+  width: 20px;
+  height: 20px;
+  color: var(--sol-text);
+}
+
+/* ───────────────────────── 서브탭 (sticky 래퍼 — SolProductSubTabs 자체는 수정하지 않는다) ───────────────────────── */
+.sol-product-discover__sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--sol-bg);
+}
+
+/* ───────────────────────── 본문 ───────────────────────── */
+.sol-product-discover__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0 24px;
+}
+
+/* ───────────────────────── 검색창 ───────────────────────── */
+.sol-product-discover__search {
+  margin: 10px 20px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-product-discover__search-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-product-discover__search-head svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.sol-product-discover__search-box {
+  margin-top: 10px;
+  padding: 1.4px;
+  border-radius: 16px;
+  /* "subtle blue/cyan gradient border" — 기존 --sol-blue 를 한쪽 끝으로 재사용, 반대쪽만 새 지역값 */
+  background: linear-gradient(135deg, #58d6ff 0%, var(--sol-blue) 100%);
+}
+
+.sol-product-discover__search-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14.6px;
+  background: var(--sol-panel-bg);
+}
+
+.sol-product-discover__search-placeholder {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14.5px;
+  color: var(--sol-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-product-discover__search-inner svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--sol-label);
+}
+
+/* ───────────────────────── 섹션 카드 (바깥 틀 — SolProductSection 은 스스로 칠하지 않는다) ───────────────────────── */
+.sol-product-discover__card {
+  margin: 0 12px;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--sol-product-discover-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-product-discover__card-title {
+  /* SolProductSection 의 제목(margin:0, 카드 안쪽 경계에 바로 붙음)과 같은 x 위치에 맞춘다 */
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+/* 칩 로우 — SolProductChipRow 자체 padding(20px, 고정)을 상쇄해 첫 칩이 카드 제목과 같은 x 에서 시작하게 함 */
+.sol-product-discover__chips {
+  margin: 12px -20px 0;
+}
+
+/* 관심사 칩 하위 "여행 준비 필수템 모음" / "함께하면 좋은 상품" — 중첩 SolProductSection 2개를 이어붙임 */
+.sol-product-discover__subsection-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.sol-product-discover__subsection-stack > .sol-product-section + .sol-product-section {
+  margin-top: 10px;
+}
+
+/* ───────────────────────── 내 또래 인기상품 — 순위 리스트(아이콘 타일 없음) ───────────────────────── */
+.sol-product-discover__ranked {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+
+.sol-product-discover__ranked-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 0;
+}
+
+.sol-product-discover__rank {
+  flex: none;
+  width: 44px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--sol-product-discover-accent);
+}
+
+.sol-product-discover__ranked-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sol-product-discover__ranked-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sol-text);
+}
+
+.sol-product-discover__ranked-sub {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--sol-label);
+}

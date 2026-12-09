@@ -1,0 +1,53 @@
+/* SolProductChipRow — 상품 탭 공용 필 모양 필터 칩 로우.
+   영상 82-90초 프레임(입출금 탭 "입출금/증권계좌(신한)/증권계좌(기타)/사업자" 칩, post-input seek,
+   576x1280 물리 = 논리 360x800 의 1.6배) PIL 실측:
+     - 칩 높이 41px 물리 ≈ 26 논리, 완전 둥근 필.
+     - 활성 칩 채움 (239,243,249)≈#eff3f9(거의 흰색) + 짙은 네이비 글자. 비활성 칩 채움 (23,28,41)≈#171c29
+       + var(--sol-text) 글자 — 활성/비활성이 색 반전 관계.
+     - 칩 사이 간격 16px 물리 ≈ 10 논리. 로우 왼쪽 여백 32px 물리 ≈ 20 논리(다른 화면과 같은 거터).
+   disabled 칩은 .sol-product-chiprow__chip 과 완전히 같은 비주얼(밝기 그대로, 디밍 금지) — 커서/클릭만 다르다.
+   배경은 칠하지 않는다(투명) — 소비 화면의 sticky 래퍼가 배경을 맡는다(SolProductSubTabs 와 동일 원칙). */
+.sol-product-chiprow {
+  --sol-product-chip-bg: #171c29;
+  --sol-product-chip-active-bg: #eef2f8;
+  --sol-product-chip-active-text: #141a29;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: transparent;
+}
+
+.sol-product-chiprow::-webkit-scrollbar {
+  display: none;
+}
+
+.sol-product-chiprow__chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--sol-product-chip-bg);
+  color: var(--sol-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sol-product-chiprow__chip--active {
+  background: var(--sol-product-chip-active-bg);
+  color: var(--sol-product-chip-active-text);
+}
+
+.sol-product-chiprow__chip:not([aria-disabled='true']):active {
+  opacity: 0.85;
+}
+
+.sol-product-chiprow__chip[aria-disabled='true'] {
+  cursor: default;
+}

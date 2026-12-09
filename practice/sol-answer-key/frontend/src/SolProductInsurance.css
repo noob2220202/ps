@@ -1,0 +1,298 @@
+/* SolProductInsurance — 모든상품 > 보험 탭.
+   배경: 이 메가메뉴의 "플랫, 카드 없음" 계열(SolProductDeposit/Savings/Forex/Pension 이 이미 확정한 #0a0f1c
+   본문 / #0f1727 서브탭 sticky 줄 톤) 그대로 재사용 — 이 탭 전용으로 측정된 색이 JSON 에 없어 임의로 새
+   값을 짓지 않고 메가메뉴 전체가 공유하는 색 어휘를 쓴다.
+   타이틀 바 치수(58.5px/24px/아이콘 gap 18px)·서브탭/칩 sticky top 값(61.6px, 서브탭 자연 높이)은 공유
+   프리미티브 머리 주석 + SolProductDeposit/Loan 이 이미 확정한 측정치를 그대로 재사용. */
+.sol-product-insurance {
+  --sol-product-insurance-bg: #0a0f1c;
+  --sol-product-insurance-subtabs-bg: #0f1727;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sol-product-insurance-bg);
+}
+
+/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ───────────────────────── */
+.sol-product-insurance__header {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 58.5px;
+  padding: 3.5px 20px 0 20px;
+}
+
+.sol-product-insurance__title {
+  flex: 1 1 auto;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-product-insurance__title .sol-product-insurance__chevron {
+  width: 18px;
+  height: 18px;
+}
+
+.sol-product-insurance__header-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--sol-text);
+}
+
+.sol-product-insurance__header-icons svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.sol-product-insurance__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍍 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
+.sol-product-insurance__subtabs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--sol-product-insurance-subtabs-bg);
+}
+
+/* ───────────────────────── 본문 ───────────────────────── */
+.sol-product-insurance__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 32px;
+}
+
+/* ───────────────────────── 공급자 토글(신한은행|신한라이프, 일반 흐름 — sticky 아님) ───────────────────────── */
+.sol-product-insurance__provider {
+  margin-top: 4px;
+}
+
+/* ───────────────────────── 보장/저축투자 점프 칩 (공용, 서브탭 바로 밑 sticky) ───────────────────────── */
+.sol-product-insurance__chips-sticky {
+  position: sticky;
+  top: 61.6px;
+  z-index: 4;
+  background: var(--sol-product-insurance-bg);
+}
+
+/* ───────────────────────── 탭 전용 프로모 캐러셀(3슬라이드, SOLmate 추천상품) ───────────────────────── */
+.sol-product-insurance__carousel {
+  position: relative;
+  margin: 10px 20px 6px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--sol-panel-bg);
+}
+
+.sol-product-insurance__carousel-track {
+  display: flex;
+  width: 300%;
+  transition: transform 320ms ease;
+}
+
+.sol-product-insurance__slide {
+  flex: 0 0 33.3333%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px 34px;
+  min-height: 78px;
+}
+
+.sol-product-insurance__slide-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sol-product-insurance__slide-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sol-accent);
+}
+
+.sol-product-insurance__slide-headline {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--sol-text);
+  white-space: pre-line;
+}
+
+.sol-product-insurance__slide-product {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--sol-label);
+}
+
+.sol-product-insurance__slide-visual {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+
+.sol-product-insurance__slide-visual svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-product-insurance__carousel-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sol-product-insurance__carousel-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--sol-label);
+}
+
+.sol-product-insurance__carousel-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.sol-product-insurance__carousel-btn:active {
+  opacity: 0.8;
+}
+
+.sol-product-insurance__carousel-index {
+  min-width: 24px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-product-insurance__carousel-pause {
+  margin-left: 2px;
+}
+
+.sol-product-insurance__carousel-pause svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ───────────────────────── 섹션 묶음 (플랫 — 섹션별 카드 테두리 없음) ───────────────────────── */
+.sol-product-insurance__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  margin-top: 16px;
+  padding: 0 20px;
+}
+
+.sol-product-insurance__group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ───────────────────────── 트레일링 CTA(보장 섹션 뒤, "서비스 안내") ───────────────────────── */
+.sol-product-insurance__trailing-cta {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--sol-panel-bg);
+}
+
+.sol-product-insurance__trailing-cta-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.sol-product-insurance__trailing-cta-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-product-insurance__trailing-cta-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sol-text);
+}
+
+.sol-product-insurance__trailing-cta-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-product-insurance__trailing-cta-link .sol-product-insurance__chevron {
+  width: 15px;
+  height: 15px;
+}
+
+/* ───────────────────────── 규제 고지 풋터(비내비게이션, 공개 법정 고지) ───────────────────────── */
+.sol-product-insurance__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 30px 20px 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--sol-divider);
+}
+
+.sol-product-insurance__footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-product-insurance__footer-link .sol-product-insurance__chevron {
+  width: 14px;
+  height: 14px;
+}
+
+.sol-product-insurance__footer-line {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sol-muted);
+}

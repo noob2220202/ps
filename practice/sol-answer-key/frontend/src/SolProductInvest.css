@@ -1,0 +1,264 @@
+/* SolProductInvest — 모든상품 > 투자 탭.
+   이 탭은 SolProductDeposit/Savings 와 같은 "플랫 스크롤"(섹션들을 카드로 가두지 않고 한 배경 위에 그냥
+   순서대로 쌓는 방식) 계열 — invest.json 이 "a single continuous vertical scroll ... pill-style chip strip
+   above the list auto-highlights whichever section is currently in view" 라고 명시해(대출 탭처럼 칩마다 다른
+   리스트를 교체하는 방식이 아님) SolProductDeposit 의 스크롤-스파이+점프 구조를 그대로 재사용한다. 배경색은
+   이 메가메뉴의 "플랫 스타일" 색 어휘(SolProductDeposit 이 확정한 #0a0f1c 본문 / #0f1727 서브탭 sticky 줄,
+   SolProductSavings 가 "임의로 새 값을 짓지 않음" 원칙으로 재사용한 것과 동일 값)를 그대로 재사용한다 — 이
+   탭 자체의 배경색을 독립적으로 재측정하지 않았으나, invest.json 이 명시한 구조(타이틀 바+9탭 스트립 바로
+   아래 배치, 카드 테두리 언급 없음)가 Deposit/Savings 와 같은 "카드 없는 단일 배경" 계열임을 뒷받침한다.
+   타이틀 바 치수(58.5px / 24px / 아이콘 gap 18px)·서브탭 sticky top 값은 공유 프리미티브 머리 주석에 이미
+   기록된 72.0s 실측을 그대로 재사용(SolProductDiscover/Deposit/Savings/Loan 과 동일 치수 패밀리). */
+.sol-product-invest {
+  --sol-product-invest-bg: #0a0f1c;
+  --sol-product-invest-subtabs-bg: #0f1727;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sol-product-invest-bg);
+}
+
+/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ───────────────────────── */
+.sol-product-invest__header {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 58.5px;
+  padding: 3.5px 20px 0 20px;
+}
+
+.sol-product-invest__title {
+  flex: 1 1 auto;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sol-text);
+}
+
+.sol-product-invest__title .sol-product-invest__chevron {
+  width: 18px;
+  height: 18px;
+}
+
+.sol-product-invest__header-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--sol-text);
+}
+
+.sol-product-invest__header-icons svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.sol-product-invest__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍼 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
+.sol-product-invest__subtabs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--sol-product-invest-subtabs-bg);
+}
+
+/* ───────────────────────── 본문 ───────────────────────── */
+.sol-product-invest__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 32px;
+}
+
+/* ───────────────────────── 상단 8개 바로가기 아이콘 그리드 (점프, sticky 아님) ─────────────────────────
+   JSON: "2-row icon grid ... row1: 펀드/신탁/ISA/연금저축/골드실버; row2: 채권/RP발행어음/ELS DLS, with 2
+   empty slots after ELS/DLS" — 5열 그리드에 8개만 채우면 2행 3개 + 끝 2칸 빈칸이 그대로 재현된다. */
+.sol-product-invest__tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  row-gap: 14px;
+  column-gap: 4px;
+  padding: 18px 16px 8px;
+}
+
+.sol-product-invest__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 2px 0;
+}
+
+.sol-product-invest__tile:active {
+  opacity: 0.8;
+}
+
+.sol-product-invest__tile-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+
+.sol-product-invest__tile-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-product-invest__tile-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--sol-text);
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* ───────────────────────── 프로모 배너 캐러셀 (3슬라이드, 자동전환 — SolProductSavings 와 동일 트랙 기법) ───────────────────────── */
+.sol-product-invest__carousel {
+  position: relative;
+  margin: 10px 20px 6px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--sol-panel-bg);
+}
+
+.sol-product-invest__carousel-track {
+  display: flex;
+  width: 300%;
+  transition: transform 320ms ease;
+}
+
+.sol-product-invest__slide {
+  flex: 0 0 33.3333%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 34px;
+}
+
+.sol-product-invest__slide-visual {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+
+.sol-product-invest__slide-visual svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sol-product-invest__slide-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sol-product-invest__slide-headline {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--sol-text);
+}
+
+.sol-product-invest__slide-body {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--sol-label);
+}
+
+.sol-product-invest__carousel-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sol-product-invest__carousel-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--sol-label);
+}
+
+.sol-product-invest__carousel-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.sol-product-invest__carousel-btn:active {
+  opacity: 0.8;
+}
+
+.sol-product-invest__carousel-index {
+  min-width: 24px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sol-label);
+}
+
+.sol-product-invest__carousel-pause {
+  margin-left: 2px;
+}
+
+.sol-product-invest__carousel-pause svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ───────────────────────── sticky 필 칩 로우 (공용 SolProductChipRow 그대로 — 배경만 이 래퍼가 맡는다) ─────────────────────────
+   top 값 = SolProductSubTabs 자연 높이(패딩 14+컨텐츠 39.6+패딩 8 = 61.6px, SolProductDeposit 머리 주석의
+   같은 수치 재사용) — 서브탭 sticky 줄 바로 밑에 이어 붙는다. */
+.sol-product-invest__chips-sticky {
+  position: sticky;
+  top: 61.6px;
+  z-index: 4;
+  background: var(--sol-product-invest-bg);
+}
+
+/* ───────────────────────── 섹션 묶음 (플랫 — 섹션별 카드 테두리 없음) ───────────────────────── */
+.sol-product-invest__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  margin-top: 20px;
+  padding: 0 20px;
+}
+
+.sol-product-invest__group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* scrollIntoView(block:'start') 가 sticky 서브탭(61.6)+칩 로우(≈46) 밑으로 자동으로 보정되게 */
+  scroll-margin-top: 112px;
+}
+
+.sol-product-invest__subgroups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

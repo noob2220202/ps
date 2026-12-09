@@ -1,0 +1,62 @@
+/* SolProductSubTabs — 상품 탭 공용 9개 카테고리 서브탭.
+   영상 72.0초 프레임(post-input seek, 576x1280 물리 = 논리 360x800 의 1.6배) PIL 실측:
+     - 라벨 글자잉크 세로범위 23px 물리(≈14.4 논리) — SolFinanceSubTabs 의 17.5px/ink-15논리 측정과 같은
+       스케일이라 font-size 그대로 재사용(아래 주석 — 같은 종류의 "탭 루트 화면 맨 위 세그먼트 탭"이라 재사용
+       타당).
+     - 라벨 사이 간격(단어 끝→다음 단어 시작) 40-43px 물리 ≈ 25.6-26.9 논리, 전체 라벨 6쌍 모두 일정 → gap 26px.
+     - 왼쪽 첫 라벨("발견") 잉크 시작 x34 물리 ≈ 21 논리 — 다른 화면들의 20px 거터와 사실상 동일.
+     - 글자색: 활성 ≈(249,249,249)→var(--sol-text). 비활성 평균 ≈(130,138,158)=#828a9e — 기존 토큰과 몇 단위
+       차이나 지역 변수로 둔다(SolFinanceSubTabs 가 --sol-finance-subtabs-inactive 를 따로 둔 것과 동일 원칙).
+     - 탭 줄 아래 구분선 없음 — SolFinanceSubTabs 와 동일.
+   9개 라벨이 한 화면에 다 안 들어가 가로 스크롤(스크롤바 숨김) + active 자동 스크롤(컴포넌트 쪽 담당).
+   배경은 칠하지 않는다(투명) — 소비 화면의 sticky 래퍼가 자기 배경색을 칠한다(파일 머리 주석 참고). */
+.sol-product-subtabs {
+  --sol-product-subtabs-inactive: #828a9e;
+  --sol-product-subtabs-underline: #6b7184;
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
+  padding: 14px 20px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: transparent;
+}
+
+.sol-product-subtabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sol-product-subtabs__tab {
+  position: relative;
+  flex: none;
+  padding: 2px 0 16px;
+  font-size: 17.5px;
+  font-weight: 500;
+  line-height: 21.6px;
+  color: var(--sol-product-subtabs-inactive);
+  white-space: nowrap;
+}
+
+.sol-product-subtabs__tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.75px;
+  height: 2px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.sol-product-subtabs__tab--active {
+  color: var(--sol-text);
+  font-weight: 700;
+}
+
+.sol-product-subtabs__tab--active::after {
+  background: var(--sol-product-subtabs-underline);
+}
+
+.sol-product-subtabs__tab:active {
+  opacity: 0.8;
+}
