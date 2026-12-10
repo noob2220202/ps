@@ -1,243 +1,148 @@
-/* SolProductCard — 모든상품 메가메뉴 > 카드 탭.
-   배경: 영상 112-131.6초 내내 화면 전체가 카드 테두리 없는 단일 네이비(10,15,28)=#0a0f1c(직접 피셀 샘플로
-   재확인 — SolProductSection.tsx 머리 주석·SolProductDeposit 과 동일 톤). 서브탭 sticky 줄과 신용↔체크
-   경계 CTA 패널은 둘 다 (15,23,39)=#0f1727(과제가 알려준 입출금 탭 수치와 동일 값, 직접 샘플로 재확인).
-   그 밑에 붙는 칩 sticky 줄은 페이지와 같은 #0a0f1c(이음새 없음, SolProductDeposit 과 동일 원칙). */
+/* SolProductCard — 모든상품 메가메뉴 > 카드 탭 (v2: 크롬·섹션 공용 컴포넌트가 치수를 갖고, 이 파일은 페이지 바탕과 탭 끝 푸터만).
+   페이지 바탕: 영상 114.1~131.8초 섹션·행 뒤 전부 (10,15,28) = #0a0f1c (SolProductSection 머리 주석 — 바탕은 탭 몫). */
 .sol-product-card {
-  --sol-product-card-bg: #0a0f1c;
-  --sol-product-card-panel: #0f1727;
-  --sol-product-card-tile-bg: #14161b;
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--sol-product-card-bg);
+  background: #0a0f1c;
 }
 
-/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ─────────────────────────
-   SolFinanceBank/Card 의 "금융" 머리와 같은 치수(58.5px / 24px) 재사용 — 같은 종류의 화면 전용 머리. */
-.sol-product-card__header {
-  flex: none;
+/* ───────── 셸 아래쪽 바탕 (탭이 .sol-shell 에 data-sol-product-card-bottom 을 다는 동안만 — SolProductCard.tsx useShellBottomTone) ─────────
+   영상 카드 탭(114.1·116.3·123.4·125.0·131.8초)에서 탭바 알약 바깥 · 아래 여백 · 시스템 내비바 칸이 전부 (10,15,28) = #0a0f1c
+   (셸 기본은 순검정 — 탭바 스크림 끝색과 내비바 바탕). 스크림 자체는 있다: 131.8초 푸터 판 (15,23,39) 이 알약 윗변 frame y 1083 부터
+   1092 (14,22,38) · 1104 (14,19,34) · 1116 (13,18,33) · 1128 (11,16,29) · 1140 (10,15,28) 로 57 frame px(= 35.6 CSS, 셸 스크림 길이 그대로)
+   동안 선형으로 #0a0f1c 가 된다 → 셸 스크림의 끝색만 검정 대신 #0a0f1c. */
+.sol-shell[data-sol-product-card-bottom] .sol-tabbar {
+  background: linear-gradient(180deg, rgb(10 15 28 / 0) 0, #0a0f1c 35.6px);
+}
+
+.sol-shell[data-sol-product-card-bottom] > .sol-navbar {
+  background: #0a0f1c;
+}
+
+/* ───────── 탭 끝 공시 푸터 (131.79~131.83초 맨 아래 #2518–#2519 — 끝 늘어남이 풀리는 마지막 두 장) ─────────
+   이 두 장도 완전히 멈춘 화면은 아니다: 반해상도 위상상관(정지 프레임 편향 0.63 보정) 프레임당 내용 이동 #2513–#2519 = +0.8 · 1.6 ·
+   2.1 · 1.9 · 1.4 · 0.9 · 0.4 CSS px, #2520 부터 맨 위로 튕김 → 아래 보정값(두 장 중앙값 기준)에는 ±0.5 px 쯤 불확실성이 남는다.
+   잰 값(CSS px, 기준 그림 중앙값 · 바탕 (15,23,39) 과 채널 최대차 > 30 인 잉크):
+   - 판: 바탕 #0f1727 (= (15,23,39)) 윗변 y 538.12 (마지막 프리미엄 판 그림 아랫변 506.88 에서 31.2 아래) · 아래로 탭바 스크림까지 이어짐
+     → 스크롤 몸통 아래 여백 75 를 margin-bottom −75 로 덮고, 맨 아래로 굴렸을 때 윗변이 538 에 오도록 높이 214.5 · margin-top −7.5
+     (이 PC 538.0 · 판 그림 아랫변 506.0).
+   - 제목 '금융상품 판매대리 · 중개업자 증서 >': 잉크 y 563.12–575.0, x 24.38 부터('금융상품' 폭 44.4 → 12.85px 600, 이 PC 44.5), 꺾쇠 잉크
+     x 201.25–206.25 · y 564.4–573.8 (footer-chev 크롭 8x12 칸 중심) → 이 PC 563.5–575.5 · 꺾쇠 201.0–206.5.
+   - 2줄 '… 판매회사 ㈜신한은행' 잉크 y 588.12–600.0 · 3줄 '증서번호 …' 608.75–620.62 (줄 간격 20.6) → 이 PC 588.5–600.5 · 609.0–620.0.
+   - 색: 같은 화면 행 제목 · 부제의 영상 밝은 화소 평균 (230.7,232.3,242.9) · (134.2,139.9,156.7) 과 푸터 제목 (229.1,232.1,244.2) ·
+     본문 (134.2,142.3,161.0) 이 같은 단계 → 제목은 행 제목색에 맞춤, 본문은 행 부제 차(영상 − 이 PC = +5,+4,+3)를 빼서 #818a9e. */
+.sol-product-card__footer {
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 58.5px;
-  padding: 3.5px 20px 0 20px;
+  height: 214.5px;
+  margin: -7.5px 0 -75px;
+  padding: 21px 20px 0 23.75px;
+  background: #0f1727;
 }
 
-.sol-product-card__title {
-  flex: 1 1 auto;
-  margin: 0;
+.sol-product-card__footer-link {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sol-product-font);
+  font-size: 12.85px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #e4e5ee;
+  cursor: default;
 }
 
-.sol-product-card__title .sol-product-card__chevron {
-  width: 18px;
-  height: 18px;
-}
-
-.sol-product-card__header-icons {
+.sol-product-card__footer-chev {
+  position: relative;
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--sol-text);
+  width: 8px;
+  height: 12px;
+  margin-left: 4.9px;
 }
 
-.sol-product-card__header-icons svg {
-  width: 22px;
-  height: 22px;
+.sol-product-card__footer-chev > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
+  max-width: none;
+  translate: -50% -50%;
 }
 
-.sol-product-card__chevron {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  display: block;
+.sol-product-card__footer-text {
+  margin: 4.5px 0 0;
+  font-family: var(--sol-product-font);
+  font-size: 12.85px;
+  font-weight: 400;
+  line-height: 20.6px;
+  color: #818a9e;
 }
 
-/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍼 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
-.sol-product-card__subtabs-sticky {
-  position: sticky;
+/* '㈜'(U+3231): 이 PC 글꼴의 ㈜ 는 영상보다 넓다 — 131.8초(#2518–#2519) 2줄 잉크 끝 영상 300.0 vs 보정 전 이 PC 304.5 (+4.5).
+   → 가로 0.78 배 + 뒤 −3.2: '㈜' 잉크 왼끝 → '신' 잉크 끝 영상 245.0–266.25 (21.25) · 이 PC 246.5–268.0 (21.5), 줄 끝 301.5 (+1.5 —
+   그 앞 '판매회사' 까지 이미 +1.1) */
+.sol-product-card__ju {
+  display: inline-block;
+  transform: scaleX(0.78);
+  transform-origin: 0 50%;
+  margin-right: -3.2px;
+}
+
+/* 3줄 숫자 '1': SolProductSection 부제 '1' 과 같은 보정(그 머리 주석 측정 — 앱 '1' 은 좌우 여백이 넓다) */
+.sol-product-card__one {
+  margin: 0 0.055em 0 0.078em;
+}
+
+/* ───────── '더보기'로 펼친 행 나타남 ─────────
+   신용 '더보기'(#2120 116.924초 마지막 '더보기' → #2121 116.957초 글만 '접기', 새 행 없음)와 체크 '더보기'(#2334 125.151초 → #2335
+   125.183초 '접기')에서 새 행 글자 잉크(나중 정지 프레임에서 바탕 #0a0f1c 와 채널 최대차 > 50 인 화소, 판 칸 x < 130 과 버튼 글 자리 제외)의
+   바탕 대비 양을 다 나타난 프레임 대비로 재면
+     신용 #2122 117.008 0.037 · .041 0.269 · .074 0.497 · .107 0.675 · .141 0.804 · .173 0.881 · .208 0.930 · .240 0.962 · .274 0.977 · .307 0.988 · .341 1.0
+     체크 #2336 125.234 0.036 · .267 0.266 · .300 0.492 · .334 0.663 · .367 0.791 · .401 0.868 · .434 0.918 · .467 0.952 · .501 0.970 · .534 0.986 · .567 1.0
+   → 둘 다 1 − (1 − u)³ (ease-out cubic = cubic-bezier(0.33, 1, 0.68, 1))이 제곱오차 최소(0.0014 · 0.0015; 2제곱 0.0040 · 0.0052),
+   길이 0.335 · 0.350초, 시작 117.005 · 125.231 = '접기' 글이 처음 보인 프레임 뒤 48ms(두 번 같음). 앱은 누른 프레임에 글과 행이 같이
+   바뀌므로 행만 48ms 늦게 340ms 동안 나타나게 한다. 행 자리는 제자리(위 행 잉크 그대로) — 아래가 밀려 내려가는 움직임
+   (#2121 · #2335 한 프레임 버튼 +7.5, 다음 프레임 화면 밖)은 한 프레임뿐이라 따라 하지 않는다(높이는 공용 섹션대로 한 번에).
+   근거 프레임 그림: scratch/tab-card-fix-r1/m_cr.png · m_ck.png */
+.sol-product-card .sol-product-section__more-rows {
+  animation: sol-product-card-rows-in 340ms cubic-bezier(0.33, 1, 0.68, 1) 48ms both;
+}
+
+@keyframes sol-product-card-rows-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sol-product-card .sol-product-section__more-rows {
+    animation: none;
+  }
+}
+
+/* ───────── 칩 글리프 (SolProductCard.tsx ChipGlyph) ─────────
+   on/off 두 크롭(각 20x20)을 칩 아이콘 칸(SolProductChipRow __icon 20x20 — 그 CSS 가 이 span 을 block 100% 로 채운다) 안에 겹쳐 두고
+   data-shown 이 아닌 쪽만 visibility:hidden 으로 숨긴다(display:none 아님 — 두 장 다 처음부터 받아 둔다). 보이는 쪽에 visible 을
+   주지 않는 것은 칩 로우가 나타나기 전(ChipRow visibility:hidden)에 그 값을 물려받아 함께 숨어야 하기 때문이다. */
+.sol-product-card__chip-glyph {
+  position: relative;
+}
+
+.sol-product-card__chip-glyph > img {
+  position: absolute;
   top: 0;
-  z-index: 5;
-  background: var(--sol-product-card-panel);
-}
-
-/* ───────────────────────── 본문 ───────────────────────── */
-.sol-product-card__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 32px;
-}
-
-/* ───────────────────────── 상단 3개 바로가기 타일 (점프, sticky 아님) ───────────────────────── */
-.sol-product-card__tiles {
-  display: flex;
-  gap: 22px;
-  padding: 18px 20px 6px;
-}
-
-.sol-product-card__tile {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  padding: 2px 0;
-}
-
-.sol-product-card__tile:active {
-  opacity: 0.8;
-}
-
-.sol-product-card__tile-icon {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--sol-product-card-tile-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sol-product-card__tile-icon svg {
-  width: 30px;
-  height: 30px;
+  left: 0;
   display: block;
 }
 
-.sol-product-card__tile-label {
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--sol-text);
-  text-align: center;
-  word-break: keep-all;
+.sol-product-card__chip-glyph > img:not([data-shown]) {
+  visibility: hidden;
 }
 
-/* ───────────────────────── 프로모 배너 (단일, 캐러셀 아님 — 장식용, 그룹과 무관하게 고정 위치) ───────────────────────── */
-.sol-product-card__banner {
-  margin: 10px 20px 14px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: var(--sol-panel-bg);
-  display: flex;
-  flex-direction: column;
-}
-
-.sol-product-card__banner-line {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.32;
-  color: var(--sol-text);
-}
-
-.sol-product-card__banner-sub {
-  margin-top: 10px;
-  font-size: 13.5px;
-  color: var(--sol-text);
-  opacity: 0.78;
-}
-
-/* ───────────────────────── sticky 필 칩 로우 (공용 SolProductChipRow 그대로 — 배경만 이 래퍼가 맡는다) ─────────────────────────
-   top 값 = SolProductSubTabs 자연 높이(패딩 14+컨텐츠 39.6+패딩 8 = 61.6px, SolFinanceBank.css 머리 주석의
-   같은 수치 참고, SolProductDeposit 과 동일) — 서브탭 sticky 줄 바로 밑에 이어 붙는다. */
-.sol-product-card__chips-sticky {
-  position: sticky;
-  top: 61.6px;
-  z-index: 4;
-  background: var(--sol-product-card-bg);
-}
-
-/* ───────────────────────── 그룹 묶음 ───────────────────────── */
-.sol-product-card__groups {
-  display: flex;
-  flex-direction: column;
-  gap: 34px;
-  margin-top: 20px;
-  padding: 0 20px;
-}
-
-.sol-product-card__group {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  /* scrollIntoView(block:'start') 가 sticky 서브탭(61.6)+칩 로우(≈46) 밑으로 자동으로 보정되게 */
-  scroll-margin-top: 112px;
-}
-
-/* ───────────────────────── 신용/체크 — 더보기/접기 (SolProductSection 에 토글 슬롯이 없어 바로 밑에 별도 버튼) ───────────────────────── */
-.sol-product-card__more {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 10px 18px 2px;
-  background: none;
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--sol-label);
-}
-
-.sol-product-card__more:active {
-  opacity: 0.8;
-}
-
-.sol-product-card__more .sol-product-card__chevron {
-  width: 16px;
-  height: 16px;
-}
-
-/* ───────────────────────── 신용↔체크 경계 CTA (카운트 제외, 패턴#1 — 독립 엘리먼트, 자세한 사유는
-   SolProductCard.tsx 머리 주석) ───────────────────────── */
-.sol-product-card__compare {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 20px;
-  border-radius: 20px;
-  background: var(--sol-product-card-panel);
-}
-
-.sol-product-card__compare-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sol-product-card__compare-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--sol-text);
-}
-
-.sol-product-card__compare-link {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--sol-accent);
-}
-
-.sol-product-card__compare-link .sol-product-card__chevron {
-  width: 14px;
-  height: 14px;
+/* 펼친 뒤 '접기'는 영상에서 누르지 않았다 → useLessGuard 가 aria-disabled + 클릭 무시. 밝기는 그대로, 손가락 모양만 없앤다 */
+.sol-product-card .sol-product-section__more[aria-disabled='true'] {
+  cursor: default;
 }

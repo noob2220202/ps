@@ -1,0 +1,1195 @@
+{
+  "tab": "card",
+  "route": "/product/card",
+  "states": [
+    {
+      "name": "top",
+      "notes": "114.10~114.55초 카드 탭 진입 뒤 맨 위 정지 화면(#2072–#2079) — 타이틀 바·서브탭(카드)·타일 3·배너·신용 34 헤더·첫 행. 칩 줄은 아직 안 보임",
+      "ref": {
+        "i0": 2072,
+        "i1": 2079
+      },
+      "scrollTop": 0,
+      "settle": 400,
+      "regions": {
+        "content": [
+          0,
+          24,
+          360,
+          676
+        ],
+        "title": [
+          0,
+          24,
+          360,
+          80
+        ],
+        "subtabs": [
+          0,
+          80,
+          360,
+          135
+        ],
+        "tiles": [
+          0,
+          135,
+          360,
+          237
+        ],
+        "banner-text": [
+          0,
+          237,
+          224,
+          461
+        ],
+        "head": [
+          0,
+          470,
+          360,
+          530
+        ],
+        "row1": [
+          72,
+          540,
+          360,
+          600
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "chips-reveal",
+      "notes": "115.49~115.59초 정지(#2096–#2098) — 115초 첫 작은 끌기 뒤 — 서브탭 남색 진행·sticky 칩 줄(신용 켜짐)이 막 나타난 화면. scrollTop 286 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2096,
+        "i1": 2098
+      },
+      "scrollTop": 286,
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-collapsed",
+      "notes": "116.47~116.87초 정지(#2116–#2119) — 신용 6행 미리보기 + '더보기' (판 그림이 다 뜬 뒤). scrollTop 601 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2116,
+        "i1": 2119
+      },
+      "scrollTop": 601,
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-expanded",
+      "notes": "117.17~117.34초 정지(#2127–#2132) — 116.92초 신용 '더보기' 누른 뒤 펼친 화면(7행부터 이어짐) — 같은 스크롤 자리. scrollTop 601 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2127,
+        "i1": 2132
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 601
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-1",
+      "notes": "117.81~117.94초 정지(#2146–#2148) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 948 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2146,
+        "i1": 2148
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 948
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-2",
+      "notes": "118.36~118.58초 정지(#2160–#2164) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 1302 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2160,
+        "i1": 2164
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 1302
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-3",
+      "notes": "118.98~119.04초 정지(#2176–#2178) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 1645 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2176,
+        "i1": 2178
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 1645
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-4",
+      "notes": "119.54~119.61초 정지(#2191–#2193) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 1991 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2191,
+        "i1": 2193
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 1991
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-5",
+      "notes": "120.09~120.21초 정지(#2206–#2208) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 2349 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2206,
+        "i1": 2208
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 2349
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-6",
+      "notes": "120.61~120.68초 정지(#2220–#2222) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 2692 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2220,
+        "i1": 2222
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 2692
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-7",
+      "notes": "121.13~121.20초 정지(#2234–#2236) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 3020 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2234,
+        "i1": 2236
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 3020
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-8",
+      "notes": "121.61~121.71초 정지(#2248–#2251) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 3344 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2248,
+        "i1": 2251
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 3344
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-9",
+      "notes": "122.11~122.21초 정지(#2263–#2266) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 3668 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2263,
+        "i1": 2266
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 3668
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-scroll-10",
+      "notes": "122.58~122.76초 정지(#2277–#2280) — 신용 펼친 목록을 작은 끌기로 내려가다 멈춘 화면. scrollTop 3805 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2277,
+        "i1": 2280
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 3805
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "credit-end",
+      "notes": "123.22~123.48초 정지(#2293–#2297) — 신용 목록 끝 '접기' + 밴드 CTA '내게 제일 유리한 카드는?' + 체크 헤더. scrollTop 4070 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2293,
+        "i1": 2297
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 4070
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-trip",
+      "notes": "124.249초 한 장(#2318) — 체크 3·4·5행(신한 모두의카드 체크 · SOL트립앤J 체크카드 · SOL트립앤샵 체크)과 6행이 화면에 다 들어온 거의 멈춘 프레임. 이 행들은 정지 구간에 온전히 나오는 일이 없어(검증 1라운드 범위 검사) 넣었다 — 완전 정지는 아니다: 반해상도 위상상관(정지 편향 0.63 보정) 프레임당 내용 이동 #2316 4.4 · #2317 3.4 · #2318 0.65 CSS px, #2319 부터 빠른 끌기. 칩은 체크 켜짐, 신용은 펼친 상태. scrollTop 4592 = 이 프레임과 본문 세로 정렬 차가 가장 작은 값(4591 +1.08 · 4592 +0.08 · 4593 −0.93)",
+      "ref": {
+        "i0": 2318,
+        "i1": 2318
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 4592
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-collapsed",
+      "notes": "124.65~125.10초 정지(#2330–#2333) — 빠른 끌기 뒤 체크 6행 미리보기 + '더보기' + 프리미엄 헤더, 칩은 체크 켜짐. scrollTop 4894 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2330,
+        "i1": 2333
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 4894
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-expanded",
+      "notes": "125.40~125.67초 정지(#2341–#2349) — 125.18초 체크 '더보기' 누른 뒤 펼친 화면 — 같은 스크롤 자리. scrollTop 4894 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2341,
+        "i1": 2349
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 4894
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-scroll-1",
+      "notes": "126.07~126.29초 정지(#2361–#2365) — 체크 펼친 목록을 작은 끌기로 내려가다 멈춘 화면 (#47 마이멜로디 자리는 빈 52x82). scrollTop 5146 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2361,
+        "i1": 2365
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 5146
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-scroll-2",
+      "notes": "126.69~126.82초 정지(#2377–#2380) — 체크 펼친 목록을 작은 끌기로 내려가다 멈춘 화면 (#47 마이멜로디 자리는 빈 52x82). scrollTop 5413 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2377,
+        "i1": 2380
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 5413
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-scroll-3",
+      "notes": "127.27~127.30초 정지(#2393–#2394) — 체크 펼친 목록을 작은 끌기로 내려가다 멈춘 화면 (#47 마이멜로디 자리는 빈 52x82). scrollTop 5726 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2393,
+        "i1": 2394
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 5726
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-scroll-4",
+      "notes": "127.80~127.84초 정지(#2407–#2408) — 체크 펼친 목록을 작은 끌기로 내려가다 멈춘 화면 (#47 마이멜로디 자리는 빈 52x82). scrollTop 6045 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2407,
+        "i1": 2408
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 6045
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-scroll-5",
+      "notes": "128.30~128.45초 정지(#2420–#2423) — 체크 펼친 목록을 작은 끌기로 내려가다 멈춘 화면 (#47 마이멜로디 자리는 빈 52x82). scrollTop 6347 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2420,
+        "i1": 2423
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 6347
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-scroll-6",
+      "notes": "128.86~128.92초 정지(#2435–#2437) — 체크 펼친 목록을 작은 끌기로 내려가다 멈춘 화면 (#47 마이멜로디 자리는 빈 52x82). scrollTop 6681 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2435,
+        "i1": 2437
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 6681
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-scroll-7",
+      "notes": "129.39~129.46초 정지(#2450–#2452) — 체크 펼친 목록을 작은 끌기로 내려가다 멈춘 화면 (#47 마이멜로디 자리는 빈 52x82). scrollTop 7010 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2450,
+        "i1": 2452
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 7010
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "check-end",
+      "notes": "130.29~130.44초 정지(#2476–#2478) — 체크 목록 끝 '접기' + 밴드 CTA + 프리미엄 헤더, 칩은 아직 체크. scrollTop 7607 = 기준 프레임과 화면 전체 세로 정렬 차가 가장 작은 값(0.5 px 단위 탐색, Chrome 은 정수로 굴림)",
+      "ref": {
+        "i0": 2476,
+        "i1": 2478
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 7607
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "bottom",
+      "notes": "131.79~131.83초 맨 아래(#2518–#2519) — 131.3초 끝 늘어남(#2511–#2512, OS 오버스크롤 효과라 상태에서 뺌)이 풀리는 마지막 두 장. 완전히 멈춘 화면은 아니다: 반해상도 위상상관(정지 프레임 편향 0.63 보정) 프레임당 내용 이동 #2513–#2519 = +0.8 · 1.6 · 2.1 · 1.9 · 1.4 · 0.9 · 0.4 CSS px, #2520 부터 맨 위로 튕김 → 이 기준과 푸터 보정값에는 ±0.5 px 쯤 불확실성이 남는다. 프리미엄 3행 + 공시 푸터, 칩은 프리미엄 켜짐. 정지 프레임이 2장뿐(그 뒤 바로 위로 빠른 끌기)",
+      "ref": {
+        "i0": 2518,
+        "i1": 2519
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 99999
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "sticky": [
+          0,
+          24,
+          360,
+          147
+        ],
+        "body": [
+          0,
+          147,
+          360,
+          530
+        ],
+        "footer": [
+          0,
+          530,
+          360,
+          676
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    },
+    {
+      "name": "top-return",
+      "notes": "133.48~133.59초 빠른 끌기로 맨 위로 돌아온 정지 화면(#2568–#2570) — 펼침은 그대로지만 맨 위라 화면은 진입 때와 같음(배너 그림은 133.81초에야 뜸 — 중립 칸이라 마스크)",
+      "ref": {
+        "i0": 2568,
+        "i1": 2570
+      },
+      "actions": [
+        {
+          "click": "[data-card-group=\"credit\"] .sol-product-section__more"
+        },
+        {
+          "click": "[data-card-group=\"check\"] .sol-product-section__more"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 0
+        }
+      ],
+      "settle": 400,
+      "regions": {
+        "content": [
+          0,
+          24,
+          360,
+          676
+        ],
+        "title": [
+          0,
+          24,
+          360,
+          80
+        ],
+        "subtabs": [
+          0,
+          80,
+          360,
+          135
+        ],
+        "tiles": [
+          0,
+          135,
+          360,
+          237
+        ],
+        "banner-text": [
+          0,
+          237,
+          224,
+          461
+        ],
+        "head": [
+          0,
+          470,
+          360,
+          530
+        ],
+        "row1": [
+          72,
+          540,
+          360,
+          600
+        ],
+        "shell-bottom": [
+          0,
+          676,
+          360,
+          800
+        ]
+      }
+    }
+  ]
+}
