@@ -1,264 +1,129 @@
-/* SolProductInvest — 모든상품 > 투자 탭.
-   이 탭은 SolProductDeposit/Savings 와 같은 "플랫 스크롤"(섹션들을 카드로 가두지 않고 한 배경 위에 그냥
-   순서대로 쌓는 방식) 계열 — invest.json 이 "a single continuous vertical scroll ... pill-style chip strip
-   above the list auto-highlights whichever section is currently in view" 라고 명시해(대출 탭처럼 칩마다 다른
-   리스트를 교체하는 방식이 아님) SolProductDeposit 의 스크롤-스파이+점프 구조를 그대로 재사용한다. 배경색은
-   이 메가메뉴의 "플랫 스타일" 색 어휘(SolProductDeposit 이 확정한 #0a0f1c 본문 / #0f1727 서브탭 sticky 줄,
-   SolProductSavings 가 "임의로 새 값을 짓지 않음" 원칙으로 재사용한 것과 동일 값)를 그대로 재사용한다 — 이
-   탭 자체의 배경색을 독립적으로 재측정하지 않았으나, invest.json 이 명시한 구조(타이틀 바+9탭 스트립 바로
-   아래 배치, 카드 테두리 언급 없음)가 Deposit/Savings 와 같은 "카드 없는 단일 배경" 계열임을 뒷받침한다.
-   타이틀 바 치수(58.5px / 24px / 아이콘 gap 18px)·서브탭 sticky top 값은 공유 프리미티브 머리 주석에 이미
-   기록된 72.0s 실측을 그대로 재사용(SolProductDiscover/Deposit/Savings/Loan 과 동일 치수 패밀리). */
+/* SolProductInvest — 모든상품 메가메뉴 > 투자 탭. 크롬 · 섹션은 공용(v2) 그대로, 여기는 이 탭에서만 잰 값.
+   잰 방법: 영상 정지 프레임(중앙값)들을 세로로 이어 붙여 문서 좌표를 만들고(프레임 사이 이동량 부분화소 맞춤), 글꼴과 무관한 구조
+   — 섹션 띠 #17202e 윗변 · CTA 박스 #1a1f33 위/아래변 · 그룹 구분선 · CTA 구분선 · 행 화살표 · 머리 글리프 크롭 — 를 이 PC DOM 위치와 비교.
+   1차: 띠 위치 차(이 PC − 영상)가 섹션마다 +0.3~1.3 씩 쌓여 ELS/DLS 띠에서 +7.0 → 띠 · 박스 · 구분선 +0.25~1.15.
+   2차(검증 1라운드 뒤): 한 프레임 안의 거리로 다시 잼 — 화살표 행이 영상보다 행마다 0.16 짧고(80.17 ⇔ 80.33) 그만큼을 꼬리 여백이
+   메워 섹션 안에서 화살표가 행마다 0.14~0.2 씩 위로 밀렸다. 정지 화면 12개(#3519~#3713)마다 정수 scrollTop 에서 구조 특징
+   2~8개(띠 위/아래 · 박스 위/아래 · 구분선 · 화살표 무게중심)를 DOM 과 비교: 고치기 전 상태당 최대 0.17~0.67 · 상태 안 퍼짐 최대 0.67 →
+   아래 값들로 최대 0.14~0.46 · 상태 안 퍼짐 ≤0.32 (남는 것은 영상 스크롤의 소수부 — scrollTop 은 정수). 측정 스크립트·근거 그림:
+   C:/Users/Admin/sol-work/scratch/tab-invest-fix-r1/ (bin/feat.py · fit.py · slotcheck.py). */
 .sol-product-invest {
-  --sol-product-invest-bg: #0a0f1c;
-  --sol-product-invest-subtabs-bg: #0f1727;
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--sol-product-invest-bg);
+  background: #0a0f1c;
 }
 
-/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ───────────────────────── */
-.sol-product-invest__header {
+/* 섹션 머리 글리프: 크롭 28x28 (영상 44.8 px 상자) 을 공용 칸 26 가운데에 줄이지 않고 — 펀드 글리프 잉크 높이 영상 23.17 · 이 PC 23.28
+   (176.4초 #3497–#3501), 신탁 25.27 · 25.35 (178.8초) */
+.sol-product-invest .sol-product-section__lead > img,
+.sol-product-invest .sol-product-section__lead > svg {
   flex: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 58.5px;
-  padding: 3.5px 20px 0 20px;
+  width: 28px;
+  height: 28px;
 }
 
-.sol-product-invest__title {
-  flex: 1 1 auto;
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
+/* 캐러셀 바로 뒤 첫 섹션(펀드, afterBanner): 공용 위 29.6 이면 캐러셀 밑 → 펀드 CTA 박스 위가 이 PC 76.89 (DOM 562.44 → 639.33),
+   영상 76.10 (맨 위 정지 #3414–#3421 · #3497–#3501 · #3753–#3756: 패널 밑 반값 562.60 → 박스 위 638.70) · 75.93 (#3519–#3520) —
+   헤더도 같이 아래(제목 잉크 무게중심 영상 605.24 · 이 PC 606.00, 머리 글리프 607.03 · 608.16, 알약 위 테두리 591.19 · 591.5) → 0.8 줄인다 */
+.sol-product-invest .sol-product-section--list.sol-product-section--after-banner {
+  padding-top: 28.8px;
 }
 
-.sol-product-invest__title .sol-product-invest__chevron {
-  width: 18px;
-  height: 18px;
+/* 여러 행 CTA 박스(펀드 2행 · 골드실버 3행) 안쪽 위아래 같게: 영상 박스 위 → 첫 구분선 중심 86.58 (#3519–#3520 펀드) · 86.53
+   (#3640–#3641 골드실버), 마지막 구분선 → 박스 밑 86.48 · 86.45 — 위아래가 같다. 공용 위 6.3 · 아래 5.5 면 이 PC 86.89 · 86.09 라
+   구분선과 행 내용(아이콘 · 글)이 박스 안에서 0.31~0.45 아래 → 위 5.9 · 아래 5.9 (박스 높이 그대로): 구분선(박스 위 기준) −0.10 · −0.04 · +0.05,
+   CTA 아이콘 칸(크롭 상자 ⇔ 칸) 찾기 −0.24 · 금 투자 +0.31 · 금가격 +0.37 (공용 값이면 +0.16 · +0.71 · +0.77).
+   한 행 박스(신탁 · ISA · 연금저축)는 공용 값이 더 맞아 그대로: 칸 +0.24 · +0.04 · +0.03 (5.9 면 −0.17 · −0.38 · −0.36) */
+.sol-product-invest [data-invest-group='fund'] .sol-product-section__ctabox,
+.sol-product-invest [data-invest-group='gold'] .sol-product-section__ctabox {
+  padding-top: 5.9px;
+  padding-bottom: 5.9px;
 }
 
-.sol-product-invest__header-icons {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--sol-text);
+/* 띠 밑 → CTA 박스 위 94.0 (178.8초 신탁 93.95 · 179.4초 ISA 93.96 · 180.5초 연금저축 93.97 · 181.7초 골드실버 94.18 — 띠 윗변 → 박스 윗변);
+   공용 37 이면 94.3 이라 0.3 줄인다 */
+.sol-product-invest .sol-product-section__sep {
+  margin-bottom: 36.7px;
 }
 
-.sol-product-invest__header-icons svg {
-  width: 22px;
-  height: 22px;
-  display: block;
+/* 헤더 바로 밑 첫 라벨(채권·RP / 발행어음·ELS/DLS): 머리 글리프 잉크 윗변 → 라벨 잉크 윗변 56.71 ('채권') · 56.85 ('RP / 발행어음') —
+   183.3~184.3초 프레임 6장 평균;
+   공용 32.9 면 이 PC 58.22 · 57.77 이라 0.8 줄인다 */
+.sol-product-invest .sol-product-section__head + .sol-product-section__group > .sol-product-section__group-label:first-child {
+  margin-top: 32.1px;
 }
 
-.sol-product-invest__chevron {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  display: block;
+/* 화살표 리스트(펀드·신탁): 박스 밑 → 다음 띠 293.67 (177.6~178.1초 펀드) · 373.97 (178.8~179.4초 신탁) — 공용 값이면 294.86 · 375.03 이라
+   박스 밑 → 첫 행 화살표 (+0.61 · +1.28) 과 마지막 화살표 → 띠 (+0.69 · +0.94) 를 0.6 씩 줄인다(1차).
+   2차: 행을 영상 높이로(아래) 늘린 뒤 마지막 화살표 → 띠가 한 프레임 안에서 이 PC +0.37 (#3531–#3533 펀드 446.62 → 521.03) ·
+   +0.40 (#3559–#3562 신탁 376.99 → 441.07) 길고 행 반 높이 +0.08 이 더해져 꼬리 23.15 → 22.69 */
+.sol-product-invest .sol-product-section--v2 .sol-product-section__ctabox + .sol-product-section__list--tight {
+  margin-top: 9.4px;
 }
 
-/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍼 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
-.sol-product-invest__subtabs-sticky {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--sol-product-invest-subtabs-bg);
+.sol-product-invest .sol-product-section--list.sol-product-section--end-tight {
+  padding-bottom: 22.69px;
 }
 
-/* ───────────────────────── 본문 ───────────────────────── */
-.sol-product-invest__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 32px;
+/* 화살표 행 높이 80.33 · 두 줄 100.93 (공용 80.17 · 100.77): 한 프레임 안 화살표 무게중심 간격 80.31 · 80.35 (#3559–#3562 신탁
+   216.33 → 296.64 → 376.99), 두 줄 행 → 한 줄 행 90.63 (#3543–#3546 ETF → ELT) · 한 줄 → 두 줄 90.67 (#3531–#3533 판매량 → 전문가 추천)
+   → 두 줄 행 100.98 · 화살표는 두 경우 모두 행 가운데(차 0.02). 위아래 합 32.6 → 32.76.
+   행 내용(이름 · 부제 · 아이콘)은 0.4 위로(위 15.98 · 아래 16.78) — 화살표는 내용 상자 가운데라 같이 올라가므로 아래 화살표 칸
+   top 으로 0.4 되돌린다: 한글로 시작하는 이름 행 9개의 '이름 잉크 윗변 − 화살표 무게중심' 이 이 PC 스크린샷에서 평균 0.55 아래
+   (−0.14~+1.16, #3531 · #3543 · #3576 · #3639 · #3657 — 글은 정수 px 로 붙어 그려져 행마다 ±0.5 흔들림) → 0.4 */
+.sol-product-invest .sol-product-section--v2 .sol-product-section__item--chev {
+  padding-top: 15.98px;
+  padding-bottom: 16.78px;
 }
 
-/* ───────────────────────── 상단 8개 바로가기 아이콘 그리드 (점프, sticky 아님) ─────────────────────────
-   JSON: "2-row icon grid ... row1: 펀드/신탁/ISA/연금저축/골드실버; row2: 채권/RP발행어음/ELS DLS, with 2
-   empty slots after ELS/DLS" — 5열 그리드에 8개만 채우면 2행 3개 + 끝 2칸 빈칸이 그대로 재현된다. */
-.sol-product-invest__tiles {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  row-gap: 14px;
-  column-gap: 4px;
-  padding: 18px 16px 8px;
+/* 화살표 칸: 공용 −1.1 에서 행 내용을 0.4 올린 만큼 되돌림 (화살표 자리는 그대로 — 위 행 높이 주석) */
+.sol-product-invest .sol-product-section--list .sol-product-section__item-chev {
+  top: -0.7px;
 }
 
-.sol-product-invest__tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
-  padding: 2px 0;
-}
-
-.sol-product-invest__tile:active {
-  opacity: 0.8;
-}
-
-.sol-product-invest__tile-icon {
-  flex: none;
-  width: 42px;
-  height: 42px;
-}
-
-.sol-product-invest__tile-icon svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sol-product-invest__tile-label {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--sol-text);
-  text-align: center;
-  word-break: keep-all;
-}
-
-/* ───────────────────────── 프로모 배너 캐러셀 (3슬라이드, 자동전환 — SolProductSavings 와 동일 트랙 기법) ───────────────────────── */
-.sol-product-invest__carousel {
+/* 행 아이콘 칸 0.45 위: 크롭 상자(영상 그 프레임의 화면 자리)와 이 PC 칸을 같은 스크롤(그 프레임의 구조 특징으로 맞춘 소수 scrollTop)에서
+   비교하면 칸이 아래로 화살표 행 평균 +0.39 (13개, −0.03~+0.84) · 간격 행 평균 +0.51 (10개, −0.14~+0.89) → −0.45 로 23개 −0.58~+0.45
+   (평균 ≈0). 아이콘은 글꼴과 무관한 근거라 글 줄과 따로 옮긴다 */
+.sol-product-invest .sol-product-section__item-icon--bare {
   position: relative;
-  margin: 10px 20px 6px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--sol-panel-bg);
+  top: -0.45px;
 }
 
-.sol-product-invest__carousel-track {
-  display: flex;
-  width: 300%;
-  transition: transform 320ms ease;
+/* 그룹 화살표 목록(ISA · 연금저축 · 골드실버 신한은행): 박스 밑 → 첫 화살표가 이 PC +0.17 (#3576–#3577 ISA · #3639–#3641 골드실버) ·
+   +0.11 (#3607–#3609 연금저축), 행을 늘리면 +0.25 → 라벨 밑 14.4 → 14.2.
+   마지막 화살표 → 그룹 구분선이 +0.28 · +0.19 (ISA #3576 · #3587) · +0.29 (연금저축 #3608) · +0.22 (골드실버 #3657) 길고 행 반 높이
+   +0.08 이 더해져 구분선 위 2.9 → 2.57 (공용은 '.group--tight + .group' 과 '.list--tight + .group' 두 선택자 — 그룹 안 목록이라 앞의 것) */
+.sol-product-invest .sol-product-section--v2 .sol-product-section__group-label + .sol-product-section__list--tight {
+  margin-top: 14.2px;
 }
 
-.sol-product-invest__slide {
-  flex: 0 0 33.3333%;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 18px 34px;
+.sol-product-invest .sol-product-section__group--tight + .sol-product-section__group > .sol-product-section__group-divider {
+  margin-top: 2.57px;
 }
 
-.sol-product-invest__slide-visual {
-  flex: none;
-  width: 54px;
-  height: 54px;
+/* RP / 발행어음 꼬리 27.8 → 28.34: 맨 아래 정지 화면(#3709–#3713)은 ELS/DLS 띠 403.29 · 판 644.93 인데 scrollTop 최대는 정수라
+   (scrollHeight 정수) 위 값들로 문서가 1.27 짧아진 뒤 최대 4231 에서 띠 403.75 · 판 645.41 이었다 — 띠 위 문서를 +0.54 늘려 최대 4232 ·
+   띠 403.28 · 판 644.94. 자리는 영상 근거가 가장 가까운 곳: 그 화면의 마지막 RP 부제 잉크 밑 → 띠 영상 48.29 · 이 PC 48.0 */
+.sol-product-invest [data-invest-group='rp'] .sol-product-section--list.sol-product-section--end-list {
+  padding-bottom: 28.34px;
 }
 
-.sol-product-invest__slide-visual svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+/* 탭 끝 판: 맨 아래 정지 화면(184.87~185.01초 #3709–#3713) — ELS/DLS 띠 윗변 403.29 → 판 (15,23,39)=#0f1727 윗변 644.93 (241.64 아래),
+   글자 없음(판 위 → 탭바 알약 윗변 678 사이 잉크 0), 판은 스크롤 끝까지. 섹션 꼬리 여백을 7.62 덮고(margin-top) 스크롤 몸통 아래 여백 75 를
+   margin-bottom −75 로 덮어, 맨 아래로 굴렸을 때 판 윗변이 644.93 · 띠가 403.29 에 오도록 높이 107.07 (= 752 − 644.93) */
+.sol-product-invest__foot {
+  height: 107.07px;
+  margin: -7.62px 0 -75px;
+  background: #0f1727;
 }
 
-.sol-product-invest__slide-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+/* ───────── 셸 아래쪽 바탕 (탭이 .sol-shell 에 data-sol-product-invest-bottom 을 다는 동안만 — useShellBottomTone) ─────────
+   영상 투자 탭(176.0~186.0초) 전 구간에서 탭바 알약 바깥 · 아래 여백 · 시스템 내비바 칸이 (10,15,28)=#0a0f1c (셸 기본은 순검정).
+   맨 아래 정지 화면(#3709–#3713)의 판 (15,23,39) 은 알약 윗변 678 부터 680 (14,22,38) · 688 (13,21,35) · 696 (13,18,33) · 704 (12,17,30) ·
+   712 (10,15,28) 로 약 35 동안 #0a0f1c 가 된다 = 셸 스크림 길이(35.6) — 스크림의 끝색만 검정 대신 #0a0f1c (카드 탭과 같은 값) */
+.sol-shell[data-sol-product-invest-bottom] .sol-tabbar {
+  background: linear-gradient(180deg, rgb(10 15 28 / 0) 0, #0a0f1c 35.6px);
 }
 
-.sol-product-invest__slide-headline {
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--sol-text);
-}
-
-.sol-product-invest__slide-body {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--sol-label);
-}
-
-.sol-product-invest__carousel-controls {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.sol-product-invest__carousel-btn {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  color: var(--sol-label);
-}
-
-.sol-product-invest__carousel-btn svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-}
-
-.sol-product-invest__carousel-btn:active {
-  opacity: 0.8;
-}
-
-.sol-product-invest__carousel-index {
-  min-width: 24px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sol-label);
-}
-
-.sol-product-invest__carousel-pause {
-  margin-left: 2px;
-}
-
-.sol-product-invest__carousel-pause svg {
-  width: 12px;
-  height: 12px;
-}
-
-/* ───────────────────────── sticky 필 칩 로우 (공용 SolProductChipRow 그대로 — 배경만 이 래퍼가 맡는다) ─────────────────────────
-   top 값 = SolProductSubTabs 자연 높이(패딩 14+컨텐츠 39.6+패딩 8 = 61.6px, SolProductDeposit 머리 주석의
-   같은 수치 재사용) — 서브탭 sticky 줄 바로 밑에 이어 붙는다. */
-.sol-product-invest__chips-sticky {
-  position: sticky;
-  top: 61.6px;
-  z-index: 4;
-  background: var(--sol-product-invest-bg);
-}
-
-/* ───────────────────────── 섹션 묶음 (플랫 — 섹션별 카드 테두리 없음) ───────────────────────── */
-.sol-product-invest__groups {
-  display: flex;
-  flex-direction: column;
-  gap: 34px;
-  margin-top: 20px;
-  padding: 0 20px;
-}
-
-.sol-product-invest__group {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  /* scrollIntoView(block:'start') 가 sticky 서브탭(61.6)+칩 로우(≈46) 밑으로 자동으로 보정되게 */
-  scroll-margin-top: 112px;
-}
-
-.sol-product-invest__subgroups {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.sol-shell[data-sol-product-invest-bottom] > .sol-navbar {
+  background: #0a0f1c;
 }

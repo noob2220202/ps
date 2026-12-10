@@ -1,0 +1,232 @@
+{
+  "tab": "invest",
+  "route": "/product/invest",
+  "states": [
+    {
+      "name": "top-slide1",
+      "notes": "172.09~173.26초 투자 탭 맨 위 정지(#3414–#3421) — 캐러셀 1장 '적립식 투자 마라톤'",
+      "ref": {
+        "i0": 3414,
+        "i1": 3421
+      },
+      "scrollTop": 0,
+      "settle": 200,
+      "loadWait": 100
+    },
+    {
+      "name": "top-slide2",
+      "notes": "174.11~174.48초 맨 위 정지(#3440–#3444) — 173.3초 자동 넘김 뒤 캐러셀 2장",
+      "ref": {
+        "i0": 3440,
+        "i1": 3444
+      },
+      "scrollTop": 0,
+      "actions": [
+        {
+          "swipe": ".sol-product-carousel__viewport",
+          "dx": -150
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "settle": 200,
+      "loadWait": 100
+    },
+    {
+      "name": "top-slide3",
+      "notes": "176.38~176.98초 맨 위 정지(#3497–#3501) — 175.7~176.3초 뒤로 끌기 뒤 캐러셀 3장",
+      "ref": {
+        "i0": 3497,
+        "i1": 3501
+      },
+      "scrollTop": 0,
+      "actions": [
+        {
+          "swipe": ".sol-product-carousel__viewport",
+          "dx": 150
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "settle": 200,
+      "loadWait": 100
+    },
+    {
+      "name": "reveal",
+      "notes": "177.60~177.68초 첫 끌기 뒤 정지(#3519–#3520) — 서브탭 남색·sticky 칩 줄(펀드 활성)이 나타난 화면, 캐러셀은 3장 · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 -0.15",
+      "ref": {
+        "i0": 3519,
+        "i1": 3520
+      },
+      "loadWait": 100,
+      "actions": [
+        {
+          "swipe": ".sol-product-carousel__viewport",
+          "dx": 150
+        },
+        {
+          "wait": 900
+        },
+        {
+          "scrollTop": 271
+        }
+      ],
+      "settle": 300
+    },
+    {
+      "name": "fund-rows",
+      "notes": "178.06~178.13초 정지(#3531–#3533) — 펀드 CTA 2행 · 화살표 행 3 (펀드 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 +0.12",
+      "ref": {
+        "i0": 3531,
+        "i1": 3533
+      },
+      "loadWait": 100,
+      "scrollTop": 584,
+      "settle": 300
+    },
+    {
+      "name": "trust-head",
+      "notes": "178.70~178.92초 정지(#3543–#3546) — 펀드 끝 · 띠 · 신탁 4 헤더 · CTA · ETF/ELT/ELB (펀드 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 +0.01",
+      "ref": {
+        "i0": 3543,
+        "i1": 3546
+      },
+      "loadWait": 100,
+      "scrollTop": 860,
+      "settle": 300
+    },
+    {
+      "name": "trust-rows",
+      "notes": "179.37~179.48초 정지(#3559–#3562) — 신탁 행 · 띠 · ISA 헤더 (신탁 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 -0.15",
+      "ref": {
+        "i0": 3559,
+        "i1": 3562
+      },
+      "loadWait": 100,
+      "scrollTop": 1224,
+      "settle": 300
+    },
+    {
+      "name": "isa-cta",
+      "notes": "179.95~179.98초 정지(#3576–#3577) — ISA CTA · 신한은행 그룹 (ISA 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 +0.20",
+      "ref": {
+        "i0": 3576,
+        "i1": 3577
+      },
+      "loadWait": 100,
+      "scrollTop": 1538,
+      "settle": 300
+    },
+    {
+      "name": "isa-groups",
+      "notes": "180.38~180.62초 정지(#3587–#3592) — ISA 두 그룹 · 띠 · 연금저축 헤더 (ISA 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 +0.25",
+      "ref": {
+        "i0": 3587,
+        "i1": 3592
+      },
+      "loadWait": 100,
+      "scrollTop": 1874,
+      "settle": 300
+    },
+    {
+      "name": "pension-back",
+      "notes": "181.17~181.20초 정지(#3608–#3609) — 연금저축 CTA · 그룹 (내려갔다 되돌아와 ISA 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 -0.38",
+      "ref": {
+        "i0": 3608,
+        "i1": 3609
+      },
+      "loadWait": 100,
+      "scrollTop": 2177,
+      "settle": 300
+    },
+    {
+      "name": "pension-gold",
+      "notes": "181.62~181.84초 정지(#3619–#3624) — 연금저축 신한투자증권 · 띠 · 골드실버 헤더 · CTA 3행 (연금저축 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 +0.33",
+      "ref": {
+        "i0": 3619,
+        "i1": 3624
+      },
+      "loadWait": 100,
+      "scrollTop": 2519,
+      "settle": 300
+    },
+    {
+      "name": "gold-rows",
+      "notes": "182.39~182.45초 정지(#3640–#3641) — 골드실버 CTA · 신한은행 행 (골드실버 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 +0.10",
+      "ref": {
+        "i0": 3640,
+        "i1": 3641
+      },
+      "loadWait": 100,
+      "scrollTop": 2776,
+      "settle": 300
+    },
+    {
+      "name": "gold-bond",
+      "notes": "182.99~183.02초 거의 정지(#3657–#3658, 프레임당 1 px 안쪽) — 골드실버 끝 · KRX 금 · 띠 · 채권 헤더 (골드실버 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 +0.08",
+      "ref": {
+        "i0": 3657,
+        "i1": 3658
+      },
+      "loadWait": 100,
+      "scrollTop": 3180,
+      "settle": 300
+    },
+    {
+      "name": "bond-rp",
+      "notes": "184.29~184.32초 거의 정지(#3692–#3693) — 채권 행 · 띠 · RP / 발행어음 (채권 칩 활성) · scrollTop 정수(Chromium 이 소수 scrollTop 을 정수로 굴림) — 그 정지 화면의 띠·박스·구분선·화살표를 DOM 과 맞춘 최적 정수, 남는 평균 차 -0.11",
+      "ref": {
+        "i0": 3692,
+        "i1": 3693
+      },
+      "loadWait": 100,
+      "scrollTop": 3947,
+      "settle": 300
+    },
+    {
+      "name": "bottom",
+      "notes": "184.87~185.01초 맨 아래 정지(#3709–#3713) — RP 행 · 띠 · ELS/DLS · 탭 끝 판 (ELS/DLS 칩 활성, 최대 스크롤) · scrollTop = 최대(4232, scrollHeight 정수) — ELS/DLS 띠 DOM 403.28 ⇔ 영상 403.29, 판 644.94 ⇔ 644.93",
+      "ref": {
+        "i0": 3709,
+        "i1": 3713
+      },
+      "loadWait": 100,
+      "actions": [
+        {
+          "scrollTop": 99999
+        }
+      ],
+      "settle": 300
+    },
+    {
+      "name": "return-top",
+      "notes": "186.36~186.49초 맨 위로 되돌아온 정지(#3753–#3756) — 칩 줄 숨음 · 서브탭 검정 · 캐러셀 3/3",
+      "ref": {
+        "i0": 3753,
+        "i1": 3756
+      },
+      "loadWait": 100,
+      "actions": [
+        {
+          "swipe": ".sol-product-carousel__viewport",
+          "dx": 150
+        },
+        {
+          "wait": 900
+        },
+        {
+          "scrollTop": 3000
+        },
+        {
+          "wait": 150
+        },
+        {
+          "scrollTop": 0
+        }
+      ],
+      "settle": 300
+    }
+  ]
+}
