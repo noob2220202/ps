@@ -1,193 +1,108 @@
-/* SolProductPension — 모든상품 > 퇴직연금 탭.
-   배경: 이 메가메뉴의 "플랫, 카드 없음" 계열(SolProductDeposit/Savings/Forex 가 이미 확정한 #0a0f1c 본문 /
-   #0f1727 서브탭 sticky 줄 톤) 그대로 재사용 — 이 탭 전용으로 측정된 색이 JSON 에 없어 임의로 새 값을 짓지
-   않고 메가메뉴 전체가 공유하는 색 어휘를 쓴다.
-   타이틀 바 치수(58.5px/24px/아이콘 gap 18px)·서브탭/칩 sticky top 값(61.6px, 서브탭 자연 높이)은 공유
-   프리미티브 머리 주석 + SolProductDeposit/Loan 이 이미 확정한 측정치를 그대로 재사용. */
+/* SolProductPension — 모든상품 > 퇴직연금 탭(v2). 크롬·섹션 치수는 공용 컴포넌트 몫이고, 여기는 탭 바탕·셸 아래쪽 바탕·배너 그림 자리·
+   CTA 세로선·끝 띠와 이 탭 영상에 맞춘 섹션 세로 자리 보정(탭 범위 선택자 .sol-product-pension 안에서만)이다.
+   근거 프레임: mm10 576x1280 = 논리 360x800 의 1.6배, 좌표는 논리(CSS) px. */
+
+/* 탭 바탕 #0a0f1c (187.9~188.5초 섹션 사이 (10,15,28) — 섹션 v2 'list' 는 바탕을 칠하지 않는다) */
 .sol-product-pension {
-  --sol-product-pension-bg: #0a0f1c;
-  --sol-product-pension-subtabs-bg: #0f1727;
+  position: relative;
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--sol-product-pension-bg);
+  background: #0a0f1c;
 }
 
-/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ───────────────────────── */
-.sol-product-pension__header {
+/* ───────── 셸 아래쪽 바탕 (탭이 .sol-shell 에 data-sol-product-pension-bottom 을 다는 동안만 — SolProductPension.tsx useShellBottomTone) ─────────
+   셸 기본은 탭바 스크림 끝색 · 시스템 내비바 바탕이 순검정인데, 이 탭 영상은 페이지 바탕 #0a0f1c. 잰 값(기준 중앙값, CSS 좌표 3x3 평균):
+   맨 위 #3776–#3778 · #3842–#3843 의 x5 y680~760 · (100,790) · (200,760) 전부 #0a0f1c.
+   #3790–#3794 · #3808–#3810(띠·끝 띠 #0f1727 가 스크림 밑에 깔린 화면)은 x5 에서 y680 #0e1626 · y690 #0d1322 · y700 #0c1120~#0c1122 ·
+   y710 #0b101d · y720 부터 #0a0f1c → 스크림은 있고 끝색만 다르다 → 입출금·저축 탭과 같은 35.6 길이 선형 스크림, 끝색만 #0a0f1c. */
+.sol-shell[data-sol-product-pension-bottom] .sol-tabbar {
+  background: linear-gradient(180deg, rgb(10 15 28 / 0) 0, #0a0f1c 35.6px);
+}
+
+.sol-shell[data-sol-product-pension-bottom] > .sol-navbar {
+  background: #0a0f1c;
+}
+
+/* 배너 그림(중립 대체 128x116) — 그림 칸(패널 x224, 위 0) 안 (6, 52.37): 화면 (230, 290) ⇔ 패널 윗변 237.63
+   (187.9~188.5초 #3776–#3778 + #3842–#3843 중앙값, 잉크 x231.9-357.5 · y293.1-403.1 를 담는 자리 — spec banner-art) */
+.sol-product-pension__banner-art {
+  position: absolute;
+  left: 6px;
+  top: 52.37px;
+  width: 128px;
+  height: 116px;
+}
+
+/* ───────── 섹션 v2 세로 자리 — 이 탭 영상에 맞춘 탭 쪽 보정(공용 SolProductSection 은 그대로, sharedComponentRequests 에 적음) ─────────
+   잰 법: 360x800 @2x 스크린샷과 정지 구간 중앙값을 영역별 세로 정합(sol_tab_cmp shift, 0.05 CSS 단위; 앱 − 영상, +는 앱이 아래).
+   보정 전: A(187.9~188.5초 #3776–#3778 + #3842–#3843, scrollTop 0) 머리 '개인형 IRP 2' +1.12 · CTA +1.07 · '신한은행' +0.55,
+   B(188.9~189.1초 #3790–#3794, 앱 scrollTop 302 ⇔ 영상 302.66 → −0.66 뺌) 머리 +1.16 · CTA +1.16 · '신한은행' +0.66 · 행1 +1.42 ·
+   구분선 +0.84 · '신한투자증권' +0.66 · 행2 +1.79 · 띠 +1.27, C(189.6초 #3808–#3810, scrollTop 590) 띠 +1.25 · 띠 제목 +1.25 ·
+   링크 +2.0 · 'DC 1' 머리 +1.55 · DC 행 +2.75.
+   관찰: 머리 제목 줄 상자가 29(CSS 줄 높이 28 — 카운트·라틴 별칭 글꼴 칸이 줄 상자를 키운 것으로 보임)이고, 머리 글자부터 1 아래라
+   그 밑 전부가 따라 내려가 있었다(섹션 v2 공용 CSS 는 다른 탭 기준으로 맞춘 값이라 건드리지 않음).
+   (1) 배너 뒤 첫 섹션 위 여백 29.6 → 28.5 (−1.1): 머리·CTA·라벨·행·띠가 모두 1.1 올라감.
+   (2) DC 섹션 머리 → 행 −1.2 (머리 → 행 간격이 영상보다 1.2 김: 'DC 1' +1.55 ⇔ 행 +2.75) → 행 칸 위 여백 17 → 15.8. */
+.sol-product-pension .sol-product-section--list.sol-product-section--after-banner {
+  padding-top: 28.5px;
+}
+
+.sol-product-pension [data-pension-group='dc'] .sol-product-section--v2 .sol-product-section__list {
+  margin-top: 15.8px;
+}
+
+/* (3) CTA 'IRP 알아보기' 크롭 그림: 섹션 CTA 아이콘 칸이 놓는 흐름 자리 (38.28, 562.44)(위 (1) 뒤, scrollTop 0) ⇔ 크롭 상자 = 영상 자리
+   (38.42, 562.94). 흐름 배치 <img> 는 Chromium 이 정수 CSS px 로 반올림해 (38, 562) 에 그린다(spec/README.md 5절) → 렌더 잉크
+   무게중심 −0.43 · −0.94 (A 화면). scrollTop 은 늘 정수라 소수부(.28 · .44)가 그대로여서 transform(반올림 안 됨)으로 (0.42, 0.94) 옮긴다. */
+.sol-product-pension img[data-sol-art='product-pension.cta-irp'] {
+  translate: 0.42px 0.94px;
+}
+
+/* (4) CTA 아이콘 왼쪽 희미한 세로선 — 영상 요소(크롭 cta-irp 상자 x 38.42 밖이라 그림에 안 들어감).
+   잰 법: 맨 위 기준 중앙값 #3776–#3778 · #3842–#3843 의 frame 열 59(CSS 36.875~37.5) 하나가 박스 바탕 #1a1f33 보다 채널마다 +13.5
+   (열 58 +1.2, 57·60 은 0) — 색 #282d41 무렵, 폭 1 frame px = 0.625 CSS. 세로: 반값 경계 frame 896.6 ~ 969.6 = CSS 560.36 ~ 606.06
+   (높이 45.7). #3790–#3794(스크롤 302.66)에도 같은 자리(frame 412.7~485.3 → 내용 기준 560.6~606.0). 스크롤 중 CTA 행 내용이 눌려
+   줄어들 때(#3780–#3787) 아이콘과 같이 움직인다 → 행 내용의 일부라 아이콘 칸 기준으로 둔다.
+   그리기: 아이콘 칸 흐름 자리 (38.28125, 562.4375)(scrollTop 0) 기준 정수 자리 (37, 560) · 46 높이에 놓고, 소수 자리·폭·높이는
+   transform 으로(배치 상자는 이 PC Playwright 에서 정수 CSS px 로 반올림되어 0.5 폭이 1 CSS = 기기 2칸으로 그려졌다 — 실측,
+   transform 은 반올림되지 않음): x 36.875~37.5 · y 560.36~606.06. */
+.sol-product-pension [data-pension-group='irp'] .sol-product-section__ctaicon {
+  position: relative;
+}
+
+.sol-product-pension [data-pension-group='irp'] .sol-product-section__ctaicon::before {
+  content: '';
+  position: absolute;
+  left: -1.28125px;
+  top: -2.4375px;
+  width: 1px;
+  height: 46px;
+  background: #282d41;
+  transform-origin: 0 0;
+  transform: translate(-0.125px, 0.36px) scale(0.625, 0.9935);
+}
+
+/* 탭 끝 띠 #0f1727 — 최대 스크롤(189.6초 #3808–#3810, scrollTop 590)에서 화면 645.0(frame 1032행부터 (15,23,39), 1031행까지 (10,15,28) —
+   칼같은 경계)부터 화면 아래까지 남색, 탭바 스크림 밑에서도 이어진다(x10 화면 680 (14,22,38)).
+   자리: 영상 최대 스크롤 590.0(A↔B 정합 302.66 + B↔C 정합 287.34) → 스크롤 영역 내용 끝 = 590 + 화면 677(스크롤 영역 아랫변 752 − 탭바 패딩 75)
+   = 1267(맨 위 기준 화면 좌표), 띠 윗변 = 590 + 645.0 = 1235.0 → 높이 32. DC 섹션 끝(꼬리 여백 포함)은 1244.14 라 위로 9.14 겹친다
+   (DC 행 부제 잉크 밑 → 띠: 영상 35.2 ⇔ 섹션 꼬리 43.9 — 탭 끝은 다음 띠가 아니라 이 남색이라 섹션 꼬리가 짧다).
+   스크롤 영역 아래 패딩(탭바 높이 75)은 탭 틀 몫이라 ::after 로 그 자리까지 칠한다(절대 배치라 scrollHeight 는 그대로). */
+.sol-product-pension__end {
+  position: relative;
   flex: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 58.5px;
-  padding: 3.5px 20px 0 20px;
+  height: 32px;
+  margin-top: -9.14px;
+  background: #0f1727;
 }
 
-.sol-product-pension__title {
-  flex: 1 1 auto;
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-.sol-product-pension__title .sol-product-pension__chevron {
-  width: 18px;
-  height: 18px;
-}
-
-.sol-product-pension__header-icons {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--sol-text);
-}
-
-.sol-product-pension__header-icons svg {
-  width: 22px;
-  height: 22px;
-  display: block;
-}
-
-.sol-product-pension__chevron {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍼 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
-.sol-product-pension__subtabs-sticky {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--sol-product-pension-subtabs-bg);
-}
-
-/* ───────────────────────── 본문 ───────────────────────── */
-.sol-product-pension__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 32px;
-}
-
-/* ───────────────────────── 탭 맨 위 단일 배너(캐러셀 아님) ───────────────────────── */
-.sol-product-pension__banner {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 14px 20px 2px;
-  padding: 18px;
-  border-radius: 18px;
-  background: var(--sol-panel-bg);
-}
-
-.sol-product-pension__banner-visual {
-  flex: none;
-  width: 48px;
-  height: 48px;
-}
-
-.sol-product-pension__banner-visual svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sol-product-pension__banner-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 1.38;
-  color: var(--sol-text);
-}
-
-/* ───────────────────────── 개인형 IRP / DC 점프 칩 (공용, sticky) ───────────────────────── */
-.sol-product-pension__chips-sticky {
-  position: sticky;
-  top: 61.6px;
-  z-index: 4;
-  background: var(--sol-product-pension-bg);
-}
-
-/* ───────────────────────── 섹션 묶음 (플랫 — 섹션별 카드 테두리 없음) ───────────────────────── */
-.sol-product-pension__groups {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-  margin-top: 18px;
-  padding: 0 20px;
-}
-
-.sol-product-pension__group {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* 서브헤딩 그룹(신한은행/신한투자증권) — SolProductDeposit/Loan 과 같은 간격 원칙 */
-.sol-product-pension__subgroups {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-/* ───────────────────────── 인터스티셜 배너(섹션 사이, 카운트 없음) ───────────────────────── */
-.sol-product-pension__interstitial {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
-  border-radius: 18px;
-  background: var(--sol-panel-bg);
-}
-
-.sol-product-pension__interstitial-visual {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-
-.sol-product-pension__interstitial-visual svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sol-product-pension__interstitial-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.sol-product-pension__interstitial-line {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--sol-label);
-}
-
-.sol-product-pension__interstitial-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-.sol-product-pension__interstitial-link .sol-product-pension__chevron {
-  width: 16px;
-  height: 16px;
-  color: var(--sol-label);
+.sol-product-pension__end::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 75px;
+  background: #0f1727;
 }

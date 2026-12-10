@@ -8,7 +8,7 @@
 //   css = 기준 프레임에서 그 그림이 놓인 화면 절대 상자 (CSS px, 360x800 = frame px / 1.6). 그리는 크기는 css.w × css.h.
 //   비교 하네스(Playwright 360x800 DSF 2)에서 <img> 의 left/top/width/height 는 정수 CSS px 로 반올림되어 그려진다(실측) —
 //   소수 상자는 solArtImg(exact, 기본)로 놓는다: 정수 상자 + transform(translate·scale) 보정.
-// 원본 표: spec/product-card.assets.json, spec/product-deposit.assets.json, spec/product-discover.assets.json, spec/product-savings.assets.json, spec/product-shared.assets.json
+// 원본 표: spec/product-card.assets.json, spec/product-deposit.assets.json, spec/product-discover.assets.json, spec/product-pension.assets.json, spec/product-savings.assets.json, spec/product-shared.assets.json
 import type { CSSProperties, ImgHTMLAttributes } from 'react'
 
 export type SolArtKind = 'crop' | 'neutral' | 'svg'
@@ -187,6 +187,21 @@ export const SOL_ART = {
   'product-discover.cmp-savings': { src: 'sol/product-discover/cmp-savings.png', hq: 'sol/product-discover/cmp-savings.hq.png', css: { x: 31.76, y: 521.383, w: 48, h: 48 }, mask: false, kind: 'crop' },
   'product-discover.cmp-loan': { src: 'sol/product-discover/cmp-loan.png', hq: 'sol/product-discover/cmp-loan.hq.png', css: { x: 31.76, y: 480.293, w: 48, h: 48 }, mask: false, kind: 'crop' },
   'product-discover.cmp-card': { src: 'sol/product-discover/cmp-card.svg', hq: null, css: { x: 31.76, y: 556.505, w: 48, h: 48 }, mask: true, kind: 'neutral' },
+  'product-pension.tile-dc': { src: 'sol/product-pension/tile-dc.png', hq: 'sol/product-pension/tile-dc.hq.png', css: { x: 98.5, y: 162.7, w: 28, h: 28 }, mask: false, kind: 'crop' },
+  'product-pension.tile-irp': { src: 'sol/product-pension/tile-irp.svg', hq: null, css: { x: 31.33, y: 162.7, w: 28, h: 28 }, mask: true, kind: 'neutral' },
+  'product-pension.cta-irp': { src: 'sol/product-pension/cta-irp.png', hq: 'sol/product-pension/cta-irp.hq.png', css: { x: 38.42, y: 562.94, w: 44, h: 44 }, mask: false, kind: 'crop' },
+  'product-pension.lead-irp': { src: 'sol/product-pension/lead-irp.svg', hq: null, css: { x: 19.19, y: 491.59, w: 26, h: 26 }, mask: true, kind: 'neutral' },
+  'product-pension.banner-art': { src: 'sol/product-pension/banner-art.svg', hq: null, css: { x: 230, y: 290, w: 128, h: 116 }, mask: true, kind: 'neutral' },
+  'product-pension.chip-dc-off': { src: 'sol/product-pension/chip-dc-off.png', hq: 'sol/product-pension/chip-dc-off.hq.png', css: { x: 157.5, y: 102.67, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-pension.chip-dc-on': { src: 'sol/product-pension/chip-dc-on.png', hq: 'sol/product-pension/chip-dc-on.hq.png', css: { x: 157.29, y: 102.67, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-pension.chip-irp': { src: 'sol/product-pension/chip-irp.svg', hq: null, css: { x: 32.05, y: 102.67, w: 20, h: 20 }, mask: true, kind: 'neutral' },
+  'product-pension.item-bank': { src: 'sol/product-pension/item-bank.png', hq: 'sol/product-pension/item-bank.hq.png', css: { x: 20, y: 401.07, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-pension.item-candle': { src: 'sol/product-pension/item-candle.png', hq: 'sol/product-pension/item-candle.hq.png', css: { x: 20, y: 545.79, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-pension.row-chev': { src: 'sol/product-pension/row-chev.png', hq: 'sol/product-pension/row-chev.hq.png', css: { x: 316, y: 411.26, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-pension.band-mall': { src: 'sol/product-pension/band-mall.svg', hq: null, css: { x: 261.41, y: 377.52, w: 64, h: 64 }, mask: true, kind: 'neutral' },
+  'product-pension.lead-dc': { src: 'sol/product-pension/lead-dc.png', hq: 'sol/product-pension/lead-dc.hq.png', css: { x: 19.19, y: 506.52, w: 26, h: 26 }, mask: false, kind: 'crop' },
+  'product-pension.item-dc': { src: 'sol/product-pension/item-dc.png', hq: 'sol/product-pension/item-dc.hq.png', css: { x: 20, y: 566.55, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-pension.link-chev': { src: 'sol/product-pension/link-chev.png', hq: 'sol/product-pension/link-chev.hq.png', css: { x: 133.48, y: 431.79, w: 5, h: 9 }, mask: false, kind: 'crop' },
   'product-savings.tile-inst': { src: 'sol/product-savings/tile-inst.png', hq: 'sol/product-savings/tile-inst.hq.png', css: { x: 30.384, y: 161.68, w: 30, h: 30 }, mask: false, kind: 'crop' },
   'product-savings.tile-dep': { src: 'sol/product-savings/tile-dep.png', hq: 'sol/product-savings/tile-dep.hq.png', css: { x: 97.526, y: 161.68, w: 30, h: 30 }, mask: false, kind: 'crop' },
   'product-savings.tile-index': { src: 'sol/product-savings/tile-index.png', hq: 'sol/product-savings/tile-index.hq.png', css: { x: 164.66, y: 161.68, w: 30, h: 30 }, mask: false, kind: 'crop' },
@@ -350,6 +365,11 @@ export const SOL_ART_MASKS: readonly { readonly key: string; readonly css: SolAr
   { key: 'product-discover.chip-retire', css: { x: 144.28, y: 392.67, w: 20, h: 20 }, exclude: '144.28,392.67,164.28,412.67' },
   { key: 'product-discover.with-airone', css: { x: 31.76, y: 482.81, w: 24, h: 24 }, exclude: '31.76,482.81,55.76,506.81' },
   { key: 'product-discover.cmp-card', css: { x: 31.76, y: 556.505, w: 48, h: 48 }, exclude: '31.76,556.505,79.76,604.505' },
+  { key: 'product-pension.tile-irp', css: { x: 31.33, y: 162.7, w: 28, h: 28 }, exclude: '31.33,162.7,59.33,190.7' },
+  { key: 'product-pension.lead-irp', css: { x: 19.19, y: 491.59, w: 26, h: 26 }, exclude: '19.19,491.59,45.19,517.59' },
+  { key: 'product-pension.banner-art', css: { x: 230, y: 290, w: 128, h: 116 }, exclude: '230,290,358,406' },
+  { key: 'product-pension.chip-irp', css: { x: 32.05, y: 102.67, w: 20, h: 20 }, exclude: '32.05,102.67,52.05,122.67' },
+  { key: 'product-pension.band-mall', css: { x: 261.41, y: 377.52, w: 64, h: 64 }, exclude: '261.41,377.52,325.41,441.52' },
   { key: 'product-savings.item-youth-future', css: { x: 20, y: 501.261, w: 24, h: 24 }, exclude: '20,501.261,44,525.261' },
   { key: 'product-savings.item-multichild', css: { x: 20, y: 272.585, w: 24, h: 24 }, exclude: '20,272.585,44,296.585' },
   { key: 'product-savings.item-youth-first', css: { x: 20, y: 248.386, w: 24, h: 24 }, exclude: '20,248.386,44,272.386' },
