@@ -28,7 +28,7 @@
      (이전 #e0e5f6 은 (222~223,228,244) 로 푸름) */
   --sol-product-carousel-headline: #e7e6ea;
   --sol-product-carousel-subtitle: #d1d4e3; /* 부제 ≈(209,212,227) */
-  --sol-product-carousel-control-bg: #333e53; /* 알약·원 버튼 (51,62,83) — 97.0·98.6초 */
+  --sol-product-carousel-control-bg: #333e53; /* 알약 (51,62,83) — 97.0·98.6초 (원 버튼은 크롭 그림 — 같은 색이 구워져 있다) */
   position: relative;
   height: 223.75px; /* 물리 358행 / 1.6 */
   overflow: hidden;
@@ -91,16 +91,27 @@
   white-space: nowrap;
 }
 
-/* 엄지 — 상자 원점 x25.0 · 패널 위 + 28.57(라벨 줄 위 + 2.7), 그림은 상자 안에서 0.6 위(viewBox y0.6, 넘침 표시).
-   잉크 무게중심 (31.97, 패널 위 + 34.6)(99.0·191.8초)에 하네스 +0.07/+0.10, 글자 잉크 38.4부터 */
+/* 엄지 칸 — 예전 SVG 칸 그대로(11.5x10.8, 상자 원점 x25.0 · 패널 위 + 28.57 = 라벨 줄 위 + 2.7, 글자 잉크 38.4부터 — 칸이 라벨 글자
+   자리를 정한다). 그림은 영상 크롭 13x12(SolArt 'product-shared.carousel-thumb' — 보험 슬라이드 1 'SOLmate 추천상품' 정지 #3852–#3860
+   중앙값, 저축 '추천' 98.4초도 같은 그림): 크롭 상자 (24.375, 패널 위 + 27.435)(보험 패널 위 309.375 기준 336.81) = 칸에서
+   (−0.625, −1.135). 잉크 무게중심 (31.97, 패널 위 + 34.6)(99.0·191.8초). 바탕은 패널 그라데이션 그 자리 색 (17,22,37) 이 구워져 있다
+   (슬라이드마다 같은 그라데이션이라 어느 장에서나 같음) */
 .sol-product-carousel__thumb {
+  position: relative;
   display: block;
   flex: none;
   align-self: flex-start;
   width: 11.5px;
   height: 10.8px;
   margin: 2.7px 1.6px 0 1.4px;
-  overflow: visible;
+}
+
+.sol-product-carousel__thumb > img {
+  position: absolute;
+  top: -1.135px;
+  left: -0.625px;
+  display: block;
+  max-width: none;
 }
 
 /* 라벨 글자 — 줄 가운데보다 1.2 아래. 글자 기준선은 CSS 1px 단위로 붙으므로(하네스 0.7-1.27 같은 결과) 잉크 무게중심
@@ -205,7 +216,9 @@
   background: var(--sol-product-carousel-control-bg);
 }
 
-/* ‹ › — 잉크 5.6×9.4 ≈(125,136,157), 알약 양끝에서 23.9 안쪽이 잉크 중심. 영상에서 안 눌림 → 같은 밝기로 보이되 비활성(TSX 머리 주석) */
+/* ‹ › — 잉크 5.6×9.4 ≈(125,136,157), 알약 양끝에서 23.9 안쪽이 잉크 중심. 영상에서 안 눌림 → 같은 밝기로 보이되 비활성(TSX 머리 주석).
+   그림 = 영상 크롭 8x12(SolArt 'product-shared.carousel-prev' / '-next' — 저축 두 정지 구간 #1710–#1722 + #1738–#1749 중앙값, 바탕 알약
+   #333e53 구움), 버튼 30x18 가운데 */
 .sol-product-carousel__arrow {
   position: absolute;
   top: 0;
@@ -217,7 +230,6 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #7d889d;
   cursor: default;
 }
 
@@ -229,10 +241,17 @@
   right: 8.9px;
 }
 
-.sol-product-carousel__arrow svg {
+/* 크롭 상자(저축 패널 위 237.5 기준) ‹ (241.31, 427.44) · › (288.19, 427.44) ⇔ 버튼 가운데 자리 ‹ (241.3, 427.35) · › (288.4, 427.35)
+   → 그 차(‹ +0.01 · +0.09, › −0.21 · +0.09)를 translate 로 — 영상 잉크 중심은 › 만 버튼 가운데보다 0.21 왼쪽 */
+.sol-product-carousel__arrow > img {
   display: block;
-  width: 6.7px;
-  height: 10.5px;
+  flex: none;
+  max-width: none;
+  translate: 0 0.09px;
+}
+
+.sol-product-carousel__arrow:last-child > img {
+  translate: -0.21px 0.09px;
 }
 
 /* 'n/N' — 12px, 잉크(알약 기준) '1' 37.4-41.1 · '/' 45.5-49.8 · '3' 52.4-58.0, 세로 5.06-13.76 */
@@ -267,25 +286,28 @@
   color: #80899f;
 }
 
-/* 원 버튼(❚❚, 비활성 — 영상에서 안 눌림) — 지름 19.25: 영상 원 면적 지름 19.52-19.54(97.0·99.0·160.0초) ⇔ 하네스 19.25px 렌더 19.48,
-   중심 x332.27 · #333e53 */
+/* 원 버튼(❚❚, 비활성 — 영상에서 안 눌림) — 칸 지름 19.25(영상 원 면적 지름 19.52-19.54, 97.0·99.0·160.0초) 중심 x332.27 그대로(컨트롤 줄
+   높이·간격이 이 칸으로 정해진다). 그림 = 영상 크롭 21x21(SolArt 'product-shared.carousel-pause' — 원판 #333e53 · 막대 (205,213,230) ·
+   흐림 끝까지 + 바깥 패널 그라데이션, 저축 두 정지 구간 중앙값): 크롭 상자 (321.772, 422.83) = 원 중심 (332.272, 433.33)(저축 패널 위
+   237.5 기준 + 195.83) ⇔ 칸 중심 (332.275, + 195.85) — 차 0.02 라 칸 가운데에 놓는다. 위 1.5 는 패널 그라데이션(두 슬라이드 차 ≤ 6) */
 .sol-product-carousel__pause {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  display: block;
+  flex: none;
   width: 19.25px;
   height: 19.25px;
   margin-left: 6.35px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--sol-product-carousel-control-bg);
-  color: #cdd5e6; /* 막대 (205,213,230) */
+  background: none;
   cursor: default;
 }
 
-.sol-product-carousel__pause svg {
+.sol-product-carousel__pause > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
-  width: 19.25px;
-  height: 19.25px;
+  max-width: none;
+  margin: -10.5px 0 0 -10.5px;
 }

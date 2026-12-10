@@ -5,7 +5,7 @@
 //   API
 //     export interface SolProductCarouselSlide {
 //       key: string
-//       label?: string       // 작은 파란 라벨(앞에 엄지 아이콘 자동) — '추천', 'SOLmate 추천상품'. 없으면 그 줄이 없다.
+//       label?: string       // 작은 파란 라벨(앞에 엄지 그림 자동 — 영상 크롭) — '추천', 'SOLmate 추천상품'. 없으면 그 줄이 없다.
 //       headline: string     // 굵은 제목. \n = 강제 줄바꿈. 글 칸 폭 200.4(x23.6-224, 그림 칸 왼변까지)를 넘으면 낱말 단위로
 //                            //   저절로 줄바꿈(보험 '필드 위 걱정없이 실력발휘 준비!' → '…실력발휘' / '준비!', 194.0초 그대로).
 //       subtitle?: string    // 회색 부제. 줄바꿈 규칙 같음. 글 칸 아래 끝(패널 위 200.25)에서 잘린다(보험 191.8초 셋째 줄처럼).
@@ -13,7 +13,7 @@
 //                            //   ('삼성\n플래티넘행복연금보험(B2601)\n(거치형, 무배당)').
 //                            //   label · headline · subtitle 의 '(' ')' 는 이 컴포넌트가 SolProductFont 괄호 보조 칸으로 감싼다(아래 '글꼴').
 //       rate?: ReactNode     // 파란 금리 줄 — 글 칸 맨 아래에 붙는다. 굵은 부분은 <b>…</b>.
-//       image?: ReactNode    // 오른쪽 그림 칸(패널 오른쪽 위 136×186.8) — 아무 ReactNode(영상 프레임 크롭 <img> 등). 아래 '그림 칸' 참고.
+//       image?: ReactNode    // 오른쪽 그림 칸(패널 오른쪽 위 136×186.8) — 아무 ReactNode — 슬라이드 그림은 배너·프로모 그림이라 탭 Neutral 모듈의 중립 대체를 넣고 스펙에 mask:true(영상 크롭 금지). 아래 '그림 칸' 참고.
 //                            //   주의: 슬라이드가 2장 이상이면 끝없이 돌리려고 목록을 세 벌 그리므로 image 도 DOM 에 세 번 들어간다.
 //                            //   그 안에 id 를 쓰는 요소(SVG linearGradient · clipPath · mask 등)가 있으면 고정 문자열 대신 그림 컴포넌트
 //                            //   안에서 useId() 로 만든다(세 번 렌더되니 각각 다른 id). 고정 id 면 같은 id 가 셋 생긴다(잘못된 HTML).
@@ -58,7 +58,7 @@
 //   그림 칸(image) — 패널 기준 x224-360 · y0-186.8 상자에 그대로 놓인다(가운데 정렬 없음, 상자 안 절대배치는 그림 몫).
 //   실측 그림 잉크 범위(패널 기준, 논리 px): 저축1 동전·화살표 x247.5-332.5 y87.8-185+ · 저축2 하트·지폐 x237.5-343.8
 //   y99.1-170.3 · 외환1 여행가방 x243.8-326.2 y82.8-185+ · 보험1 하트·지폐 x237.5-343.8 y99.1-170.9 ·
-//   퇴직연금 전구·책 x231.9-357.5 y55.3-166.6. 넣는 쪽이 이 상자 안 자리·크기를 정한다(영상 프레임 크롭이면 같은 자리 그대로).
+//   퇴직연금 전구·책 x231.9-357.5 y55.3-166.6. 넣는 쪽이 이 상자 안 자리·크기를 정한다(중립 대체는 영상 그림과 같은 자리·크기·주요 색으로; 비교 때는 마스크).
 //
 //   실측 근거(mm10 프레임 576x1280 물리 = 논리 1.6배; 좌표는 패널 윗변 기준 논리 px. 하네스 대조 = 측정용 임시 화면(저장소에
 //   남기지 않음)에 같은 자리로 그려 줄·낱말 잉크 범위와 잉크 무게중심을 비교한 값):
@@ -90,9 +90,17 @@
 //       둘 다 세로 중심 195.85-195.95. ‹ › 잉크 5.6×9.4 ≈(125,136,157), 알약 양끝에서 23.9 안쪽 중심(보이되 비활성 — 위 '동작').
 //       'n' ≈(209,212,224) w600 · '/N' ≈(128,137,159), 숫자 잉크 '1' 258.8-262.5 · '/' 267.5-270.6 · '2' 273.8-279.4(97.0초).
 //       ❚❚ 막대 2.5×8.8 두 개(잉크 328.1-330.6 · 333.8-336.2, 97.0초), 색 ≈(205,213,230).
+//     - 그림(일반 UI 기호 — 영상 크롭, SolArt 'product-shared.*', spec/product-shared.assets.json): 하단 ‹ › (8x12, 알약 #333e53 바탕
+//       구움) · ❚❚ 원 버튼(21x21, 원판·막대·흐림 + 바깥 패널 그라데이션 구움) — 저축 두 정지 구간 #1710–#1722 + #1738–#1749 중앙값
+//       (외환·투자·보험 자리 1:1 판 대 그 구간 중앙값 차 1.01–2.18) · 라벨 엄지(13x12, 패널 그라데이션 바탕 구움) — 보험 #3852–#3860.
+//       칸(버튼·엄지 칸)은 예전 SVG 칸 그대로라 글·컨트롤 자리는 그대로이고, 그림은 칸 가운데(엄지는 칸에서 (−0.625, −1.135)) —
+//       크롭 상자와 칸 자리의 차는 CSS 주석(›만 −0.21). 칸 자리는 패널 위치(탭마다 237.5 · 258.125 · 309.375 …)를 따라 소수가 되고
+//       Chromium 은 그림 상자를 정수 CSS px 로 반올림해 그리므로(spec/README.md 5절) 하네스에서 그림이 최대 0.5 CSS px 반올림된다
+//       (글·알약도 같은 규칙으로 반올림됨 — 패널 위치를 모르는 이 컴포넌트는 보정하지 않는다).
 import './SolProductCarousel.css'
 import './SolProductFont.css'
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type TransitionEvent as ReactTransitionEvent } from 'react'
+import { solArtImg } from './SolArt.ts'
 
 export interface SolProductCarouselSlide {
   key: string
@@ -266,7 +274,9 @@ export default function SolProductCarousel({ slides, autoplayMs = 3000, ariaLabe
               <div className="sol-product-carousel__text">
                 {s.label && (
                   <p className="sol-product-carousel__label">
-                    <ThumbIcon />
+                    <span className="sol-product-carousel__thumb" aria-hidden="true">
+                      <img {...solArtImg('product-shared.carousel-thumb')} />
+                    </span>
                     <span className="sol-product-carousel__label-text">{withParens(s.label)}</span>
                   </p>
                 )}
@@ -289,7 +299,7 @@ export default function SolProductCarousel({ slides, autoplayMs = 3000, ariaLabe
           <div className="sol-product-carousel__pager">
             {/* ‹ › — 영상에서 한 번도 눌리지 않음(넘김 9건 = 자동 4 + 손가락 5) → 같은 밝기로 보이되 비활성(머리 주석) */}
             <button type="button" className="sol-product-carousel__arrow" aria-label="이전" aria-disabled="true">
-              <ArrowIcon dir="prev" />
+              <img {...solArtImg('product-shared.carousel-prev')} />
             </button>
             <span className="sol-product-carousel__count" aria-live={interval > 0 ? 'off' : 'polite'}>
               <span className="sol-product-carousel__count-cur">{shown + 1}</span>
@@ -297,12 +307,12 @@ export default function SolProductCarousel({ slides, autoplayMs = 3000, ariaLabe
               <span className="sol-product-carousel__count-total">{n}</span>
             </span>
             <button type="button" className="sol-product-carousel__arrow" aria-label="다음" aria-disabled="true">
-              <ArrowIcon dir="next" />
+              <img {...solArtImg('product-shared.carousel-next')} />
             </button>
           </div>
           {/* ❚❚ — 영상에서 한 번도 눌리지 않음 → 같은 밝기로 보이되 비활성(머리 주석) */}
           <button type="button" className="sol-product-carousel__pause" aria-label="자동 넘김 일시정지" aria-disabled="true">
-            <PauseIcon />
+            <img {...solArtImg('product-shared.carousel-pause')} />
           </button>
         </div>
       )}
@@ -331,44 +341,5 @@ function withParens(text: string, digits = false): ReactNode {
     ) : (
       part
     ),
-  )
-}
-
-/* ‹ › — 잉크 5.6×9.4(획 ≈1.1) */
-function ArrowIcon({ dir }: { dir: 'prev' | 'next' }) {
-  return (
-    <svg viewBox="0 0 7 11" fill="none" aria-hidden="true">
-      <path
-        d={dir === 'prev' ? 'M5.8 0.95 L1.2 5.5 L5.8 10.05' : 'M1.2 0.95 L5.8 5.5 L1.2 10.05'}
-        stroke="currentColor"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/* ❚❚ — 막대 2.5×8.8, 막대 중심이 원 중심 기준 x −2.9 / +2.75, y −0.18 (97.0초 잉크 328.1-330.6 · 333.8-336.2, y428.8-437.5) */
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 19.25 19.25" aria-hidden="true">
-      <rect x="5.475" y="5.045" width="2.5" height="8.8" rx="0.6" fill="currentColor" />
-      <rect x="11.125" y="5.045" width="2.5" height="8.8" rx="0.6" fill="currentColor" />
-    </svg>
-  )
-}
-
-/* 라벨 앞 엄지 아이콘 — 일반 '추천' UI 기호를 직접 그림(99.0초 잉크 실측, 상자 원점 = 화면 25.0, 패널 위 + 28.57, 그림은 viewBox y0.6 으로 0.6 위):
-   소매 x0.25-2.45 · y4.75-10.05 둥근 왼쪽 (74,81,96) · 주먹 x2.95-11.25 · y4.1-10.4 · 엄지 끝 (7.3,0.4) (94,206,244) */
-function ThumbIcon() {
-  return (
-    <svg className="sol-product-carousel__thumb" viewBox="0 0.6 11.5 10.8" aria-hidden="true">
-      <path d="M2.45 4.75 H1.5 C0.6 4.75 0.25 6 0.25 7.4 C0.25 8.8 0.6 10.05 1.5 10.05 H2.45 Z" fill="#4a5160" />
-      <path
-        d="M2.95 10.4 V5.3 L4.8 4.4 L6.3 1.2 C6.6 0.55 7.2 0.35 7.7 0.55 C8.2 0.75 8.3 1.3 8.2 1.9 L7.9 4.1 H10.1 C10.8 4.1 11.25 4.6 11.25 5.3 V9.2 C11.25 9.9 10.75 10.4 10.05 10.4 Z"
-        fill="#5ecef4"
-      />
-    </svg>
   )
 }

@@ -212,7 +212,7 @@
   height: 26px;
 }
 
-/* 크롭 그림(<img src={artSrc(…)}>): 칸 26x26 그대로 (영상 576x1280 의 41.6x41.6 px 박스 hq 업스케일을 줄여 그림) */
+/* 그림(<img {...solArtImg(key)} /> — 26x26 크롭): 칸 26x26 그대로 (영상 576x1280 의 41.6x41.6 px 박스 hq 업스케일을 줄여 그림) */
 .sol-product-section__lead > img {
   display: block;
   width: 26px;
@@ -413,18 +413,15 @@
   cursor: default;
 }
 
-/* '>' 잉크 4.20x8.05 · 4.96x8.85 · 4.39x8.05 (123.3·190.2·197.0초 반값 경계) → 꺾은선 3.4x7.16 + 획 1.3 = 잉크 ≈4.5x8.3;
-   화살표 잉크 중심 − 글자(한글) 잉크 중심 −0.36 · −0.47 · −0.17 → 가운데 정렬보다 1.15 위 (가운데 정렬 때 이 PC +1.16 · +0.16 · +1.16) */
+/* '>' 칸 5x9(글 뒤 간격·줄 높이를 정하는 자리 — 예전 SVG 칸 그대로): 잉크 4.20x8.05 · 4.96x8.85 · 4.39x8.05 (123.3·190.2·197.0초 반값 경계);
+   화살표 잉크 중심 − 글자(한글) 잉크 중심 −0.36 · −0.47 · −0.17 → 가운데 정렬보다 1.15 위 (가운데 정렬 때 이 PC +1.16 · +0.16 · +1.16).
+   그림 = 크롭 8x12(product-shared.band-link-chevron, 띠 바탕 #0f1727 구움)를 칸 가운데에 제 크기로(아래 공통 규칙 · 보정) */
 .sol-product-section__band-link-chev {
   position: relative;
   top: -1.15px;
+  flex: none;
   width: 5px;
   height: 9px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* 그림 자리 64x64, 오른쪽 끝 ≈325 (out_0016 그림 잉크 265.6~320.6, 123.3초 267.5~321.2) */
@@ -443,7 +440,8 @@
   height: 64px;
 }
 
-/* 크롭 그림: 칸 64x64 (영상 102.4x102.4 px 박스, 123.3초 그림 잉크 267.5~321.2 를 담는 자리) */
+/* 띠 그림(프로모 그림 → 탭의 중립 대체 <img>, spec neutral · mask:true — 비교에서 뺀다): 칸 64x64 (영상 102.4x102.4 px 박스,
+   123.3초 그림 잉크 267.5~321.2 를 담는 자리) */
 .sol-product-section__band-art > img {
   display: block;
   width: 64px;
@@ -477,15 +475,13 @@
   cursor: default;
 }
 
-/* 상자 = 잉크 8.0x4.7 (101.0초): 꺾은선 (0.65,0.65)-(4,4.05)-(7.35,0.65), 획 1.3 */
+/* ⌄ 칸 8x4.7 = 잉크 8.0x4.7 (101.0초 — 글 뒤 간격 6 · 줄 높이를 정하는 자리, 예전 SVG 칸 그대로).
+   그림 = 크롭 10x7(product-shared.sort-chevron)을 칸 가운데에 제 크기로(아래 공통 규칙 · 보정) */
 .sol-product-section__sort-chev {
+  position: relative;
+  flex: none;
   width: 8px;
   height: 4.7px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* ───────── 헤더 표시용 조각(누를 수 없는 버튼) ───────── */
@@ -519,15 +515,12 @@
   cursor: default;
 }
 
-/* 필터 아이콘: 선 2줄 + 고리, 거의 흰색 (249,248,255) (114.5초) */
+/* 필터 칸 24x24: 그림 = 크롭 24x24(product-shared.filter — 선 2줄 + 고리, 거의 흰색 (249,248,255), 114.5초)를 칸 가운데에(아래 공통 규칙) */
 .sol-product-section__filter {
+  position: relative;
   display: block;
   width: 24px;
   height: 24px;
-  fill: none;
-  stroke: #f9f8ff;
-  stroke-width: 1.3;
-  stroke-linecap: round;
 }
 
 /* ───────── 그룹(서브헤딩) ───────── */
@@ -694,7 +687,8 @@
   height: 100%;
 }
 
-/* 카드 앞면 크롭: 칸 52x82 를 꽉 채움 (영상 83.2x131.2 px 박스, 116.8초 x 19.8~71.8; 모서리 r2 는 칸이 자름) */
+/* 카드 앞면 그림(자르지 않는다 — 탭의 중립 대체 <img>, spec neutral · category card · mask:true): 칸 52x82 를 꽉 채움
+   (영상 83.2x131.2 px 박스, 116.8초 x 19.8~71.8; 모서리 r2 는 칸이 자름) */
 .sol-product-section__item-icon--plate > img {
   object-fit: cover;
 }
@@ -913,7 +907,8 @@ button.sol-product-section__item-link {
   color: #507af6;
 }
 
-/* 행 화살표: 24 상자 x 316~340, 잉크 x 324.78~332.35 · 높이 13.5, 회색 (124,132,150)≈#7d8597 글자 칸 세로 가운데 (196.5초 5행);
+/* 행 화살표 칸: 24 상자 x 316~340, 잉크 x 324.78~332.35 · 높이 13.5, 회색 (124,132,150)≈#7d8597 글자 칸 세로 가운데 (196.5초 5행);
+   그림 = 크롭 24x24(list: product-shared.row-chevron · discover: product-shared.row-chevron-discover)를 칸 가운데에(아래 공통 규칙);
    앞 4 → 글 칸 오른끝 312: 182.6초 '골드' 부제 '…은행권 1위 골드뱅킹' 잉크 끝 298.44 는 한 줄, '골드바' 부제 '…은행브랜드'(289.09)
    뒤 '골드바'(잉크 33.14 + 띄어쓰기 → ≈326 까지 필요)는 다음 줄 → 앱 글 칸 끝은 298.4~326 사이 */
 .sol-product-section__item-chev {
@@ -922,24 +917,58 @@ button.sol-product-section__item-link {
   width: 24px;
   height: 24px;
   margin-left: 4px;
-  fill: none;
-  stroke: #7d8597;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-/* 화살표·필터 자리의 크롭 그림(chevronIcon · moreIcon · lessIcon · linkIcon · SolProductSortLabel icon · SolProductFilterIcon icon):
-   기본 SVG 와 같은 칸(크기·자리 규칙 그대로 — 위 · 아래 규칙들)에 꽉 채운다. 크롭 frameBox = 렌더에서 그 칸이 차지하는 자리 x 1.6 */
+/* 화살표·필터 칸의 그림(기본 = 공용 크롭, 또는 chevronIcon · moreIcon · lessIcon · linkIcon · SolProductSortLabel icon ·
+   SolProductFilterIcon icon 으로 넘긴 크롭 <img {...solArtImg(key)} />): 칸 크기로 줄이거나 늘리지 않고 제 크기(크롭 css 크기 =
+   frameBox ÷ 1.6, solArtImg 의 width/height)로 칸 가운데에 놓는다 — 크롭은 잉크 흐림 끝까지 담으려고 칸보다 크다(더보기·접기 12x8 ·
+   정렬 10x7 · 띠 링크 8x12 ⇔ 칸 10x6 · 8x4.7 · 5x9). 칸에 꽉 채우면(예전 width/height 100%) 그만큼 줄어 그려졌다.
+   칸은 글 흐름 자리를 정하는 상자라 크기·자리를 바꾸지 않는다(줄 높이·글 뒤 간격 그대로). 칸마다 영상 대조 보정은 아래 --sol-art-dx/dy */
 .sol-product-section__item-chev > img,
 .sol-product-section__more-chev > img,
 .sol-product-section__band-link-chev > img,
 .sol-product-section__sort-chev > img,
 .sol-product-section__filter > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  max-width: none;
+  translate: calc(-50% + var(--sol-art-dx, 0px)) calc(-50% + var(--sol-art-dy, 0px));
+  pointer-events: none;
+}
+
+/* 기본 크롭별 영상 대조 보정 — 그 크롭(data-sol-art 키)에만 걸린다(다른 그림을 넘기면 보정 0).
+   잰 법: 복사본 하네스에서 칸 가운데를 크롭 자리에 맞춘 상태 스크린샷(360x800 @2x, 레이아웃 소수부 0 · .25 · .5 · .75 네 벌)과
+   크롭 기준 구간 중앙값을 놓고, 같은 줄 한글 글자 잉크 대비 화살표 잉크 자리(중심 · 잉크 상자 가운데)를 앱 − 영상으로 비교.
+     더보기 ⌄  (#1522–1526, '더보기')    세로 +0.81 · +0.81 → −0.8   가로 +0.02 (보정 없음)
+     접기 ⌃    (#2294–2297, '접기')      세로 +0.79 · +0.69 → −0.75  가로 +0.24 = 글자 폭 차(글꼴) — 보정 없음
+     정렬 ⌄    (#1765–1767, '추천순')    세로 +0.82 · +0.62 → −0.7   가로 −0.12 (보정 없음)
+     띠 링크 > (#2295–2297, '카드사별…') 세로 −0.21 · +0.25, 가로 −0.13 (보정 없음)
+     필터      (#2075–2080)             가로 −0.49 = 크롭 상자 x 320.5 ⇔ 칸 x 320 (114.5초 칸 자리) → +0.5;
+                                        세로 '신용' 대비 −0.59 · −0.29 (네 벌 중 두 벌은 1 차 — 정수 px 반올림이 글자와 따로) — 보정 없음
+     리스트 행 > (#3945–3950)           가로 +0.12 = 크롭 x 315.875 ⇔ 칸 x 316 → −0.125; 세로 '상해' 대비 −0.49 · −0.27 — 하네스 행에
+                                        아이콘이 없어 글 줄 자리가 영상과 다를 수 있어 보정 없음
+     발견 행 >  (#1256–1270)            크롭 x 304.39 ⇔ 칸 x 304.203 (72.0초 칸 자리) → +0.19 (하네스 −0.40 은 그림 상자 정수 반올림
+                                        304 포함 — 반올림은 기기마다 달라 기하 차만 보정); 세로 '신한' 대비 평균 0.0 · +0.19 — 보정 없음
+   남는 차 ≤0.5 (정수 px 반올림 한 번) */
+.sol-product-section__more-chev > img[data-sol-art='product-shared.more-chevron'] {
+  --sol-art-dy: -0.8px;
+}
+.sol-product-section__more-chev > img[data-sol-art='product-shared.less-chevron'] {
+  --sol-art-dy: -0.75px;
+}
+.sol-product-section__sort-chev > img[data-sol-art='product-shared.sort-chevron'] {
+  --sol-art-dy: -0.7px;
+}
+.sol-product-section__filter > img[data-sol-art='product-shared.filter'] {
+  --sol-art-dx: 0.5px;
+}
+.sol-product-section__item-chev > img[data-sol-art='product-shared.row-chevron'] {
+  --sol-art-dx: -0.125px;
+}
+.sol-product-section__item-chev > img[data-sol-art='product-shared.row-chevron-discover'] {
+  --sol-art-dx: 0.19px;
 }
 
 /* 리스트 화살표는 행 가운데보다 1.1 위: 이름 잉크 윗변 → 화살표 잉크 윗변 0.0~0.6 (196.5초 보험 5행), 11.2 (177.3초 펀드 이름+부제) */
@@ -972,14 +1001,13 @@ button.sol-product-section__item-link {
   padding-top: 27.1px;
 }
 
+/* ⌄ / ⌃ 칸 10x6(글 뒤 간격 4 · 버튼 묶음 폭을 정하는 자리, 예전 SVG 칸 그대로): 그림 = 크롭 12x8(product-shared.more-chevron /
+   less-chevron)을 칸 가운데에(위 공통 규칙 · 보정) */
 .sol-product-section__more-chev {
+  position: relative;
+  flex: none;
   width: 10px;
   height: 6px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* ═════════════ 발견 카드 (look='discover') ═════════════ */
@@ -1086,8 +1114,6 @@ button.sol-product-section__item-link {
   position: relative;
   top: 1.8px;
   margin-left: -6.9px;
-  stroke: #80879c;
-  stroke-width: 1.5;
 }
 
 /* 발견 그룹 라벨: 12.85px/600 (74.5초 '여행 준비 필수템 모음' 폭 20.48·20.81·31.51·21.80 ⇔ 20.68·20.54·31.79·21.41,

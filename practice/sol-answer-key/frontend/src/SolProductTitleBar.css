@@ -2,7 +2,9 @@
    9탭 진입 프레임(72.0·82.0·94.0·114.0·135.0·160.0·171.0·187.5·191.2초) 실측 — 9탭이 픽셀 단위로 같다. */
 .sol-product-titlebar {
   --sol-product-titlebar-fg: #f9f9fb; /* 72.0초 "모든상품" 잉크 최고 밝기 ≈(249.5,249.5,251.5) */
-  position: relative;
+  position: relative; /* 크롭 그림 4개의 기준 상자(solArtImg origin = 이 바의 화면 원점 (0, 24)) */
+  display: flex;
+  align-items: flex-start;
   flex: none;
   height: 56.25px; /* 72.0↔82.9초 스크롤 전후 서브탭 잉크 이동량 90물리 = 56.25 */
   background: var(--sol-bg); /* 9탭 전부 순검정(0,0,0) */
@@ -10,14 +12,15 @@
   font-family: var(--sol-product-font); /* SolProductFont.css — 제목 '모든상품' 은 한글뿐이라 모양 변화 없음(title 에 라틴·숫자가 오면 680 은 700 구간 숫자 보정) */
 }
 
-/* 제목 버튼 — "모든상품" 잉크 x20.0-101.9 · y45.0-66.2(화면) = 바 기준 y21.0-42.2 */
+/* 제목 버튼 — "모든상품" 잉크 x20.0-101.9 · y45.0-66.2(화면) = 바 기준 y21.0-42.2.
+   position 을 주지 않는다(예전 absolute left 19.5 · top 18 과 같은 자리를 흐름 + 여백으로): 크롭 그림이 바(header)를 기준
+   (containing block)으로 놓이게 — 바 원점이 정수라야 solArtImg 의 정수 left/top + 소수 transform 이 맞는다(TSX 머리 주석) */
 .sol-product-titlebar__title {
-  position: absolute;
-  left: 19.5px; /* 잉크 시작 20.0 − Pretendard 24px 한글 왼쪽 여백 ≈0.5 */
-  top: 18px; /* 하네스 대조: 잉크 y45.25-66.50(97.0초 화면) 에 렌더 잉크 중심을 맞춘 값 */
   display: flex;
+  flex: none;
   align-items: flex-start;
   height: 28.8px;
+  margin: 18px 0 0 19.5px; /* 잉크 시작 20.0 − Pretendard 24px 한글 왼쪽 여백 ≈0.5 · 하네스 대조: 잉크 y45.25-66.50(97.0초 화면) 에 렌더 잉크 중심을 맞춘 값 */
   padding: 0;
   border: 0;
   background: none;
@@ -29,24 +32,37 @@
   cursor: default;
 }
 
-/* ⌄ — 잉크 x112.5-126.2 · y50.6-58.8(화면) = 바 기준 y26.6-34.8 */
+/* ⌄ 칸 — 예전 SVG 칸 14x8 그대로(글 뒤 흐름 자리·버튼 폭 유지): 잉크 x112.5-126.2 · y50.6-58.8(화면) = 바 기준 y26.6-34.8.
+   그림은 크롭 16x10 — 기본('모든상품')은 바 기준 고정 상자 (111.06, 49.69)(solArtImg origin, 인라인 style), 다른 title 이면 이 칸
+   가운데(--flow, 아래). 칸 = (112.31, 51.19)(하네스 DOM) → 크롭 상자는 칸에서 (−1.25, −1.5) = 가운데 정렬 자리 그대로 */
 .sol-product-titlebar__chevron {
+  display: block;
   flex: none;
   width: 14px;
   height: 8px;
-  margin: 9.2px 0 0 9.85px; /* ⌄ 잉크 무게중심 (119.09,54.45)(72.0·97.0초 화면) 하네스 대조 맞춤(세로 0.45 는 viewBox 로) */
-  overflow: visible;
+  margin: 9.2px 0 0 9.85px; /* ⌄ 잉크 무게중심 (119.09,54.45)(72.0·97.0초 화면) 하네스 대조 맞춤 */
 }
 
-/* 아이콘 3개 — 24px 상자, 잉크 중심 x248.1/288.1/329.1 · y54.7(화면) = 바 기준 30.7 */
-.sol-product-titlebar__actions {
+.sol-product-titlebar__chevron--flow {
+  position: relative;
+}
+
+.sol-product-titlebar__chevron--flow > img {
   position: absolute;
-  top: 18.7px; /* 30.7 − 12 */
-  right: 18.9px; /* 360 − (329.1 + 12) */
+  top: -1.5px;
+  left: -1.25px;
+}
+
+/* 아이콘 3개 — 24px 상자, 잉크 중심 x248.1/288.1/329.1 · y54.7(화면) = 바 기준 30.7.
+   예전 absolute(top 18.7 · right 18.9)와 같은 자리를 흐름 + 여백으로(position 없음 — 위 제목 버튼과 같은 이유) */
+.sol-product-titlebar__actions {
   display: flex;
+  flex: none;
+  margin: 18.7px 18.9px 0 auto; /* 30.7 − 12 · 360 − (329.1 + 12) */
 }
 
 .sol-product-titlebar__icon {
+  display: block;
   flex: none;
   width: 24px;
   height: 24px;
@@ -65,8 +81,9 @@
   margin-left: 17px; /* 반짝임→검색 중심 간격 41 */
 }
 
-.sol-product-titlebar__icon svg {
+/* 크롭 그림(solArtImg origin = 바 원점): position·left·top·width·height·transform 은 인라인 style 이 준다 */
+.sol-product-titlebar img {
   display: block;
-  width: 24px;
-  height: 24px;
+  max-width: none;
+  pointer-events: none;
 }

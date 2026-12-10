@@ -91,7 +91,6 @@
   --sol-product-chip-text: #e4e5f0; /* 비활성 라벨 (228,229,240) */
   --sol-product-chip-active-bg: #eff3f9; /* 활성 칩 (239,243,249) */
   --sol-product-chip-active-text: #111622; /* 활성 라벨 (17,22,34) */
-  --sol-product-chip-more-bg: #333e53; /* '⌄' 버튼 (51,62,83) */
   position: relative;
   font-family: var(--sol-product-font); /* SolProductFont.css — 비활성 칩 400 은 400 구간 보정, 활성 550 은 아래 칩 전용 면, 괄호는 TSX 보조 칸 */
 }
@@ -130,8 +129,15 @@
   padding-bottom: 15.85px;
 }
 
+/* sticky 로우의 '⌄' 그림: 로우가 붙어 있는 자리(화면 y 78.5 = 24 + 54.5, x 0–360)에서 크롭 상자 (308.355, 94.66) 그대로.
+   Chromium 은 그림 상자를 정수 CSS px 로 반올림해 그린다(spec/README.md 5절) — 로우 윗변이 78.5 라 '가운데 + 0.16'(아래 기본 규칙
+   식)으로 두면 (308.35, 94.66) → (308, 95) 로 그려진다(−0.35, +0.34). 그래서 상자를 정수 자리 (308, 95)(= 위 16.5 · 오른쪽 16)에
+   두고 남는 소수를 translate 로 준다(transform 류는 반올림되지 않음). 원 중심 = (326.355, 112.66)(100.0·166.0초) */
 .sol-product-chiprow--v2.sol-product-chiprow--sticky .sol-product-chiprow__more {
-  margin-top: -16.89px; /* 로우 가운데 112.5 + 0.16 − 17.05 → 원 중심 112.66 */
+  top: 16.5px;
+  right: 16px;
+  margin-top: 0;
+  translate: 0.355px -0.34px;
 }
 
 .sol-product-chiprow--v2 .sol-product-chiprow__scroller {
@@ -266,32 +272,25 @@
 .sol-product-chiprow--v2 .sol-product-chiprow__more {
   position: absolute;
   top: 50%;
-  right: 16.6px; /* 원 중심 = 로우 오른끝 − 33.65(sticky 100.0·166.0초 중심 x326.30 → 33.70, 발견 카드 76.8초 오른변 347.85 − 314.26 = 33.59) − 반지름 17.05 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* 원판 지름 34.1 + 바깥 옅은 고리 1.15(채움색 33%) — 루마 반경 프로파일(83.5·100.0·166.0·178.0초, 가장자리 정규화)
-     r16.5:0.95 · 16.75:0.84 · 17.0:0.68 · 17.25:0.51 · 17.5:0.41 · 17.75:0.34 · 18.0:0.26 · 18.25:0.15 · 18.5:0.06 을
-     원판 반지름 17.05 + 고리 바깥 18.2 · 투명도 0.33 + 흐림 0.4 가 0.03 안으로 맞춘다(같은 영상의 캐러셀 ❚❚ 원은 고리 없이 깨끗한
-     가장자리 9.25:0.93 · 9.5:0.78 · 9.75:0.52 · 10.0:0.25 · 10.25:0.09 → 고리는 영상 흐림이 아니라 실제 모양).
-     면적 지름 √(34.1² + 0.33·(36.4² − 34.1²)) = 34.88 ⇔ 영상 34.86-34.93. 하네스(2배)를 영상 해상도로 줄이고 같은 흐림을 준
-     반경 프로파일 rms 1.02(이전 35px + 0.8px·30% 고리 1.74, 고리 없는 35px 3.18 — 하네스 정수 px 스냅 중심 차는 보정) */
-  width: 34.1px;
-  height: 34.1px;
-  margin-top: -17.05px;
+  /* 원 중심 = 로우 오른끝 − 33.65(sticky 100.0·166.0초 중심 x326.30 → 33.70, 발견 카드 76.8초 오른변 347.85 − 314.26 = 33.59) − 크롭 반폭 18.
+     그림 = 영상 크롭 36x36(SolArt 'product-shared.chip-more' — 원판 지름 34.1 · 바깥 옅은 고리 1.15 · ⌄ 획 · 바탕 #0a0f1c 가 한 장).
+     예전 CSS 원(34.1 + box-shadow 고리) · SVG ⌄ 를 맞추던 실측: 루마 반경 프로파일(83.5·100.0·166.0·178.0초, 가장자리 정규화)
+     r16.5:0.95 · 16.75:0.84 · 17.0:0.68 · 17.25:0.51 · 17.5:0.41 · 17.75:0.34 · 18.0:0.26 · 18.25:0.15 · 18.5:0.06, 면적 지름 34.86-34.93,
+     채움 (51,62,83), ⌄ (235,240,250) — 크롭은 이 그림 자체라 이 값들을 따로 흉내 내지 않는다. 크롭 vs 예전 손그림(하네스, 같은 구간
+     중앙값 대비 MAD 2x): 0.78 vs 2.32 (spec notes) */
+  right: 15.65px;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--sol-product-chip-more-bg);
-  box-shadow: 0 0 0 1.15px rgb(51 62 83 / 0.33);
-  color: #ebf0fa; /* ⌄ 획 ≈(235,240,250) */
+  background: none;
   cursor: default;
 }
 
-.sol-product-chiprow--v2 .sol-product-chiprow__more svg {
+.sol-product-chiprow--v2 .sol-product-chiprow__more > img {
   display: block;
-  width: 12px;
-  height: 7px;
+  max-width: none;
 }
 
 /* ───────── segmented: 보험 공급자 2분할 토글 ───────── */

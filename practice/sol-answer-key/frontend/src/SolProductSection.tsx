@@ -23,7 +23,7 @@
 //     look: 'list'                        필수(v2 스위치).
 //     title: string                       섹션 제목 19.35px/600 #e4e5ec, 줄 높이 28. '(' ')' 는 앱처럼 좁혀 그린다.
 //     count?: number                      제목 뒤 공백 + 파란 숫자(19.5px #4f7bfe).
-//     leading?: ReactNode                 헤더 왼쪽 26x26 글리프 칸(x 19.2~45.2, 제목은 x=52). 영상 크롭 <img>(아래 '그림 슬롯').
+//     leading?: ReactNode                 헤더 왼쪽 26x26 글리프 칸(x 19.2~45.2, 제목은 x=52). <img {...solArtImg(key)} />(아래 '그림 슬롯').
 //                                         예) 카드 신용 다이얼·체크·프리미엄 트로피, 입출금 노란 동전 + 교환 화살표(deposit.json
 //                                         33행), 증권계좌(신한) 빨강/파랑 촛대(165행), 외환 sections[].headerIcon.
 //     trailing?: ReactNode                헤더 오른쪽(오른쪽 인셋 16, 여러 개면 사이 8.75), 제목 줄에 세로 가운데. 아래 표시용
@@ -42,8 +42,9 @@
 //     defaultExpanded?: boolean           처음부터 펼친 상태(items 와 모든 그룹). 기본 false.
 //     moreLabel?: string                  기본 '더보기'.
 //     lessLabel?: string | null           기본 '접기'. null 이면 펼친 뒤 버튼을 없앤다.
-//     moreIcon?: ReactNode                '더보기' 뒤 ⌄ 자리(10x6 칸 — frameBox 16x9.6)에 기본 SVG 대신 넣을 그림(크롭 <img>, 칸에 꽉 채움).
-//     lessIcon?: ReactNode                '접기' 뒤 ⌃ 자리(10x6 칸). 둘 다 생략하면 기본 SVG(지금 모양 그대로).
+//     moreIcon?: ReactNode                '더보기' 뒤 ⌄ 자리(10x6 칸)에 기본 그림 대신 넣을 그림(<img {...solArtImg(key)} /> — 제 크기로
+//                                         칸 가운데, 아래 '그림 슬롯'). 생략하면 공용 크롭 'product-shared.more-chevron'(12x8, 85.4초).
+//     lessIcon?: ReactNode                '접기' 뒤 ⌃ 자리(10x6 칸). 생략하면 공용 크롭 'product-shared.less-chevron'(12x8, 123.3초).
 //     ctasAfter?: SolProductCtaBlock[]    리스트(와 더보기) 뒤 CTA 블록들 — 띠형 { variant: 'band', title, link?, art? }
 //                                         (전폭 #0f1727, 높이 120): 보험 '서비스 안내'(197.7초), 카드 '카드사별 카드 비교'(123.3초),
 //                                         퇴직연금 '퇴직연금 운용상품몰'(189.5초). 띠 위 간격은 앞 리스트 종류를 따라 자동
@@ -52,8 +53,9 @@
 //                                         r2) | 'none'(아이콘 칸 없음).
 //     chevron?: boolean                   행 오른쪽 '>' — 기본 false(입출금/저축/카드/대출/외환), 보험·투자처럼 화살표가
 //                                         보이는 목록만 true.
-//     chevronIcon?: ReactNode             그 '>' 자리(24x24 칸 — frameBox 38.4x38.4)에 기본 SVG 대신 넣을 그림(크롭 <img>, 칸에 꽉 채움).
-//                                         섹션의 모든 화살표 행(그룹 포함)에 같이 쓴다. 생략하면 기본 SVG.
+//     chevronIcon?: ReactNode             그 '>' 자리(24x24 칸)에 기본 그림 대신 넣을 그림(<img {...solArtImg(key)} />, 칸 가운데).
+//                                         섹션의 모든 화살표 행(그룹 포함)에 같이 쓴다. 생략하면 공용 크롭 'product-shared.row-chevron'
+//                                         (24x24, 196.5초 보험 '보장').
 //     rowGap?: 'spaced' | 'tight'         행 사이 8px 간격 유무. 기본: chevron 목록 'tight', 그 외 'spaced'
 //                                         (더보기로 펼쳐진 행끼리는 항상 간격 없음 — 86.9초 실측).
 //     separator?: boolean                 섹션 맨 위 10px 띠(#17202e, 전폭) + 띠 밑 37. 첫 섹션엔 보통 안 씀.
@@ -78,18 +80,22 @@
 //                                         { label: '함께하면 좋은 상품', iconVariant: 'bare', … }] (chevron 은 섹션에서 false).
 //     iconVariant?: SolProductIconVariant 기본 'tile'.
 //     chevron?: boolean                   기본 true(특화 ZONE·통합 금융·상품 비교하기). 관심사/또래 카드는 false.
-//     chevronIcon?: ReactNode             '>' 자리(24x24 칸)에 기본 SVG 대신 넣을 그림 — list 와 같다.
-//     (count·leading·trailing·cta·ctas·toolbar·ctasAfter·collapsedCount·moreIcon·lessIcon·rowGap·separator·afterBanner 는 발견
-//      카드에 없어서 타입 오류. look 없는 v1 호출에 chevronIcon·moreIcon·lessIcon 을 넘겨도 타입 오류)
+//     chevronIcon?: ReactNode             '>' 자리(24x24 칸)에 기본 그림 대신 넣을 그림 — list 와 같다. 생략하면 공용 크롭
+//                                         'product-shared.row-chevron-discover'(24x24, 72.0초 특화 ZONE — 카드 바탕).
+//     moreIcon? · lessIcon?: ReactNode    그룹 collapsedCount 의 더보기/접기 화살표 — list 와 같다(영상의 발견 카드엔 그 버튼이 없어
+//                                         기본은 list 와 같은 공용 크롭).
+//     (count·leading·trailing·cta·ctas·toolbar·ctasAfter·collapsedCount·rowGap·separator·afterBanner 는 발견 카드에 없어서
+//      타입 오류. look 없는 v1 호출에 chevronIcon·moreIcon·lessIcon 을 넘겨도 타입 오류)
 //
 //   ■ SolProductItem
-//     icon?: string | ReactElement        요소 = 영상 크롭 <img>(아래 '그림 슬롯' — bare 24x24, tile 48 타일 전체 48x48).
+//     icon?: string | ReactElement        요소 = <img {...solArtImg(key)} />(아래 '그림 슬롯' — bare 24x24, tile 48 타일 전체 48x48).
 //                                         v2에서 문자열 카테고리 키는 v1 호환용 — 기존 18종(bank, savings, …) CSS 그림을 그대로
 //                                         그릴 뿐 영상 그림이 아니다(새 v2 호출은 크롭 <img> 를 넘길 것).
 //                                         undefined(생략)면 빈 칸 — 칸 자리·크기는 그대로(bare 는 빈 24 칸, tile 은 CSS 타일 바탕
 //                                         #171c29 · 판 #262f3b 만), 기본 그림을 채우지 않는다(v1 경로만 'bank' 로 채움).
-//                                         'plate' 행: 요소(카드 앞면 크롭 <img>)를 52x82 칸에 꽉 채우고, 없거나 문자열이면 빈 칸
-//                                         (페이지 바탕 그대로 — 카드 그림이 영상에 없던 14개, 118.0·119.0·124.6·128.3초).
+//                                         'plate' 행: 요소(카드 앞면 중립 대체 <img> — 카드 앞면은 자르지 않는다, '그림 슬롯')를
+//                                         52x82 칸에 꽉 채우고, 없거나 문자열이면 빈 칸(페이지 바탕 그대로 — 카드 그림이 영상에
+//                                         없던 14개, 118.0·119.0·124.6·128.3초).
 //     iconVariant?: SolProductIconVariant 이 행만 다른 아이콘 모양.
 //     rank?: number                       순위 행 — 아이콘 칸 대신 파란 순위 숫자(이름 글꼴, #4f7bfe), 이름은 x 50
 //                                         (발견 '내 또래 인기상품' 76.6초).
@@ -137,47 +143,56 @@
 //
 //   ■ SolProductCtaBlock = SolProductCtaBox | SolProductCtaBand
 //     SolProductCtaBox  { variant?: 'box', rows: SolProductCtaBoxRow[] }
-//     SolProductCtaBoxRow { icon?: ReactNode(44 칸 — 영상 크롭 <img>, 높이 44 · 너비는 그림 비율대로), title: string(17.25px/600),
+//     SolProductCtaBoxRow { icon?: ReactNode(44 칸 — <img {...solArtImg(key)} />, 높이 44 · 너비는 그림 비율대로), title: string(17.25px/600),
 //                         subtitle?: string(12.8px #838a9e, '\n' 줄바꿈) }
-//     SolProductCtaBand { variant: 'band', title: string, link?: string, linkIcon?: ReactNode, art?: ReactNode(64 칸 — 영상 크롭 <img>) }
+//     SolProductCtaBand { variant: 'band', title: string, link?: string, linkIcon?: ReactNode, art?: ReactNode(64 칸 — 띠 그림은
+//                       프로모 그림이라 탭의 중립 대체 <img {...solArtImg(key)} />, '그림 슬롯') }
 //                       높이 120, 내용 세로 가운데 — 세 띠 모두 같다(카드 123.3초 120.07, 보험 196.8~197.1초 119.8~120.07,
 //                       퇴직연금 189.5·190.2초 120.2~120.4; 189.8~190.0초의 122.4~122.8 은 끝 스크롤 늘어남 프레임이라 버림).
 //                       title 17.3px/600, '\n' 은 강제 줄바꿈 — 퇴직연금 189.5초 'IRP · DC 계좌로\n매수 가능한 모든 상품'.
-//                       link 는 파란 13px/600 + '>'(표시용 버튼, 누를 수 없음). linkIcon 은 그 '>' 자리(5x9 칸 — frameBox 8x14.4)에
-//                       기본 SVG 대신 넣을 그림(크롭 <img>, 칸에 꽉 채움). 생략하면 기본 SVG.
+//                       link 는 파란 13px/600 + '>'(표시용 버튼, 누를 수 없음). linkIcon 은 그 '>' 자리(5x9 칸)에 기본 그림 대신
+//                       넣을 그림(<img {...solArtImg(key)} />, 칸 가운데). 생략하면 공용 크롭 'product-shared.band-link-chevron'
+//                       (8x12, 123.3초 — 띠 바탕 #0f1727 이 구워져 있다: 세 띠 바탕이 같다).
 //
 //   ■ 함께 export 하는 표시용 컴포넌트 — 전부 <button type="button" aria-disabled="true">(onClick 없음, 눌러도 밝기 그대로;
 //     영상에 다음 화면이 없다)
 //     <SolProductHeaderPill>텍스트</SolProductHeaderPill>   투자 헤더 테두리 알약(높이 32.2, 12.9px/600, 테두리 #363b4e).
-//     <SolProductFilterIcon icon?={…}/>                    카드 헤더 슬라이더(필터) 아이콘 24x24 (aria-label '필터'). icon 을 주면
-//                                                          기본 SVG 대신 그 그림(크롭 <img> — 24x24 칸, frameBox 38.4x38.4, 꽉 채움).
-//     <SolProductSortLabel label="추천순" icon?={…}/>       저축 정렬 라벨(15px/600 #d3d5e1) + 아래 화살표 ⌄. icon 을 주면 ⌄ 자리
-//                                                          (8x4.69 칸 — frameBox 12.8x7.5)에 기본 SVG 대신 그 그림(꽉 채움).
+//     <SolProductFilterIcon icon?={…}/>                    카드 헤더 슬라이더(필터)아이콘 24x24 칸 (aria-label '필터'). 기본 그림 =
+//                                                          공용 크롭 'product-shared.filter'(24x24, 114.5초); icon 을 주면 그 그림(칸 가운데).
+//     <SolProductSortLabel label="추천순" icon?={…}/>       저축 정렬 라벨(15px/600 #d3d5e1) + 아래 화살표 ⌄(8x4.7 칸). 기본 그림 =
+//                                                          공용 크롭 'product-shared.sort-chevron'(10x7, 100.0초); icon 을 주면 그 그림.
 //     타입: SolProductSectionProps(= SolProductLegacySectionProps | SolProductListSectionProps |
 //           SolProductDiscoverSectionProps) · SolProductItem · SolProductBadge · SolProductBadgeTone · SolProductIconVariant ·
 //           SolProductGroup · SolProductCtaBlock · SolProductCtaBox · SolProductCtaBoxRow · SolProductCtaBand ·
 //           SolProductCta · SolProductCtaRow.
 //
-//   ■ 그림 슬롯 — 영상 프레임 크롭(woori-answer-key 와 같은 방식)
+//   ■ 그림 슬롯 — 그림 규칙(spec/README.md 3절)
 //     leading · items[].icon(요소) · ctas[].rows[].icon · 띠 art · plate 칸 · 화살표/필터 칸(chevronIcon · moreIcon · lessIcon · linkIcon ·
-//     SortLabel/FilterIcon icon)에는 영상에서 잘라 낸 그림을 <img> 로 넣는다(화살표/필터 칸은 생략하면 기본 SVG). 로고·배너/
-//     프로모 그림·카드 앞면·일반 아이콘·캐릭터/마스코트 모두 같다 — 직접 그린 대체 그림(character:true)은 쓰지 않고, 비교할 때도
-//     그 칸을 마스크하지 않고 다른 칸처럼 픽셀 비교한다.
-//       spec/<탭>.assets.json 항목 { name, file, frameBox, hq, scale } → node tools/gen-from-spec.cjs → 생성된 아트 표의
-//       artSrc('<탭>.<name>') (woori 의 WooriArt.ts 처럼; hq 파일 우선) → <img src={artSrc('deposit.sol-link')} alt="" />.
-//       그림 = 정지 구간 프레임들의 중앙값 크롭 + 업스케일(hq). frameBox 는 영상 576x1280 px = 칸 dp x 1.6.
-//     크기는 섹션 CSS 가 칸에 맞춘다(<img> 에 width/height 를 안 줘도 되고, 줘도 CSS 칸이 이긴다; object-fit contain, plate 만 cover):
-//       leading 26x26 (frameBox 41.6x41.6) · bare 24x24 (38.4x38.4, 이름 줄 25 세로 가운데) · tile 48x48 타일 전체 (76.8x76.8 —
-//       타일 바탕·모서리까지 영상 그대로 자른다: 타일 안 그림이 가운데 30 칸을 2.5~3.4 넘는 타일이 있다 — 79.0초 '계좌신규서비스' NEW,
-//       '주식 정기투자 자문서비스', 'Eats More 포인트 재테크', 74.5초 판 '여행 테마 주식'; 타일 자리 = 72.0·79.0초 x 31.8~79.8, 판 74.5초 x 47.7~95.8) ·
-//       CTA 행 icon 높이 44 (70.4) · 너비는 그림 비율대로 — 칸 44 가운데에 그리고 넓으면 좌우로 넘친다(줄이지 않음, 글 자리는 그대로;
-//       'ISA알아보기' 돋보기도 정지 프레임 180.0초에선 44 안 — 70.4x70.4 크롭) · 띠 art 64x64 (102.4x102.4) · plate 52x82 꽉
-//       채움 (83.2x131.2, 모서리 r2 는 칸이 자름) ·
-//       화살표/필터 칸은 기본 SVG 와 같은 칸(위 각 prop) 꽉 채움. 같은 칸의 `> svg` 규칙은 기존 호출 호환용.
-//     크롭 영역에는 이름·계좌번호·개인 거래 금액 같은 개인정보 글자가 들어가면 안 된다 — 아이콘·그림 영역만 자른다(카드 칸은 카드
-//     그림만, 옆의 이름·부제·금리 줄은 칸 밖). 영상에 그림이 없던 plate 행은 icon 을 비워 빈 칸으로 둔다.
+//     SortLabel/FilterIcon icon)에는 SolArt 표(src/SolArt.ts — spec/<그룹>.assets.json → node tools/gen-from-spec.cjs 로 생성,
+//     손으로 고치지 않는다)의 그림을 <img {...solArtImg('<그룹>.<name>')} /> 로 넣는다(제 크기 width/height · data-sol-art 키 ·
+//     neutral 칸엔 data-sol-art-mask). 무엇을 넣나:
+//       - 일반 아이콘·일반 UI 그림(은행 건물·돼지저금통·우산·차트·꺾쇠·⌄ 등 개념 아이콘과 그 타일) = 영상 프레임 크롭(kind 'crop' —
+//         정지 구간 중앙값 크롭 + 업스케일 hq, woori-answer-key 와 같은 방식). 비교 때 다른 칸처럼 픽셀 비교.
+//       - 로고(은행·계열사·제3자 브랜드)·카드 앞면·배너/프로모 그림(띠 art 포함)·캐릭터/마스코트 = 자르지 않는다 — 탭의 중립 대체
+//         그림(kind 'neutral', category logo · card · promo · character · brand-other, mask:true: 같은 자리·크기·주요 색만 맞춘 독창 그림).
+//         비교 때 그 칸은 뺀다(sol_tab_shots 가 [data-sol-art-mask] 상자를 마스크).
+//       - 손으로 그린 일반 아이콘은 쓰지 않는다(spec 의 kind 'svg' 항목 — 근거가 적힌 것 — 만 예외).
+//     칸 크기(각 칸 CSS; crop 상자를 이 크기로 자르면 solArtImg 의 크기와 같다):
+//       leading 26x26 · bare 24x24 (이름 줄 25 세로 가운데) · tile 48x48 타일 전체 (타일 바탕·모서리까지 영상 그대로 자른다: 타일 안
+//       그림이 가운데 30 칸을 2.5~3.4 넘는 타일이 있다 — 79.0초 '계좌신규서비스' NEW, '주식 정기투자 자문서비스', 'Eats More 포인트
+//       재테크', 74.5초 판 '여행 테마 주식'; 타일 자리 = 72.0·79.0초 x 31.8~79.8, 판 74.5초 x 47.7~95.8) · CTA 행 icon 높이 44 · 너비는
+//       그림 비율대로 — 칸 44 가운데에 그리고 넓으면 좌우로 넘친다(줄이지 않음, 글 자리는 그대로; 'ISA알아보기' 돋보기도 정지 프레임
+//       180.0초에선 44 안 — 44x44 크롭) · 띠 art 64x64 (중립 대체) · plate 52x82 꽉 채움 (카드 앞면 중립 대체, 모서리 r2 는 칸이 자름).
+//       화살표/필터 칸(item-chev 24x24 · more-chev 10x6 · sort-chev 8x4.7 · band-link-chev 5x9 · filter 24x24)은 글 흐름 자리를 정하는
+//       칸이고, 그림은 줄이지 않고 제 크기로 칸 가운데에 놓는다(크롭은 잉크 흐림까지 담아 칸보다 크다 — 12x8 · 10x7 · 8x12).
+//       기본은 공용 크롭(product-shared.*, spec/product-shared.assets.json)이고 크롭마다 영상 대조 보정(--sol-art-dx/dy)이 CSS 에 있다.
+//       v1 호출과 문자열 아이콘 키는 예전 CSS/SVG 그림 그대로(v1 화면 호환). 칸의 `> svg` 규칙은 그 v1 그림 · 문자열 키
+//       CategoryIcon(bare/tile) · 칸에 인라인 <svg> 를 넘긴 호출용이고, 화살표/필터 칸에는 이제 `> svg` 규칙이 없다(그림은 <img>).
+//     그림 칸에는 이름·계좌번호·개인 거래 금액 같은 개인정보 글자가 들어가면 안 된다 — 아이콘·그림 영역만 자른다(옆의 이름·부제·금리
+//     줄은 칸 밖). 영상에 그림이 없던 plate 행은 icon 을 비워 빈 칸으로 둔다.
 //
-//   ■ 사용 예 — art(n) = <img src={artSrc(n)} alt="" /> (그림 슬롯)
+//   ■ 사용 예 — art(k) = <img {...solArtImg(k)} /> (그림 슬롯; 아래 키 이름은 예시 — 탭 이관 때 spec 에서 정한다.
+//     'card.plate-*' 카드 앞면 · '*.band-*' 띠 그림 · 카드/로고/캐릭터가 든 행 그림은 중립 대체 키, 나머지는 크롭 키)
 //     <SolProductSection look="list" afterBanner title="입출금" count={14} leading={art('deposit.lead')}
 //       ctas={[{ rows: [{ icon: art('deposit.cta-kids'), title: '우리아이 통장 만들기', subtitle: '영업점에 가지 않고도 간편하게 만드는 우리아이 통장' }] }]}
 //       items={[{ icon: art('deposit.sol-link'), name: '신한 SOL LINK', subtitle: '증권 거래 수수료가 낮은\n은행·증권 통합계좌' },
@@ -192,7 +207,7 @@
 //       items={[{ icon: art('savings.youth'), name: '신한 청년미래적금', subtitle: '…', rate: '36개월 기준, 연 5.00% ~ **8.00%**' }, …]}
 //       collapsedCount={6} />
 //     <SolProductSection look="list" afterBanner title="신용" count={34} leading={art('card.lead-credit')} trailing={<SolProductFilterIcon/>}
-//       iconVariant="plate" items={CREDIT.map((c) => ({ ...c, icon: c.art ? art(`card.${c.art}`) : undefined }))}
+//       iconVariant="plate" items={CREDIT.map((c) => ({ ...c, icon: c.plate ? art(`card.plate-${c.plate}`) : undefined }))}   // 카드 앞면 = 중립 대체
 //       collapsedCount={6} ctasAfter={[{ variant: 'band', title: '내게 제일 유리한 카드는?', link: '카드사별 카드 비교', art: art('card.band-compare') }]} />
 //     <SolProductSection look="list" title="특화대출" count={9} leading={art('loan.lead-special')} separator collapsedCount={6}
 //       items={[ …, { icon: …, name: '신한 My플러스 대출', subtitle: '보증보험 협약회사 직원, 비대면 전용',
@@ -220,8 +235,9 @@
 //
 //   ■ 다른 화면과의 관례
 //     - 행·CTA·링크·알약·정렬은 비내비게이션(패턴#2) — onClick 없음, 눌러도 밝기 변화 없음. 더보기/접기만 실제 동작.
-//     - 그림(로고·배너/프로모·카드 앞면·일반 아이콘·캐릭터/마스코트)은 전부 영상 프레임 크롭 <img>(위 '그림 슬롯') — 직접 그린
-//       대체 그림은 넣지 않는다. 크롭 칸에 개인정보 글자가 들어가지 않게 그림 영역만 자른다.
+//     - 그림은 SolArt 표의 <img {...solArtImg(key)} />(위 '그림 슬롯'): 일반 아이콘 = 영상 프레임 크롭, 로고·카드 앞면·배너/프로모·
+//       캐릭터/마스코트 = 탭의 중립 대체(spec neutral · mask:true — 비교에서 뺀다). 손으로 그린 일반 아이콘은 넣지 않는다(spec kind
+//       'svg' 근거 항목만 예외). 그림 칸에 개인정보 글자가 들어가지 않게 그림 영역만 자른다.
 //     - 레거시 클래스 훅 유지: .sol-product-section / __list / __item (v2 에도 그대로 달린다). 외환 탭의
 //       `.sol-product-forex__exchange-wrap .sol-product-section__list` 래퍼 덮어쓰기는 v2 로 옮길 때 지워야 한다
 //       (v2 CTA 박스가 그 둥근 틀을 스스로 그린다).
@@ -234,7 +250,9 @@
 //       든 600 줄 166개 단어 잉크 끝 차이 평균 0.86, 대개 1.5 이내. 줄바꿈은 프레임과 같다(75.0~75.9초 발견 '…신한SOL처음해외여 / 행보험',
 //       123.3초 'SOL LINK 신한카드 Point Plan 체크' 한 줄, 121.5초 '(서울시 다둥이 / 행복카드)', 126.1초 '(일반/ / 미니언즈)', 129.3초
 //       '체크(ISIC국제학생증)' 등). 2 넘게 남는 줄은 글꼴 한계(앱 글꼴의 'J' · '/' 폭 등) — 글자 하나씩 덧대는 보정은 하지 않고 표 주석
-//       끝에 줄·초·차를 적었다(600: 129.5초 'CJ ONE' +3.15, 184.8초 'ELS/DLS' +3.00, 123.8초 'SOL트래블 J' +2.68 · 'SOL트립앤J' +2.62).
+//       끝에 줄·초·차를 적었다(4차 재측정 — 단어 잉크 끝 반값 경계, 렌더 − 프레임: 600 129.5·129.8초 'CJ ONE' 'CJ' +3.39 · 'ONE'
+//       +3.15~3.31, 184.8초 'ELS/DLS' 제목 줄 +2.86 · 이름 줄 +2.66, 123.8·125.3초 'SOL트래블 J' 'J' +2.91 · 2.92, 124.1초
+//       'SOL트립앤J' +2.86; 한글만인 600 줄 108.4~109.0초 '세이프지수연동예금 삼성전자 보장강화' 줄 끝 −2.01~−2.03 — 한글 글자 폭 차).
 //       한자(예: '한달愛(애)저금통' 의 '愛')는 Pretendard 에 없어 기기 대체 글꼴로 그려지므로 앱 폭 0.885em 칸(CSS __han)에 가운데로
 //       넣는다(86.9·87.6초 줄 끝 +2.30 · +2.31 → +0.52 · +0.53, 78.0초 발견 +2.19 → +0.19). 400 부제의 라틴은 보정 없음.
 //
@@ -244,6 +262,7 @@
 //   bank · savings · percent · card · loan · home · car · business · forex · invest · fund · pension · insurance ·
 //   health · family · gift · point · security). 목록에 없는 키나 icon 누락 시 'bank' 아이콘(크래시 방지).
 import { Fragment, isValidElement, useState, type ReactElement, type ReactNode } from 'react'
+import { solArtImg, type SolArtKey } from './SolArt.ts'
 import './SolProductFont.css'
 import './SolProductSection.css'
 
@@ -269,7 +288,8 @@ export interface SolProductBadge {
 export type SolProductIconVariant = 'bare' | 'tile' | 'plate' | 'none'
 
 export interface SolProductItem {
-  /** 문자열 = 카테고리 키(v1), 요소 = 영상 크롭 <img>(v2, 헤더 주석 '그림 슬롯'). 'plate' 행은 요소만 그린다(없으면 빈 칸) */
+  /** 문자열 = 카테고리 키(v1), 요소 = <img {...solArtImg(key)} />(v2 — 일반 아이콘 크롭 · 로고/카드 앞면/캐릭터는 중립 대체, 헤더 주석
+   *  '그림 슬롯'). 'plate' 행은 요소만 그린다(없으면 빈 칸) */
   icon?: string | ReactElement
   iconVariant?: SolProductIconVariant
   /** 순위 행 — 아이콘 칸 대신 파란 순위 숫자 */
@@ -292,7 +312,7 @@ export interface SolProductItem {
 }
 
 export interface SolProductCtaBoxRow {
-  /** 44x44 칸 — 영상 크롭 <img> */
+  /** 44x44 칸 — <img {...solArtImg(key)} /> (일반 아이콘 크롭 · 캐릭터/로고면 중립 대체) */
   icon?: ReactNode
   title: string
   subtitle?: string
@@ -308,9 +328,9 @@ export interface SolProductCtaBand {
   /** '\n' 은 강제 줄바꿈 */
   title: string
   link?: string
-  /** 링크 뒤 '>' 자리(5x9 칸) — 영상 크롭 <img>. 생략하면 기본 꺾은선 SVG */
+  /** 링크 뒤 '>' 자리(5x9 칸) — 크롭 <img {...solArtImg(key)} />. 생략하면 공용 크롭 'product-shared.band-link-chevron'(8x12) */
   linkIcon?: ReactNode
-  /** 64x64 칸 — 영상 크롭 <img> */
+  /** 64x64 칸 — 띠 그림은 프로모 그림이라 탭의 중립 대체 <img {...solArtImg(key)} /> (mask) */
   art?: ReactNode
 }
 
@@ -376,11 +396,11 @@ export interface SolProductListSectionProps {
   ctasAfter?: readonly SolProductCtaBlock[]
   iconVariant?: SolProductIconVariant
   chevron?: boolean
-  /** 행 '>' 자리(24 상자)에 넣을 그림 — 영상 크롭 <img>. 생략하면 기본 꺾은선 SVG */
+  /** 행 '>' 자리(24 상자)에 넣을 그림 — 크롭 <img {...solArtImg(key)} />. 생략하면 공용 크롭 'product-shared.row-chevron' */
   chevronIcon?: ReactNode
-  /** '더보기' 뒤 '⌄' 자리(10x6) — 영상 크롭 <img>. 생략하면 기본 SVG */
+  /** '더보기' 뒤 '⌄' 자리(10x6 칸) — 크롭 <img>. 생략하면 공용 크롭 'product-shared.more-chevron'(12x8) */
   moreIcon?: ReactNode
-  /** '접기' 뒤 '⌃' 자리(10x6) — 영상 크롭 <img>. 생략하면 기본 SVG */
+  /** '접기' 뒤 '⌃' 자리(10x6 칸) — 크롭 <img>. 생략하면 공용 크롭 'product-shared.less-chevron'(12x8) */
   lessIcon?: ReactNode
   rowGap?: 'spaced' | 'tight'
   separator?: boolean
@@ -398,8 +418,12 @@ export interface SolProductDiscoverSectionProps {
   groups?: readonly SolProductGroup[]
   iconVariant?: SolProductIconVariant
   chevron?: boolean
-  /** 행 '>' 자리(24 상자)에 넣을 그림 — 영상 크롭 <img>. 생략하면 기본 꺾은선 SVG */
+  /** 행 '>' 자리(24 상자)에 넣을 그림 — 크롭 <img {...solArtImg(key)} />. 생략하면 공용 크롭 'product-shared.row-chevron-discover' */
   chevronIcon?: ReactNode
+  /** 그룹 collapsedCount 의 '더보기' 뒤 '⌄' 자리 — list 와 같다(영상의 발견 카드엔 더보기 버튼이 없다) */
+  moreIcon?: ReactNode
+  /** 그룹 collapsedCount 의 '접기' 뒤 '⌃' 자리 — list 와 같다 */
+  lessIcon?: ReactNode
   count?: never
   leading?: never
   trailing?: never
@@ -410,8 +434,6 @@ export interface SolProductDiscoverSectionProps {
   defaultExpanded?: never
   moreLabel?: never
   lessLabel?: never
-  moreIcon?: never
-  lessIcon?: never
   ctasAfter?: never
   rowGap?: never
   separator?: never
@@ -499,7 +521,7 @@ interface ListOptions {
   gap: RowGap
   moreLabel: string
   lessLabel: string | null
-  /** 행 '>' · 더보기 '⌄' · 접기 '⌃' 자리의 그림(undefined = 기본 SVG) */
+  /** 행 '>' · 더보기 '⌄' · 접기 '⌃' 자리의 그림(undefined = 공용 크롭, ART_* 상수) */
   chevronIcon: ReactNode
   moreIcon: ReactNode
   lessIcon: ReactNode
@@ -701,15 +723,9 @@ function ItemList({
           onClick={onToggle}
         >
           {expanded ? lessLabel : moreLabel}
-          {(expanded ? lessIcon : moreIcon) === undefined ? (
-            <svg className={`${C}__more-chev`} viewBox="0 0 10 6" aria-hidden="true">
-              <polyline points={expanded ? '0.8 5.2 5 0.8 9.2 5.2' : '0.8 0.8 5 5.2 9.2 0.8'} />
-            </svg>
-          ) : (
-            <span className={`${C}__more-chev`} aria-hidden="true">
-              {expanded ? lessIcon : moreIcon}
-            </span>
-          )}
+          <span className={`${C}__more-chev ${C}__more-chev--${expanded ? 'less' : 'more'}`} aria-hidden="true">
+            {(expanded ? lessIcon : moreIcon) ?? <Art k={expanded ? ART_LESS : ART_MORE} />}
+          </span>
         </button>
       )}
     </>
@@ -780,19 +796,16 @@ function ItemRow({
           </span>
         </span>
       )}
-      {chevron &&
-        (chevronIcon === undefined ? (
-          <RowChevron look={chevron} />
-        ) : (
-          <span className={`${C}__item-chev`} aria-hidden="true">
-            {chevronIcon}
-          </span>
-        ))}
+      {chevron && (
+        <span className={`${C}__item-chev`} aria-hidden="true">
+          {chevronIcon ?? <Art k={chevron === 'discover' ? ART_ROW_CHEV_DISCOVER : ART_ROW_CHEV} />}
+        </span>
+      )}
     </div>
   )
 }
 
-/** v2 행 아이콘: 요소(영상 크롭 <img>)는 그대로, 없으면 빈 칸(칸 크기 그대로 — 크롭을 빠뜨린 행이 손그림으로 가려지지 않게).
+/** v2 행 아이콘: 요소(<img {...solArtImg(key)} />)는 그대로, 없으면 빈 칸(칸 크기 그대로 — 크롭을 빠뜨린 행이 손그림으로 가려지지 않게).
  *  문자열 카테고리 키는 v1 호환용으로만 남긴 손그림 SVG(plate 칸에선 빈 칸) */
 function renderItemIcon(icon: SolProductItem['icon'], variant: SolProductIconVariant) {
   if (isValidElement(icon)) return icon
@@ -975,21 +988,28 @@ function fitSub(text: string): ReactNode {
  *  (DOM 글자 자리로 예측한 최대 차): 'Z' 만 빼기는 '행' 끝 328.17 로 여전히 1줄 · 전체 배율 0.25 는 줄바꿈은 맞지만 최대 4.13 ·
  *  'S'·'a' 빼기 3.39 · 'Z' + BEFORE 'a'·'O' 빼기는 같은 3.09 인데 여유 0.33. 이 안과 모두 17장면 1266개 글 요소의 다른 줄바꿈은 그대로.
  *  뺀 전후(17장면 라틴·숫자 든 600 줄 166개, 정지 프레임 중앙값): 최대 3.15 → 3.15, 평균 0.87 → 0.86. 좋아진 줄 — 107.2~109.3초
- *  '세이프지수연동예금 KOSPI200 보장강화' 1.83 → 1.34(줄 끝 −1.83 → −1.33), 75.5초 '신한카드 Air One 신한카드' −1.51 → −0.85,
+ *  '세이프지수연동예금 KOSPI200 보장강화' 1.83 → 1.34(줄 끝 −1.83 → −1.33; 4차 재측정 107.2·108.4·109.0초 줄 끝 −1.71~−1.74 — 2 안),
+ *  75.5초 '신한카드 Air One 신한카드' −1.51 → −0.85,
  *  120.0초 'Deep Oil 신용카드' −1.03 → −0.53, 120.8초 'Deep On Platinum+' −1.15 → −0.43; 나빠진 줄 — 'SOL' 뒤가 0.5 넓어져 82.9초
  *  '신한 SOL LINK' +0.80 → +1.30, 122.9초 'SOL LINK 신한카드 Point Plan 체크' 1.02 → 1.52(줄 끝 −0.02 → +0.48, 한 줄 그대로),
- *  123.8초 '신한카드 SOL트래블 J 체크' 2.18 → 2.68. 표 없을 때(Pretendard 별칭만)는 최대 5.37 · >2 38줄 · 평균 1.35.
+ *  123.8초 '신한카드 SOL트래블 J 체크' 2.18 → 2.68(4차 재측정 2.91). 표 없을 때(Pretendard 별칭만)는 최대 5.37 · >2 38줄 · 평균 1.35.
  *  카운트 '1' 뒤 숫자: BEFORE '1' 1.34 · AFTER '1' 0.5 (82.3초 '입출금 14' 줄 끝 +0.31, 100.0초 '적금 15' +0.40, 89.8초 '증권계좌(기타) 1'
  *  +1.31). 예) 124.4초 'The BEST+' −0.05, 'Marriot Bonvoy The BEST' −0.31, 178.8초 'ETF' +0.29, 107.2초 '안정형 26-24호(3개월)' −0.06,
  *  116.0초 '신한카드 Hi-Point Plan+' −0.24.
- *  ── 남은 라틴 차 > 2 (글꼴 한계 — 앱 글꼴의 J·/ 폭을 별칭 글꼴이 못 냄; 최종 렌더 실측, 정지 프레임) ──
- *    600 이름: 129.5·129.8초 'CJ ONE 신한카드 체크' 'CJ' 오른끝 +3.15(J), 뒤 단어 +2.1~3.0 · 184.8초 'ELS/DLS' +3.00(1줄째 '…ELS/DLS 1'),
- *      +2.16(2줄째) · 123.8~125.6초 '신한카드 SOL트래블 J 체크' 'J' +2.68(줄 끝 +2.31) · 123.8·124.1초 '신한카드 SOL트립앤J 체크카드' +2.62.
+ *  ── 남은 글자 차 > 2 (글꼴 한계 — 앱 글꼴의 J·/ 폭을 별칭 글꼴이 못 냄; 4차 재측정: 단어 잉크 끝 반값 경계, 렌더 − 프레임) ──
+ *    600 이름: 129.5·129.8초 'CJ ONE 신한카드 체크' 'CJ' 오른끝 +3.39(J — 움직이는 프레임), 'ONE' +3.15~3.31, 뒤 단어 +2.3~3.05 ·
+ *      184.8초 'ELS/DLS' 제목 줄 +2.86 · 이름 줄 +2.66 · 123.8·125.3초 '신한카드 SOL트래블 J 체크' 'J' +2.91 · +2.92('체크' +2.55 · +2.57) ·
+ *      124.1초 '신한카드 SOL트립앤J 체크카드' +2.86.
  *      (141.8·143.4초 'MY CAR 신차 대출(…)' −4.06 · 129.5초 '신한카드 SOL트래블' −2.04 는 행이 움직이는 프레임 — 정지 프레임 141.4초
  *      1.48 · 129.2초 0.46)
- *    400 부제(보정 없음, 표 바깥): 100.0~101.2초 저축 ''20+뛰어요' 또는 '50+ 걸어요' 가입하면 우대금리' 줄 끝 +4.1~4.7(따옴표·'+') ·
- *      123.8·124.1초 '… 체크카드 (JCB)' +3.39 · 165.6~166.4초 '신한 Value-up 글로벌주식 외화예금' −2.54 · 141.4초 '신차(카드), 최대
- *      100만원 캐시백' +2.15 · 117.5·117.8초 '실적·한도 없이 국내 1.5%, 해외 2% 할인' +2.01 · 129.8~130.4초 'CJ ONE 멤버십 …' +2.00.
+ *    600 한글만: 108.4·108.7·109.0초 '세이프지수연동예금 삼성전자 보장강화' 줄 끝 −2.01 · −2.02 · −2.03 (한글 글자 폭 차 — '세이프지수
+ *      연동예금' −1.0, '삼성전자' −1.15~−1.69, '보장강화' −1.74~−2.02; 줄바꿈은 프레임과 같고 2줄째 ' 안정형 26-24호(1년)' ±0.3).
+ *    400 부제(보정 없음, 표 바깥): 123.8·124.1초 '… 체크카드 (JCB)' 줄 끝 +3.37~3.52(반값 +3.40 · +3.46) · 165.6~166.4초 '신한
+ *      Value-up 글로벌주식 외화예금' 최대 −2.42('외화예금' 왼끝) · 141.4초 '신차(카드), 최대 100만원 캐시백' +2.15 · 117.5·117.8초
+ *      '실적·한도 없이 국내 1.5%, 해외 2% 할인' +2.01 · 129.8~130.4초 'CJ ONE 멤버십 …' +2.00.
+ *    글꼴 한계가 아닌 것 — 데이터 차: 저축 100.0~101.2초 부제는 영상(100.6초) 글이 "20+뛰어요' 또는 '50+ 걸어요' 가입하면 우대금리"
+ *      (맨 앞 작은따옴표 없음)인데 savings.json 52행은 앞에 ' 가 하나 더 있다. JSON 글로 그리면 줄 끝 +4.1~4.7 까지 커지지만 영상
+ *      글로 그리면 최대 +1.76(단어별 +0.23 · +0.34 · +1.30 · +1.65 · +1.76 · +1.64) — 저축 탭은 영상 글(앞 따옴표 없음)을 넘긴다.
  *  표에 없는 글자는 그대로 */
 const TRACK_AFTER_PX: Readonly<Record<string, number>> = {
   A: 0.49,
@@ -1095,15 +1115,9 @@ function CtaBlock({ block, after }: { block: SolProductCtaBlock; after?: 'tight'
           {block.link && (
             <button type="button" className={`${C}__band-link`} aria-disabled="true">
               {block.link}
-              {block.linkIcon === undefined ? (
-                <svg className={`${C}__band-link-chev`} viewBox="0 0 5 9" aria-hidden="true">
-                  <polyline points="0.8 0.92 4.2 4.5 0.8 8.08" />
-                </svg>
-              ) : (
-                <span className={`${C}__band-link-chev`} aria-hidden="true">
-                  {block.linkIcon}
-                </span>
-              )}
+              <span className={`${C}__band-link-chev`} aria-hidden="true">
+                {block.linkIcon ?? <Art k={ART_BAND_LINK} />}
+              </span>
             </button>
           )}
         </div>
@@ -1153,17 +1167,9 @@ export function SolProductHeaderPill({ children }: { children: ReactNode }) {
 export function SolProductFilterIcon({ icon }: { icon?: ReactNode } = {}) {
   return (
     <button type="button" className={`${C}__filter-btn`} aria-disabled="true" aria-label="필터">
-      {icon === undefined ? (
-        <svg className={`${C}__filter`} viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3.6 8.25 H7.4 M12.6 8.25 H20.7 M3.6 16.1 H11.4 M16.6 16.1 H20.7" />
-          <circle cx="10" cy="8.25" r="2.55" />
-          <circle cx="14" cy="16.1" r="2.55" />
-        </svg>
-      ) : (
-        <span className={`${C}__filter`} aria-hidden="true">
-          {icon}
-        </span>
-      )}
+      <span className={`${C}__filter`} aria-hidden="true">
+        {icon ?? <Art k={ART_FILTER} />}
+      </span>
     </button>
   )
 }
@@ -1173,29 +1179,28 @@ export function SolProductSortLabel({ label, icon }: { label: string; icon?: Rea
   return (
     <button type="button" className={`${C}__sort`} aria-disabled="true">
       {label}
-      {icon === undefined ? (
-        <svg className={`${C}__sort-chev`} viewBox="0 0 8 4.7" aria-hidden="true">
-          <polyline points="0.65 0.65 4 4.05 7.35 0.65" />
-        </svg>
-      ) : (
-        <span className={`${C}__sort-chev`} aria-hidden="true">
-          {icon}
-        </span>
-      )}
+      <span className={`${C}__sort-chev`} aria-hidden="true">
+        {icon ?? <Art k={ART_SORT} />}
+      </span>
     </button>
   )
 }
 
 /* ───────────────────────── 화살표 ───────────────────────── */
 
-/** v2 행 화살표 '>' — 24 상자 안 그림. list: 보험 196.5초 잉크 x 324.78~332.35 · 높이 13.5(획 1.6 포함) → 꼭짓점
- *  (9.58, 6.05)-(15.55, 12)-(9.58, 17.95); discover: 72.0초 잉크 6.9x11.5 */
-function RowChevron({ look }: { look: Look }) {
-  return (
-    <svg className={`${C}__item-chev`} viewBox="0 0 24 24" aria-hidden="true">
-      <polyline points={look === 'discover' ? '11.35 6.75 16.75 12 11.35 17.25' : '9.58 6.05 15.55 12 9.58 17.95'} />
-    </svg>
-  )
+/** v2 화살표·필터 칸의 기본 그림 — 공용 크롭(spec/product-shared.assets.json, 일반 UI 꺾쇠·슬라이더). 바탕이 구워진 불투명 PNG:
+ *  행·더보기·접기·정렬·필터·발견 행 = 페이지/발견 카드 #0a0f1c, 띠 링크 = 띠 #0f1727. 크롭 상자·근거는 스펙 notes, 칸 안 자리는 CSS 주석 */
+const ART_ROW_CHEV: SolArtKey = 'product-shared.row-chevron'
+const ART_ROW_CHEV_DISCOVER: SolArtKey = 'product-shared.row-chevron-discover'
+const ART_MORE: SolArtKey = 'product-shared.more-chevron'
+const ART_LESS: SolArtKey = 'product-shared.less-chevron'
+const ART_SORT: SolArtKey = 'product-shared.sort-chevron'
+const ART_FILTER: SolArtKey = 'product-shared.filter'
+const ART_BAND_LINK: SolArtKey = 'product-shared.band-link-chevron'
+
+/** 크롭 <img> — 크기는 그 크롭의 css 크기(solArtImg), 자리는 칸 CSS(가운데 + 실측 보정) */
+function Art({ k }: { k: SolArtKey }) {
+  return <img {...solArtImg(k)} />
 }
 
 /* v1 화살표(>) — 공유 export 없이 각 파일 로컬 재정의 관례(SolHome.tsx:358, SolFinanceBank.tsx:206 과 동일한 도형) */
