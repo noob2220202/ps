@@ -8,7 +8,7 @@
 //   css = 기준 프레임에서 그 그림이 놓인 화면 절대 상자 (CSS px, 360x800 = frame px / 1.6). 그리는 크기는 css.w × css.h.
 //   비교 하네스(Playwright 360x800 DSF 2)에서 <img> 의 left/top/width/height 는 정수 CSS px 로 반올림되어 그려진다(실측) —
 //   소수 상자는 solArtImg(exact, 기본)로 놓는다: 정수 상자 + transform(translate·scale) 보정.
-// 원본 표: spec/product-shared.assets.json
+// 원본 표: spec/product-deposit.assets.json, spec/product-shared.assets.json
 import type { CSSProperties, ImgHTMLAttributes } from 'react'
 
 export type SolArtKind = 'crop' | 'neutral' | 'svg'
@@ -33,6 +33,45 @@ export interface SolArtEntry {
 }
 
 export const SOL_ART = {
+  'product-deposit.tile-deposit': { src: 'sol/product-deposit/tile-deposit.png', hq: 'sol/product-deposit/tile-deposit.hq.png', css: { x: 30.4, y: 161.7, w: 30, h: 30 }, mask: false, kind: 'crop' },
+  'product-deposit.tile-sec-other': { src: 'sol/product-deposit/tile-sec-other.png', hq: 'sol/product-deposit/tile-sec-other.hq.png', css: { x: 164.67, y: 161.7, w: 30, h: 30 }, mask: false, kind: 'crop' },
+  'product-deposit.tile-biz': { src: 'sol/product-deposit/tile-biz.png', hq: 'sol/product-deposit/tile-biz.hq.png', css: { x: 232.13, y: 161.7, w: 30, h: 30 }, mask: false, kind: 'crop' },
+  'product-deposit.lead-deposit': { src: 'sol/product-deposit/lead-deposit.png', hq: 'sol/product-deposit/lead-deposit.hq.png', css: { x: 19.2, y: 513.01, w: 26, h: 26 }, mask: false, kind: 'crop' },
+  'product-deposit.lead-sec-other': { src: 'sol/product-deposit/lead-sec-other.png', hq: 'sol/product-deposit/lead-sec-other.hq.png', css: { x: 19.2, y: 487.7, w: 26, h: 26 }, mask: false, kind: 'crop' },
+  'product-deposit.lead-biz': { src: 'sol/product-deposit/lead-biz.png', hq: 'sol/product-deposit/lead-biz.hq.png', css: { x: 19.2, y: 327.99, w: 26, h: 26 }, mask: false, kind: 'crop' },
+  'product-deposit.chip-deposit-on': { src: 'sol/product-deposit/chip-deposit-on.png', hq: 'sol/product-deposit/chip-deposit-on.hq.png', css: { x: 32.05, y: 102.66, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-deposit.chip-deposit-off': { src: 'sol/product-deposit/chip-deposit-off.png', hq: 'sol/product-deposit/chip-deposit-off.hq.png', css: { x: 32.05, y: 102.66, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-deposit.chip-sec-other-off': { src: 'sol/product-deposit/chip-sec-other-off.png', hq: 'sol/product-deposit/chip-sec-other-off.hq.png', css: { x: 180.26, y: 102.66, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-deposit.chip-sec-other-on': { src: 'sol/product-deposit/chip-sec-other-on.png', hq: 'sol/product-deposit/chip-sec-other-on.hq.png', css: { x: 78.81, y: 102.66, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-deposit.chip-biz-on': { src: 'sol/product-deposit/chip-biz-on.png', hq: 'sol/product-deposit/chip-biz-on.hq.png', css: { x: 226.45, y: 102.66, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-deposit.chip-biz-off': { src: 'sol/product-deposit/chip-biz-off.png', hq: 'sol/product-deposit/chip-biz-off.hq.png', css: { x: 227.08, y: 102.66, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-deposit.item-sol-link': { src: 'sol/product-deposit/item-sol-link.png', hq: 'sol/product-deposit/item-sol-link.hq.png', css: { x: 20, y: 435.08, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-group': { src: 'sol/product-deposit/item-group.png', hq: 'sol/product-deposit/item-group.hq.png', css: { x: 20, y: 542.4, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-point-box': { src: 'sol/product-deposit/item-point-box.png', hq: 'sol/product-deposit/item-point-box.hq.png', css: { x: 20, y: 629.14, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-pension': { src: 'sol/product-deposit/item-pension.png', hq: 'sol/product-deposit/item-pension.hq.png', css: { x: 20, y: 449.28, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-cash': { src: 'sol/product-deposit/item-cash.png', hq: 'sol/product-deposit/item-cash.hq.png', css: { x: 20, y: 216.07, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-pizza': { src: 'sol/product-deposit/item-pizza.png', hq: 'sol/product-deposit/item-pizza.hq.png', css: { x: 20, y: 302.72, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-basket': { src: 'sol/product-deposit/item-basket.png', hq: 'sol/product-deposit/item-basket.hq.png', css: { x: 20, y: 460.02, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-hey-young': { src: 'sol/product-deposit/item-hey-young.png', hq: 'sol/product-deposit/item-hey-young.hq.png', css: { x: 20, y: 538.67, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-piggy': { src: 'sol/product-deposit/item-piggy.png', hq: 'sol/product-deposit/item-piggy.hq.png', css: { x: 20, y: 617.32, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-s-more': { src: 'sol/product-deposit/item-s-more.png', hq: 'sol/product-deposit/item-s-more.hq.png', css: { x: 20, y: 478.51, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-globe': { src: 'sol/product-deposit/item-globe.png', hq: 'sol/product-deposit/item-globe.hq.png', css: { x: 20, y: 283.96, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-s-lite': { src: 'sol/product-deposit/item-s-lite.png', hq: 'sol/product-deposit/item-s-lite.hq.png', css: { x: 20, y: 633.31, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-cma': { src: 'sol/product-deposit/item-cma.png', hq: 'sol/product-deposit/item-cma.hq.png', css: { x: 20, y: 348.47, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-cyber': { src: 'sol/product-deposit/item-cyber.png', hq: 'sol/product-deposit/item-cyber.hq.png', css: { x: 20, y: 597.33, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-soho': { src: 'sol/product-deposit/item-soho.png', hq: 'sol/product-deposit/item-soho.hq.png', css: { x: 20, y: 389.09, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.item-tax-box': { src: 'sol/product-deposit/item-tax-box.png', hq: 'sol/product-deposit/item-tax-box.hq.png', css: { x: 20, y: 475.58, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-deposit.tile-sec-shinhan': { src: 'sol/product-deposit/tile-sec-shinhan.svg', hq: null, css: { x: 97.53, y: 161.7, w: 30, h: 30 }, mask: true, kind: 'neutral' },
+  'product-deposit.lead-sec-shinhan': { src: 'sol/product-deposit/lead-sec-shinhan.svg', hq: null, css: { x: 19.2, y: 229.77, w: 26, h: 26 }, mask: true, kind: 'neutral' },
+  'product-deposit.chip-sec-shinhan-off': { src: 'sol/product-deposit/chip-sec-shinhan.svg', hq: null, css: { x: 132.12, y: 102.66, w: 20, h: 20 }, mask: true, kind: 'neutral' },
+  'product-deposit.chip-sec-shinhan-on': { src: 'sol/product-deposit/chip-sec-shinhan.svg', hq: null, css: { x: 32.05, y: 102.66, w: 20, h: 20 }, mask: true, kind: 'neutral' },
+  'product-deposit.cta-kids': { src: 'sol/product-deposit/cta-kids.svg', hq: null, css: { x: 38.3, y: 593.09, w: 44, h: 44 }, mask: true, kind: 'neutral' },
+  'product-deposit.cta-kid-stock': { src: 'sol/product-deposit/cta-kid-stock.svg', hq: null, css: { x: 38.3, y: 300.67, w: 44, h: 44 }, mask: true, kind: 'neutral' },
+  'product-deposit.item-main-bank': { src: 'sol/product-deposit/item-main-bank.svg', hq: null, css: { x: 20, y: 362.64, w: 24, h: 24 }, mask: true, kind: 'neutral' },
+  'product-deposit.item-taegeuk': { src: 'sol/product-deposit/item-taegeuk.svg', hq: null, css: { x: 20, y: 381.41, w: 24, h: 24 }, mask: true, kind: 'neutral' },
+  'product-deposit.item-junior': { src: 'sol/product-deposit/item-junior.svg', hq: null, css: { x: 20, y: 399.69, w: 24, h: 24 }, mask: true, kind: 'neutral' },
+  'product-deposit.item-fna': { src: 'sol/product-deposit/item-fna.svg', hq: null, css: { x: 20, y: 530.44, w: 24, h: 24 }, mask: true, kind: 'neutral' },
+  'product-deposit.item-startup': { src: 'sol/product-deposit/item-startup.svg', hq: null, css: { x: 20, y: 562.33, w: 24, h: 24 }, mask: true, kind: 'neutral' },
   'product-shared.title-chevron': { src: 'sol/product-shared/title-chevron.png', hq: 'sol/product-shared/title-chevron.hq.png', css: { x: 111.06, y: 49.69, w: 16, h: 10 }, mask: false, kind: 'crop' },
   'product-shared.title-cart': { src: 'sol/product-shared/title-cart.png', hq: 'sol/product-shared/title-cart.hq.png', css: { x: 236.1, y: 42.7, w: 24, h: 24 }, mask: false, kind: 'crop' },
   'product-shared.title-sparkle': { src: 'sol/product-shared/title-sparkle.png', hq: 'sol/product-shared/title-sparkle.hq.png', css: { x: 276.1, y: 42.7, w: 24, h: 24 }, mask: false, kind: 'crop' },
@@ -56,6 +95,17 @@ export type SolArtKey = keyof typeof SOL_ART
 /** mask: true 인 칸 — 비교 도구가 뺄 상자 (기준 프레임 자리, CSS px). exclude 는 overlay_diff.py --exclude-css 값 그대로.
  *  스크롤로 자리가 바뀌는 화면에서는 DOM 의 [data-sol-art-mask] 요소 상자를 쓰는 편이 정확하다 (solArtImg 가 붙인다). */
 export const SOL_ART_MASKS: readonly { readonly key: string; readonly css: SolArtBox; readonly exclude: string }[] = [
+  { key: 'product-deposit.tile-sec-shinhan', css: { x: 97.53, y: 161.7, w: 30, h: 30 }, exclude: '97.53,161.7,127.53,191.7' },
+  { key: 'product-deposit.lead-sec-shinhan', css: { x: 19.2, y: 229.77, w: 26, h: 26 }, exclude: '19.2,229.77,45.2,255.77' },
+  { key: 'product-deposit.chip-sec-shinhan-off', css: { x: 132.12, y: 102.66, w: 20, h: 20 }, exclude: '132.12,102.66,152.12,122.66' },
+  { key: 'product-deposit.chip-sec-shinhan-on', css: { x: 32.05, y: 102.66, w: 20, h: 20 }, exclude: '32.05,102.66,52.05,122.66' },
+  { key: 'product-deposit.cta-kids', css: { x: 38.3, y: 593.09, w: 44, h: 44 }, exclude: '38.3,593.09,82.3,637.09' },
+  { key: 'product-deposit.cta-kid-stock', css: { x: 38.3, y: 300.67, w: 44, h: 44 }, exclude: '38.3,300.67,82.3,344.67' },
+  { key: 'product-deposit.item-main-bank', css: { x: 20, y: 362.64, w: 24, h: 24 }, exclude: '20,362.64,44,386.64' },
+  { key: 'product-deposit.item-taegeuk', css: { x: 20, y: 381.41, w: 24, h: 24 }, exclude: '20,381.41,44,405.41' },
+  { key: 'product-deposit.item-junior', css: { x: 20, y: 399.69, w: 24, h: 24 }, exclude: '20,399.69,44,423.69' },
+  { key: 'product-deposit.item-fna', css: { x: 20, y: 530.44, w: 24, h: 24 }, exclude: '20,530.44,44,554.44' },
+  { key: 'product-deposit.item-startup', css: { x: 20, y: 562.33, w: 24, h: 24 }, exclude: '20,562.33,44,586.33' },
 ]
 
 /** 키 → 항목 (표가 비어 SolArtKey 가 never 여도 타입이 무너지지 않게 넓힌 보기) */

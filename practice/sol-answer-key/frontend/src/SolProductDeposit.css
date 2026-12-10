@@ -1,209 +1,72 @@
-/* SolProductDeposit — 모든상품 > 입출금 탭.
-   배경: 영상 81-94초 내내 화면 전체가 카드 테두리 없는 단일 네비(10,15,28)=#0a0f1c (SolProductSection.tsx
-   머리 주석 실측 근거, SolFinanceBankAccount/SolSendWho 등이 같은 값을 이미 쓰는 것과 동일한 톤).
-   서브탭 sticky 줄은 과제가 알려준 고정색 #0f1727(고정됐을 때의 값 — 이 프로젝트의 다른 "sticky 서브탭"
-   화면들과 같은 원칙으로 스크롤 전에도 동일하게 칠해 seam 을 없앤다). 그 밑에 붙는 칩 sticky 줄은 페이지와
-   같은 #0a0f1c 라 사실상 이음새가 안 보인다. */
+/* SolProductDeposit — 모든상품 메가메뉴 > 입출금 탭 (v2: 크롬·섹션 공용 컴포넌트가 치수를 갖고, 이 파일은 페이지 바탕 · 탭 끝 띠 · 셸 아래쪽 바탕만).
+   페이지 바탕: 영상 82.0~92.8초 섹션·행 뒤 전부 (10,15,28) = #0a0f1c (SolProductSection 머리 주석 — 바탕은 탭 몫). */
 .sol-product-deposit {
-  --sol-product-deposit-bg: #0a0f1c;
-  --sol-product-deposit-subtabs-bg: #0f1727;
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--sol-product-deposit-bg);
+  background: #0a0f1c;
 }
 
-/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ─────────────────────────
-   SolFinanceBank/Card 의 "금융" 머리와 같은 치수(58.5px / 24px) 재사용 — 같은 종류의 화면 전용 머리. */
-.sol-product-deposit__header {
-  flex: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 58.5px;
-  padding: 3.5px 20px 0 20px;
+/* ───────── 셸 아래쪽 바탕 (탭이 .sol-shell 에 data-sol-product-deposit-bottom 을 다는 동안만 — SolProductDeposit.tsx useShellBottomTone) ─────────
+   영상 입출금 탭(82.3·91.9초 기준 프레임)에서 탭바 알약 바깥 · 아래 여백 · 시스템 내비바 칸이 전부 (10,15,28) = #0a0f1c (셸 기본은 순검정).
+   스크림 자체는 있다: 91.88~92.265초(#1651–#1652) 끝 띠 (15,23,39) 가 알약 윗변 부근부터 680 (14,22,38) · 690 (14,19,34) · 700 (12,17,32) ·
+   720 (10,15,28) 로 어두워진다 → 셸 스크림(35.6 CSS)의 끝색만 검정 대신 #0a0f1c (카드 탭과 같은 값). */
+.sol-shell[data-sol-product-deposit-bottom] .sol-tabbar {
+  background: linear-gradient(180deg, rgb(10 15 28 / 0) 0, #0a0f1c 35.6px);
 }
 
-.sol-product-deposit__title {
-  flex: 1 1 auto;
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
+.sol-shell[data-sol-product-deposit-bottom] > .sol-navbar {
+  background: #0a0f1c;
 }
 
-.sol-product-deposit__title .sol-product-deposit__chevron {
-  width: 18px;
-  height: 18px;
+/* ───────── 탭 끝 띠 (91.88~92.265초 맨 아래 정지 화면 #1651–#1652) ─────────
+   - 색 #0f1727 = (15,23,39), 윗변 화면 y 645.0 (frame 1031→1032 행에서 바뀜), 그 아래로 탭바 스크림까지 글 없이 이어진다.
+   - 마지막 행 부제 '창업진흥원 지원금 전용 통장' 잉크 밑 605.0 → 띠 40.0 (섹션 꼬리 48.5 는 다음 섹션 띠까지의 값 — 탭 끝에선 행 사이 8 이 없다)
+     → margin-top −8.5.
+   - 높이: 맨 아래 스크롤이 영상 2524.66(이 화면 좌표, 프레임 #1651–#1652 내용 정합) 이 되도록. 띠는 스크롤 몸통 아래 여백(탭바 75)까지
+     덮어야 알약 옆·스크림 밑으로 띠 색이 보이므로 margin-bottom −75 (scrollHeight = 띠 아랫변).
+     띠 윗변(페이지 좌표) = 사업자 섹션 끝 − 8.5, 최대 스크롤 = 띠 윗변 + 높이 − 728(스크롤 영역 높이) → 높이 = 2524.66 + 728 − 띠 윗변. */
+.sol-product-deposit__footer {
+  height: 108px;
+  margin: -8.5px 0 -75px;
+  background: #0f1727;
 }
 
-.sol-product-deposit__header-icons {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--sol-text);
+/* ───────── '입출금 14' CTA 박스 위 여백 (공용 18.3 → 17.4) ─────────
+   82.0~82.8초 맨 위 정지(#1458–#1464) 기준 그림 대 이 PC(섹션 v2 그대로): 제목 '입출금' 잉크 무게중심 525.44 · 525.44 로 같은데
+   박스 윗변(오른쪽 x 335 반값 교차) 559.67 · 560.46, 박스 안 제목 잉크 무게중심 593.09 · 594.49, 첫 행 이름 +1.38 —
+   박스부터 아래가 통째로 ≈0.9~1.4 내려와 있다. 83.39~83.72초(#1481–#1484)도 제목 → 박스 윗변 거리 영상 32.45 · 이 PC 33.56 (+1.1).
+   둘째 섹션 '증권계좌(신한)' CTA(89.09~89.45초 #1592–#1596)는 제목 → 박스 윗변 영상 34.68 · 이 PC 34.32 로 이미 맞아(−0.36)
+   첫 섹션 박스만 0.9 올린다(공용 SolProductSection 은 고치지 않음 — sharedComponentRequests). */
+.sol-product-deposit [data-deposit-group='deposit'] .sol-product-section__ctabox {
+  margin-top: 17.4px;
 }
 
-.sol-product-deposit__header-icons svg {
-  width: 22px;
-  height: 22px;
-  display: block;
+/* ───────── '더보기'로 펼친 행 나타남 (86.44~86.84초) ─────────
+   86.474초(#1528) 버튼 글이 '접기'로 바뀐 다음 프레임부터 새 행 7~11(화면 y 300~560, x 50~300)이 페이드로 나타난다 — 영역 잉크 양(바탕
+   (10,15,28) 과의 차 합)을 다 나타난 #1540 대비로 재면 86.508초 0.059 · .541 0.27 · .574 0.50 · .608 0.677 · .641 0.81 · .674 0.89 ·
+   .708 0.934 · .741 0.962 · .775 0.979 · .808 0.989 · .841 1.0 (행 자체는 제자리 — 위 행 '쏠편한 입출금통장' 잉크 1.000 그대로)
+   → 1 − (1 − u)³ (ease-out cubic), 시작 86.503 · 길이 0.34초가 제곱오차 최소(0.0021; 2제곱 0.0036 · 지수 0.0103).
+   아래 섹션이 밀려 내려가는 움직임(#1528 +8.2 · #1529 +228 · #1530 화면 밖)은 두 프레임뿐이라 곡선을 잴 수 없어 따라 하지 않는다
+   (높이는 공용 섹션대로 한 번에 — sharedComponentRequests). */
+.sol-product-deposit .sol-product-section__more-rows {
+  animation: sol-product-deposit-rows-in 340ms cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 
-/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍍 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
-.sol-product-deposit__subtabs-sticky {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--sol-product-deposit-subtabs-bg);
+@keyframes sol-product-deposit-rows-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-/* ───────────────────────── 본문 ───────────────────────── */
-.sol-product-deposit__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 32px;
+@media (prefers-reduced-motion: reduce) {
+  .sol-product-deposit .sol-product-section__more-rows {
+    animation: none;
+  }
 }
 
-.sol-product-deposit__chevron {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-/* ───────────────────────── 상단 4개 바로가기 타일 (점프, sticky 아님) ───────────────────────── */
-.sol-product-deposit__tiles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  column-gap: 6px;
-  padding: 18px 20px 6px;
-}
-
-.sol-product-deposit__tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  padding: 2px 0;
-}
-
-.sol-product-deposit__tile:active {
-  opacity: 0.8;
-}
-
-.sol-product-deposit__tile-icon {
-  flex: none;
-  width: 48px;
-  height: 48px;
-}
-
-.sol-product-deposit__tile-icon svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sol-product-deposit__tile-label {
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--sol-text);
-  text-align: center;
-  word-break: keep-all;
-}
-
-/* ───────────────────────── 프로모 배너 (단일, 캐러셀 아님 — 장식용) ───────────────────────── */
-.sol-product-deposit__banner {
-  margin: 12px 20px 14px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: var(--sol-panel-bg);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.sol-product-deposit__banner-line {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--sol-text);
-}
-
-.sol-product-deposit__banner-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--sol-accent);
-}
-
-.sol-product-deposit__banner-brand .sol-product-deposit__chevron {
-  width: 14px;
-  height: 14px;
-}
-
-/* ───────────────────────── sticky 필 칩 로우 (공용 SolProductChipRow 그대로 — 배경만 이 래퍍가 맡는다) ─────────────────────────
-   top 값 = SolProductSubTabs 자연 높이(패딩 14+컨텐츠 39.6+패딩 8 = 61.6px, SolFinanceBank.css 머리 주석의
-   같은 수치 참고) — 서브탭 sticky 줄 바로 밑에 이어 붙는다. */
-.sol-product-deposit__chips-sticky {
-  position: sticky;
-  top: 61.6px;
-  z-index: 4;
-  background: var(--sol-product-deposit-bg);
-}
-
-/* ───────────────────────── 섹션 묶음 ───────────────────────── */
-.sol-product-deposit__groups {
-  display: flex;
-  flex-direction: column;
-  gap: 34px;
-  margin-top: 20px;
-  padding: 0 20px;
-}
-
-.sol-product-deposit__group {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  /* scrollIntoView(block:'start') 가 sticky 서브탭(61.6)+칩 로우(≈46) 밑으로 자동으로 보정되게 */
-  scroll-margin-top: 112px;
-}
-
-.sol-product-deposit__subgroups {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* ───────────────────────── 입출금 14 — 더보기/접기 (SolProductSection 에 토글 슬롯이 없어 바로 밑에 별도 버튼) ───────────────────────── */
-.sol-product-deposit__more {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 10px 18px 2px;
-  background: none;
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--sol-label);
-}
-
-.sol-product-deposit__more:active {
-  opacity: 0.8;
-}
-
-.sol-product-deposit__more .sol-product-deposit__chevron {
-  width: 16px;
-  height: 16px;
+/* 펼친 뒤 '접기'는 영상에서 누르지 않았다 → useLessGuard 가 aria-disabled + 클릭 무시. 밝기는 그대로, 손가락 모양만 없앤다 */
+.sol-product-deposit .sol-product-section__more[aria-disabled='true'] {
+  cursor: default;
 }
