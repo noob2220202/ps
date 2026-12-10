@@ -1,0 +1,475 @@
+{
+ "tab": "forex",
+ "route": "/product/forex",
+ "states": [
+  {
+   "name": "top-s1",
+   "notes": "159.476~160.894초 진입 뒤 맨 위 정지(#3157–#3163, 159.225초 첫 렌더 — 그 앞 #3142–#3149 는 빈 칸 로딩 화면이라 상태로 두지 않음) — 타이틀 바·서브탭(외환, 검정)·타일 4·캐러셀 1/3·'입출금 4' 머리·CTA",
+   "ref": {
+    "i0": 3157,
+    "i1": 3163
+   },
+   "scrollTop": 0,
+   "settle": 500,
+   "regions": {
+    "title": [
+     0,
+     24,
+     360,
+     80.25
+    ],
+    "subtabs": [
+     0,
+     80.25,
+     360,
+     134.75
+    ],
+    "tiles": [
+     0,
+     134.75,
+     360,
+     237.4
+    ],
+    "banner-text": [
+     0,
+     237.4,
+     224,
+     424
+    ],
+    "banner-ctrl": [
+     215,
+     420,
+     360,
+     452
+    ],
+    "head": [
+     0,
+     470,
+     360,
+     532
+    ],
+    "cta": [
+     0,
+     532,
+     360,
+     640
+    ],
+    "row1": [
+     0,
+     640,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "top-s2",
+   "notes": "162.914~163.897초 맨 위 정지(#3220–#3226) — 162.246초 자동 넘김(첫 렌더 159.225 + 3.02초) 뒤 캐러셀 2/3. 160.9~161.9초 위에서 살짝 끌었다 놓은 되튐은 움직이는 중이라 상태로 두지 않음. 찍는 법: 캐러셀 자동 넘김 시계는 첫 렌더부터 흐르고(가짜 시계도 실시간으로 흐름 — 재 보니 install 뒤 Date.now 가 실시간과 같이 감) 2/3 이 멈춰 있는 구간은 첫 렌더 + 4.15~6.0초 → 불러오기(networkidle, 첫 렌더 + 약 0.5~1.0) + 0.3 + 3.5 + 0.5 = 약 5.05초에 찍는다",
+   "ref": {
+    "i0": 3220,
+    "i1": 3226
+   },
+   "scrollTop": 0,
+   "actions": [
+    {
+     "wait": 3500
+    }
+   ],
+   "settle": 500,
+   "regions": {
+    "title": [
+     0,
+     24,
+     360,
+     80.25
+    ],
+    "subtabs": [
+     0,
+     80.25,
+     360,
+     134.75
+    ],
+    "tiles": [
+     0,
+     134.75,
+     360,
+     237.4
+    ],
+    "banner-text": [
+     0,
+     237.4,
+     224,
+     424
+    ],
+    "banner-ctrl": [
+     215,
+     420,
+     360,
+     452
+    ],
+    "head": [
+     0,
+     470,
+     360,
+     532
+    ],
+    "cta": [
+     0,
+     532,
+     360,
+     640
+    ],
+    "row1": [
+     0,
+     640,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "top-s3",
+   "notes": "164.515~165.082초 맨 위 정지(#3245–#3248) — 163.9~164.5초 손가락 끌기로 3/3. 찍는 법: 끌기는 자동 넘김 시계를 다시 세지 않아(SolProductCarousel — 손가락이 닿아 있는 동안만 멈춤) 끌어서 3/3 을 만들면 다음 자동 넘김(첫 렌더 + 6.0초)까지 멈춘 구간이 0.4초뿐이다 → 같은 멈춘 화면(3/3, 그림 제자리)을 자동 넘김 두 번 뒤 첫 렌더 + 7.15~9.0초 구간 가운데(약 8.05초)에서 찍는다",
+   "ref": {
+    "i0": 3245,
+    "i1": 3248
+   },
+   "scrollTop": 0,
+   "actions": [
+    {
+     "wait": 6500
+    }
+   ],
+   "settle": 500,
+   "regions": {
+    "title": [
+     0,
+     24,
+     360,
+     80.25
+    ],
+    "subtabs": [
+     0,
+     80.25,
+     360,
+     134.75
+    ],
+    "tiles": [
+     0,
+     134.75,
+     360,
+     237.4
+    ],
+    "banner-text": [
+     0,
+     237.4,
+     224,
+     424
+    ],
+    "banner-ctrl": [
+     215,
+     420,
+     360,
+     452
+    ],
+    "head": [
+     0,
+     470,
+     360,
+     532
+    ],
+    "cta": [
+     0,
+     532,
+     360,
+     640
+    ],
+    "row1": [
+     0,
+     640,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "b",
+   "notes": "165.599~165.799초 정지(#3264–#3270, 165.08~165.47초 끌기 뒤 — 영상 내용 스크롤 264.36 → scrollTop 264) — 165.149초부터 서브탭·상태바 남색 + sticky 칩 줄(입출금 켜짐), 캐러셀 아래 끝(165.2초 자동 넘김 3→1 이 끝나 1/3 에 멈춤 — 그림 아래 끝은 중립 마스크; 같은 멈춘 화면이라 첫 렌더 1/3 에서 바로 내린다), '입출금 4' 머리·CTA·행 1~3",
+   "ref": {
+    "i0": 3264,
+    "i1": 3270
+   },
+   "scrollTop": 264,
+   "settle": 600,
+   "regions": {
+    "sticky": [
+     0,
+     24,
+     360,
+     146.5
+    ],
+    "body": [
+     0,
+     146.5,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "c",
+   "notes": "166.200~166.367초 정지(#3282–#3283, 영상 내용 스크롤 530.69 → 531) — 입출금 행 1~4, 칩 입출금",
+   "ref": {
+    "i0": 3282,
+    "i1": 3283
+   },
+   "scrollTop": 531,
+   "settle": 500,
+   "regions": {
+    "sticky": [
+     0,
+     24,
+     360,
+     146.5
+    ],
+    "body": [
+     0,
+     146.5,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "d",
+   "notes": "166.867~167.051초 정지(#3298–#3299, 영상 내용 스크롤 841.2 → 841) — 입출금 행 4 · separator 띠 · '예금 3' 머리·CTA·행 1~2, 칩 아직 입출금",
+   "ref": {
+    "i0": 3298,
+    "i1": 3299
+   },
+   "scrollTop": 841,
+   "settle": 500,
+   "regions": {
+    "sticky": [
+     0,
+     24,
+     360,
+     146.5
+    ],
+    "body": [
+     0,
+     146.5,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "e",
+   "notes": "167.435~167.501초 정지(#3311–#3312, 영상 내용 스크롤 1140.53 → 1141) — 167.134초 칩이 예금으로 바뀌고 칩 줄이 167.368초까지 왼쪽으로 100.07 굴러간 뒤 · 예금 행 1~3 · '적금 3' 머리",
+   "ref": {
+    "i0": 3311,
+    "i1": 3312
+   },
+   "scrollTop": 1141,
+   "settle": 600,
+   "regions": {
+    "sticky": [
+     0,
+     24,
+     360,
+     146.5
+    ],
+    "body": [
+     0,
+     146.5,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "f",
+   "notes": "168.070~168.286초 정지(#3323–#3324, 영상 내용 스크롤 1479.35 → 1479) — 예금 행 3 끝 · '적금 3' 머리·CTA·행 1~2, 칩 예금",
+   "ref": {
+    "i0": 3323,
+    "i1": 3324
+   },
+   "scrollTop": 1479,
+   "settle": 600,
+   "regions": {
+    "sticky": [
+     0,
+     24,
+     360,
+     146.5
+    ],
+    "body": [
+     0,
+     146.5,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "g",
+   "notes": "168.620~168.870초 정지(#3335–#3338, 영상 내용 스크롤 1826.0 → 1826) — 168.319초 칩이 적금으로(칩 줄은 최대 가로 스크롤에서 멈춤) · 적금 행 1~3 · '환전 · 송금' 머리",
+   "ref": {
+    "i0": 3335,
+    "i1": 3338
+   },
+   "scrollTop": 1826,
+   "settle": 600,
+   "regions": {
+    "sticky": [
+     0,
+     24,
+     360,
+     146.5
+    ],
+    "body": [
+     0,
+     146.5,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "end",
+   "notes": "169.971~170.071초 맨 아래 정지(#3371–#3372, 끝 늘어남이 169.2~169.9초에 풀린 뒤 — 영상 내용 스크롤 2075.5 = 최대, 이 화면 최대 2075) — 168.970초 칩이 환전 · 송금으로, '환전 · 송금' 박스 3행 · 탭 끝 띠",
+   "ref": {
+    "i0": 3371,
+    "i1": 3372
+   },
+   "scrollTop": 99999,
+   "settle": 600,
+   "regions": {
+    "sticky": [
+     0,
+     24,
+     360,
+     146.5
+    ],
+    "body": [
+     0,
+     146.5,
+     360,
+     676
+    ]
+   }
+  },
+  {
+   "name": "top-return",
+   "notes": "170.822~171.373초 맨 위 정지(#3393–#3397) — 170.07~170.45초 맨 위로 빠르게 되돌아간 화면(칩 줄 사라짐·서브탭·상태바 검정), 캐러셀 1/3(영상). 찍는 법: 영상 시간표를 첫 렌더(#3150 159.225초) 기준으로 그대로 밟는다 — 자동 넘김 +3.02(1→2) · 손가락 넘김 +4.67(2→3, 163.897초 끌기 시작) · 자동 넘김 +6.03(3→1, 캐러셀 보임) · +5.86~6.25 내용 스크롤 264(#3249–#3264) · 캐러셀이 위로 나감 +6.675~6.708(#3273 432.2 → #3274 472.6) · +8.2 1141 · +9.4 1826 · +10.75 끝(#3370) · +11.15 맨 위로(#3380 359.6 → #3382 −0.1) · +11.85 에 찍음(정지 구간 +11.6~12.15 가운데). 자동 넘김이 화면 밖에서도 돌면 +9.0 에 2/3 이 되어 이 상태가 틀린다(검증 1라운드 지적) — 지금은 화면 밖에서 멈추고 돌아오면 남은 시간부터 세므로 다음 넘김은 약 +13.7(재생 실측 13.703). 시각 맞추기는 eval: wait 는 첫 렌더 기준을 모르므로(networkidle+글꼴 준비가 첫 렌더 뒤 0.6~0.7초로 들쭉날쭉) first-contentful-paint(측정 4회: 캐러셀 마운트 + 0.013~0.026초)를 기준으로 그 시각까지 기다리고 [실제 경과 ms, 그때 'n/N' 의 n] 을 로그(job.json)에 남긴다 — 기대값 4670 '2' · 5860 '3' · 6700 '1'(3→1 넘김이 손가락 누름만큼 늦게 시작해 'n' 이 아직 '3' 일 수 있음 — 공용 Carousel 은 넘김 시작 + 0.375초에 숫자를 바꾼다) · 8200 부터 끝까지 '1'. 마지막 eval 은 찍기 직전 n(1).",
+   "ref": {
+    "i0": 3393,
+    "i1": 3397
+   },
+   "scrollTop": 0,
+   "actions": [
+    {
+     "eval": "new Promise((r) => { const f = performance.getEntriesByName('first-contentful-paint')[0].startTime; setTimeout(() => r([Math.round(performance.now() - f), document.querySelector('.sol-product-carousel__count-cur').textContent]), Math.max(0, f + 4670 - performance.now())) })"
+    },
+    {
+     "swipe": ".sol-product-carousel__viewport"
+    },
+    {
+     "eval": "new Promise((r) => { const f = performance.getEntriesByName('first-contentful-paint')[0].startTime; setTimeout(() => r([Math.round(performance.now() - f), document.querySelector('.sol-product-carousel__count-cur').textContent]), Math.max(0, f + 5860 - performance.now())) })"
+    },
+    {
+     "scrollTop": 264
+    },
+    {
+     "eval": "new Promise((r) => { const f = performance.getEntriesByName('first-contentful-paint')[0].startTime; setTimeout(() => r([Math.round(performance.now() - f), document.querySelector('.sol-product-carousel__count-cur').textContent]), Math.max(0, f + 6700 - performance.now())) })"
+    },
+    {
+     "scrollTop": 531
+    },
+    {
+     "eval": "new Promise((r) => { const f = performance.getEntriesByName('first-contentful-paint')[0].startTime; setTimeout(() => r([Math.round(performance.now() - f), document.querySelector('.sol-product-carousel__count-cur').textContent]), Math.max(0, f + 8200 - performance.now())) })"
+    },
+    {
+     "scrollTop": 1141
+    },
+    {
+     "eval": "new Promise((r) => { const f = performance.getEntriesByName('first-contentful-paint')[0].startTime; setTimeout(() => r([Math.round(performance.now() - f), document.querySelector('.sol-product-carousel__count-cur').textContent]), Math.max(0, f + 9400 - performance.now())) })"
+    },
+    {
+     "scrollTop": 1826
+    },
+    {
+     "eval": "new Promise((r) => { const f = performance.getEntriesByName('first-contentful-paint')[0].startTime; setTimeout(() => r([Math.round(performance.now() - f), document.querySelector('.sol-product-carousel__count-cur').textContent]), Math.max(0, f + 10750 - performance.now())) })"
+    },
+    {
+     "scrollTop": 99999
+    },
+    {
+     "eval": "new Promise((r) => { const f = performance.getEntriesByName('first-contentful-paint')[0].startTime; setTimeout(() => r([Math.round(performance.now() - f), document.querySelector('.sol-product-carousel__count-cur').textContent]), Math.max(0, f + 11150 - performance.now())) })"
+    },
+    {
+     "scrollTop": 0
+    },
+    {
+     "eval": "new Promise((r) => { const f = performance.getEntriesByName('first-contentful-paint')[0].startTime; setTimeout(() => r([Math.round(performance.now() - f), document.querySelector('.sol-product-carousel__count-cur').textContent]), Math.max(0, f + 11600 - performance.now())) })"
+    },
+    {
+     "eval": "document.querySelector('.sol-product-carousel__count-cur').textContent"
+    }
+   ],
+   "settle": 250,
+   "regions": {
+    "title": [
+     0,
+     24,
+     360,
+     80.25
+    ],
+    "subtabs": [
+     0,
+     80.25,
+     360,
+     134.75
+    ],
+    "tiles": [
+     0,
+     134.75,
+     360,
+     237.4
+    ],
+    "banner-text": [
+     0,
+     237.4,
+     224,
+     424
+    ],
+    "banner-ctrl": [
+     215,
+     420,
+     360,
+     452
+    ],
+    "head": [
+     0,
+     470,
+     360,
+     532
+    ],
+    "cta": [
+     0,
+     532,
+     360,
+     640
+    ],
+    "row1": [
+     0,
+     640,
+     360,
+     676
+    ]
+   },
+   "loadWait": 0
+  }
+ ]
+}
