@@ -1,23 +1,15 @@
-/* SolProductSection — 상품 탭(모든상품) 공용 섹션 블록(헤더 + 선택적 CTA 카드 + items 행 리스트).
-   바깥 카드 틀(마진/배경/둥근모서리)은 스스로 칠하지 않는다 — 탭마다 다르게 나타나 각 화면이 직접 입힌다
-   (SolProductSection.tsx 머리 주석 "스코프 결정" 참고). 아래 수치는 전부 영상 post-input-seek 프레임
-   (576x1280 물리 = 논리 360x800 의 1.6배) PIL 실측 또는 그 실측에 가장 가까운 기존 프로젝트 스케일 재사용.
+/* SolProductSection — 상품 탭(모든상품 메가메뉴) 9개 화면 공용 섹션 블록. 스타일은 두 벌이다.
 
-   - 섹션 제목: 영상 72.0초 "특화 ZONE" 글자잉크 세로범위 22px 물리(≈13.75 논리) — 기존 "카드 제목" 스케일
-     19px(SolFinanceBank/Card 의 __card-title 과 동일)과 가장 가깝게 맞아떨어져 그대로 재사용.
-   - 카운트: 82.3초 "입출금 14" 프레임 실측 — 숫자가 배지/알약이 아니라 제목 바로 뒤 일반 텍스트로, 색만
-     파랑 (78,123,249)≈#4e7bf9 로 다르다(추측 금지, 직접 샘플링). --sol-accent(#4c8dff)와 비슷하지만
-     소폭 달라(SolFinanceSubTabs 가 비슷한 이유로 지역 변수를 둔 것과 같은 원칙) 지역 변수로 둔다.
-   - CTA 카드: 82.3초("우리아이 통장 만들기") 실측 배경 (26,31,51)≈#1a1f33 — 기존 전역 토큰
-     --sol-panel-bg(#1e2332, 입력창/박스 바탕)와 사실상 같은 값이라 그대로 재사용(새 토큰 안 만듦).
-     테두리 선(stroke)은 없음(실측: 카드 가장자리에 배경과 다른 테두리 색 없이 바로 전환) — "강조 테두리"는
-     리스트와 분리된 별도 채움 카드 자체로 구현, 리스트 1번 항목처럼 안 보이게 margin-bottom 으로 분리.
-   - items 아이콘 타일: 44x44, 라운드 12px — 기존 SolFinanceBankAccount 의 44px 타일 컨벤션 재사용.
-     타일 배경은 SolProductChipRow 의 비활성 칩과 같은 톤(#171c29)으로 통일(이 메가메뉴 전용 "짙은 틸" 어휘).
-   - 뱃지(badge): 84.0초 "추천" 뱃지 실측 배경 (81,34,43)≈#512231(짙은 와인), 흰 글자 — 계약상 배지는
-     문자열 하나뿐이라(색상 variant 없음) 이 한 가지 톤을 전부에 적용.
-   - 항목 사이 구분선 없음(실측: 특화 ZONE·입출금14 목록 모두 줄 사이는 여백뿐, 선 없음) — 기존 "은행 추천
-     서비스" 그리드와 같은 무구분선 리스트 관례. */
+   1) v1 (레거시 경로 — look 없이 부른 호출, 지금 9개 탭): 바로 아래 ".sol-product-section …" 규칙들(첫 줄부터
+      "v2" 구분선 전까지). 예전 마크업·수치 그대로이며 이번 v2 작업에서 한 글자도 바꾸지 않았다(9개 경로 기준
+      스크린샷과 픽셀 동일). 바깥 틀(배경·둥근 모서리)은 각 탭 화면이 입힌다. 이 블록의 수치 근거는 v1 당시 기록
+      그대로: 제목 19px/700(72.0초 '특화 ZONE' 잉크 높이 ≈13.75 → 기존 카드 제목 스케일 재사용), 카운트 파랑
+      (78,123,249)≈#4e7bf9(82.3초 '입출금 14'), CTA 카드 배경 = --sol-panel-bg(82.3초 실측 (26,31,51) 과 사실상 같음),
+      아이콘 타일 44/r12 + #171c29(칩 비활성 톤), 뱃지 (81,34,43)≈#512231(84.0초 '추천'), 행 사이 구분선 없음.
+
+   2) v2 (look='list' | 'discover'): "v2" 구분선 아래 규칙 전부. 모두 .sol-product-section--v2 / --list / --discover
+      또는 v2 전용 클래스 아래에서만 걸린다 → v1 에 영향 없음. 수치 근거는 영상 mm10 프레임(576x1280 = 논리 360x800 의
+      1.6배) 잉크 실측, 규칙마다 "프레임 초: 값" 주석. 앱 글꼴 ≠ Pretendard 라 글자 크기는 잉크 폭 맞춤(소수 px). */
 .sol-product-section {
   --sol-product-accent: #4e7bf9;
   --sol-product-tile-bg: #171c29;
@@ -142,4 +134,992 @@
   width: 18px;
   height: 18px;
   color: var(--sol-label);
+}
+
+/* ═════════════════════════════════════ v2 (look='list' | 'discover') ═════════════════════════════════════ */
+
+/* 라틴·숫자 글꼴: v2 의 이름·제목·카운트·CTA 제목·띠 제목·순위 숫자·부제는 var(--sol-product-font)(src/SolProductFont.css —
+   라틴 A-Z a-z·숫자 0-9 만 굵기·크기 보정한 Pretendard 별칭, 한글·괄호·기호는 그대로). TSX 가 v2 에서 쓰려고 import 한다;
+   v1 규칙(위)은 이 변수를 쓰지 않는다. 근거·수치는 그 파일 머리 주석('SOL LINK 신한카드 Point Plan 체크' 123.3초 한 줄 등). */
+
+/* 괄호 폭: 600 글의 '(' ')' 는 TSX 가 SolProductFont.css 의 보조 클래스 span(sol-product-font__po / __pc)으로 감싼다 —
+   수치와 근거는 그 파일(19.35px 제목 '증권계좌(신한)' 88.4초 잉크 52.38~162.41 ⇔ 52.53~162.00 로 확인). */
+
+/* 전폭 섹션: 위 여백 = 띠 아래 → 제목 잉크 윗변 42.1 (92.0초 사업자: 띠 278.4~289.1, 제목 잉크 331.2) */
+.sol-product-section--list {
+  padding-top: 37px;
+}
+
+.sol-product-section--list.sol-product-section--sep {
+  padding-top: 0;
+}
+
+/* 탭 맨 위 배너(캐러셀) 바로 뒤 첫 섹션(afterBanner): 배너 밑변(밝기 반값) → 제목 첫 글자 잉크 윗변 34.89 (82.3초 '입출금') ·
+   34.92 (100.0초 '적금') · 34.58 (114.0초 카드 '신용') · 34.91 (135.0초 대출 '갈아타기') · 34.84 (160.0초 외환 '입출금') · 34.99 (176.0초
+   '펀드') · 34.84 (187.5초 '개인형 IRP') · 35.61 (192.5초 '보장') — 평균 34.95; 위 여백 37 이면 이 PC 42.51 → 29.6 에서 34.51
+   (높이 223.75 배너 하네스 — 글자 세로 위치가 1 단위로 붙어 29.8 이면 35.51) */
+.sol-product-section--list.sol-product-section--after-banner {
+  padding-top: 29.6px;
+}
+
+/* 섹션 사이 띠: 10px (23,32,46)=#17202e 전폭 (92.0초 278.4~289.1, 88.4초 438.75~448.4, 178.0초 520.9~531.2 — 세 프레임 중앙값 동일) */
+.sol-product-section__sep {
+  height: 10px;
+  margin-bottom: 37px;
+  background: #17202e;
+}
+
+/* 꼬리 여백: 마지막 행 잉크 밑 → 다음 띠 48.1~48.8 (90.0초 CMA, 138.5초 대출, 166.0·167.0초 외환 금리 줄, 180.4초 ISA);
+   (90.8·92.0초 '증권계좌(기타)', 182.8초 'KRX 금' 끝은 +20.3~21.2 — 그 항목에 blankLines: 1).
+   더보기/접기 버튼이나 띠 CTA 로 끝나면 꼬리 여백 0 — 버튼은 아래 여백을 스스로 가지고(88.4·123.3초 접기 잉크 밑 → 띠
+   48.75), 띠 밑은 다음 섹션 위 여백 37 이 그대로 맞는다(띠 밑 → 다음 제목 잉크 42.75 123.3초 · 41.98 197.0초 · 43.57 190.2초 'DC'; 이 PC 렌더 +0.25 · +0.54 · +0.81) */
+.sol-product-section--list.sol-product-section--end-list {
+  padding-bottom: 27.8px;
+}
+
+/* CTA 박스로 끝나는 섹션: 박스 밑 → 다음 띠 40.0~40.6 (135.8·136.2초 대출 '갈아타기') */
+.sol-product-section--list.sol-product-section--end-box {
+  padding-bottom: 40.3px;
+}
+
+/* 화살표 리스트 끝: 마지막 부제 잉크 밑 → 다음 띠 43.67 (179.2초 '채권형신탁' 393.74 → 437.41; 22.6 일 때 이 PC 렌더 42.5) */
+.sol-product-section--list.sol-product-section--end-tight {
+  padding-bottom: 23.75px;
+}
+
+/* ───────── 헤더 ───────── */
+/* 글리프 26 상자 x 19.2~45.2 → 제목 x=52 (82.3·114.5·136.7초 글리프 잉크 19.4~45.0, 제목 잉크 52.5); 오른쪽 끝 344 (176.5초 알약 오른쪽 테두리 344.4) */
+.sol-product-section--v2 .sol-product-section__head {
+  display: flex;
+  align-items: center;
+  gap: 6.8px;
+  min-height: 28px;
+  padding: 0 16px 0 19.2px;
+}
+
+.sol-product-section__lead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+}
+
+.sol-product-section__lead > svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+
+/* 크롭 그림(<img src={artSrc(…)}>): 칸 26x26 그대로 (영상 576x1280 의 41.6x41.6 px 박스 hq 업스케일을 줄여 그림) */
+.sol-product-section__lead > img {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+/* 제목 19.35px/600 #e4e5ec (82.3초 '입출금' 잉크 폭 49.4 맞춤, 색 실측); 라틴·숫자·괄호는 별칭 글꼴(위) */
+.sol-product-section--v2 .sol-product-section__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--sol-product-font);
+  font-size: 19.35px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #e4e5ec;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 카운트: 파랑 ≈#4f7bfe, 숫자 19.5px — 별칭 글꼴 숫자(600 요청 → SolProductFont.css 의 wght 520 · 98%) (82.3초 '14' 잉크 높이 15.0).
+   제목 끝 → 숫자 잉크 간격(반값 경계, 프레임 ⇔ 렌더 — 숫자 간격 표 TRACK_* 적용 뒤): '14' 7.38 ⇔ 7.14 (82.3초), '15' 7.42 ⇔ 7.13
+   (100.0초), '3' 6.81 ⇔ 6.58 (85.0초 '증권계좌(신한) 3'), '1' 8.52 ⇔ 8.09 (89.8초 '증권계좌(기타) 1'), '3' 6.06 ⇔ 5.39 (166.0초 '예금 3');
+   숫자 오른끝 '14' 128.66 ⇔ 128.99, '15' 110.94 ⇔ 111.35 */
+.sol-product-section--v2 .sol-product-section__count {
+  font-size: 19.5px;
+  color: #4f7bfe;
+}
+
+/* 트레일링: 알약 사이 8.75 (176.5초 246.9 → 255.9) */
+.sol-product-section__trail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8.75px;
+}
+
+/* 헤더 안 알약은 헤더 높이를 늘리지 않고(바깥 여백 상자 28 = 32.2 − 1.1 − 3.1), 제목 잉크 중심보다 1.0 아래:
+   제목 잉크 윗변 → 박스 위 41.88 (177.3초 '펀드 3') · 41.9 (178.8초 '신탁 4') = 알약 없는 헤더 41.85 (135.8초),
+   알약 중심 − 제목 잉크 중심 +0.95 (177.3초) / +0.9 (178.8초) */
+.sol-product-section__head .sol-product-section__pill {
+  margin: -1.1px 0 -3.1px;
+}
+
+/* ───────── CTA 박스 ───────── */
+/* 박스 x 15.7~344.3, 배경 (26,31,51)≈#1a1f33, 모서리 r≈15 (23~24 물리), 위 6.3 / 아래 5.5 안쪽
+   (100.0·136.7·181.8초: 박스 위 → 첫 구분선 86.2~86.7, 마지막 구분선 → 박스 밑 85.6~85.75, 행 80.1);
+   제목 잉크 윗변 → 박스 위 41.4~42.2 (100.0·82.3초). 박스를 연달아 둔 장면은 영상에 없다(두 번째 박스도 위 18.3) */
+.sol-product-section__ctabox {
+  display: flex;
+  flex-direction: column;
+  margin: 18.3px 15.7px 0;
+  padding: 6.3px 0 5.5px;
+  border-radius: 15px;
+  background: #1a1f33;
+}
+
+/* 행: 최소 높이 80.1 (181.8초 3행 박스 254.1 = 3x80.1 + 2 + 11.8), 아이콘 44 상자 x 38.3~82.3, 글자 x≈92 */
+.sol-product-section__ctarow {
+  display: flex;
+  align-items: center;
+  gap: 9.7px;
+  min-height: 80.1px;
+  padding: 17.8px 20px 15.4px 22.6px; /* 글 덩어리가 가운데보다 1.2 아래 (82.3초 제목 잉크 = 박스 위 +27.3, 부제 잉크 밑 = 박스 밑 −25.5) */
+}
+
+.sol-product-section__ctaicon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.sol-product-section__ctaicon > svg {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+
+/* 크롭 그림: 높이 44 (영상 70.4 px) 고정, 너비는 크롭 비율대로 — 칸 가운데(x 60.3)에 그리고 칸보다 넓으면 좌우로 넘친다
+   (줄이지 않음; 글 자리 x≈92 는 칸 44 그대로 — 넓은 그림도 글을 밀지 않는다: 정지 프레임 179.2·180.0초 'ISA알아보기' 제목 잉크 왼끝
+   93.12 = 다른 CTA 92.5 와 같은 자리). 'ISA알아보기' 돋보기 잉크는 정지 프레임 179.2·180.0초 x 40.62~80.00 — 칸 38.3~82.3 안이라
+   44x44 (70.4x70.4 px) 크롭으로 된다(180.0초 크롭 → 렌더 잉크 40.5~80.0). 179.6초 잉크 46.25~83.75 는 행 내용(그림·글) 전체가
+   3.75 오른쪽으로 밀린 움직임 프레임(제목 왼끝 96.88)이라 칸 밖 넘침이 아니다 */
+.sol-product-section__ctaicon > img {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: none;
+  height: 44px;
+}
+
+.sol-product-section__ctatext {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 제목 17.25px/600 #e4e5ec (89.2초 잉크 폭 맞춤), 제목 잉크 윗변 → 부제 잉크 윗변 25.0 (82.3·100.0초);
+   굵기 600: 획 두께 세로/가로 영상 1.89~1.93 / 1.50 (83.5·100.0·135.8초) vs 600 1.85~1.94 / 1.49~1.55, 500 1.60~1.65 / 1.28~1.31 */
+.sol-product-section__ctatitle {
+  font-family: var(--sol-product-font);
+  font-size: 17.25px;
+  font-weight: 600;
+  line-height: 25px;
+  color: #e4e5ec;
+}
+
+/* 부제 12.8px #838a9e, 줄 간격 20.6 (82.3초 610.6 → 631.2) */
+.sol-product-section__ctasub {
+  font-family: var(--sol-product-font);
+  font-size: 12.8px;
+  font-weight: 400;
+  line-height: 20.6px;
+  color: #838a9e;
+  white-space: pre-line;
+}
+
+/* 행 구분선 1px (55,60,80)≈#373c50, 박스 안 좌우 19.9 인셋 (100.0초 x 35.6~324.4) */
+.sol-product-section__ctadiv {
+  display: block;
+  height: 1px;
+  margin: 0 19.9px;
+  background: #373c50;
+}
+
+/* ───────── 띠형 CTA ───────── */
+/* 전폭 띠 (15,23,39)=#0f1727, 높이 120, 글자 x 23.5 — 세 띠 모두 120: 카드 123.3초 218.52~338.59 (120.07, 제목 1줄),
+   보험 196.8·196.9·197.1초 119.8~120.07, 퇴직연금 189.5·190.2초 120.2~120.4 (제목 2줄). 189.8~190.0초의 122.4~122.8 은 끝 스크롤
+   늘어남(stretch) 프레임이다(같은 프레임의 라벨 → 띠 거리도 정지 프레임보다 1.6~1.9 길다) → 버림.
+   내용은 세로 가운데보다 0.9 아래(위 안쪽 1.8): 띠 윗변 → 제목 잉크 윗변 40.89 (123.3초) · 28.18 (189.5초) · 27.33 (197.0초),
+   링크 잉크 밑 → 띠 밑변 38.80 · 26.46 · 26.68 (가운데 정렬만 하면 제목이 0.8~1.4 위).
+   위 간격 0 = 더보기/접기 버튼 바로 뒤(버튼 아래 여백 몫); 리스트 바로 뒤는 아래 두 규칙.
+   리스트 앞이나 다른 블록 뒤의 띠는 영상에 없다(0 그대로).
+   글 칸은 그림 칸 바로 앞까지(사이 간격 없음): 세 띠 모두 글 잉크 끝 → 그림 잉크 66.2 · 73.7 · 98.1 (197.0 · 123.3 · 189.5초)로
+   떨어져 있어 앱의 글-그림 최소 간격은 실측할 수 없다 → 지어낸 간격을 두지 않는다 */
+.sol-product-section__band {
+  display: flex;
+  align-items: center;
+  min-height: 120px;
+  padding: 1.8px 34.6px 0 23.5px;
+  background: #0f1727;
+}
+
+/* 화살표 목록 바로 뒤: 마지막 행('골프') 이름 잉크 윗변 → 띠 윗변 59.37 · 59.37 · 59.69 · 59.47 (보험 196.8·196.9·197.0·197.1초) */
+.sol-product-section__band--after-tight {
+  margin-top: 24px;
+}
+
+/* 간격 목록 바로 뒤: 마지막 부제 잉크 밑 → 띠 윗변 48.29 (189.0초 정지 프레임 퇴직연금 '신한투자증권' 행 587.84 → 636.13) ·
+   48.14 (189.5초) · 48.31 (190.2초) (189.9·190.0초의 49.07 은 늘어남 프레임) */
+.sol-product-section__band--after-spaced {
+  margin-top: 27.5px;
+}
+
+.sol-product-section__band-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 제목 17.3px/600 #e4e5ed, 2줄 간격 25.7 (잉크 윗변 189.5초 375.68 → 401.17 = 25.49 · 197.0초 525.66 → 551.31 = 25.65,
+   잉크 밑 189.5초 26.0), '\n' 강제 줄바꿈 (189.5초 'IRP · DC 계좌로' / '매수 가능한 모든 상품');
+   굵기 600: 획 두께 영상 1.91~1.92 / 1.51 (out_0016·123.3초) vs 600 1.88~1.93 / 1.55, 500 1.62~1.65 / 1.39 */
+.sol-product-section__band-title {
+  margin: 0;
+  font-family: var(--sol-product-font);
+  font-size: 17.3px;
+  font-weight: 600;
+  line-height: 25.7px;
+  color: #e4e5ed;
+  white-space: pre-line;
+}
+
+/* 링크 버튼 13px #557bf1 + '>' (123.3초 '카드사별 카드 비교' 잉크 95.6);
+   제목 마지막 줄 잉크 윗변 → 링크 잉크 윗변 29.06 (123.3초 259.41 → 288.47) · 28.89 (189.5초 401.17 → 430.06) · 28.96 (197.0초
+   551.31 → 580.27); 굵기 600: 획 두께 영상 1.40 / 1.12 (123.3초) vs 600 1.38 / 1.14, 500 1.21 / 1.02.
+   글자 잉크 끝 → 화살표 잉크 6.91 · 6.39 · 7.12 (123.3·190.2·197.0초) — 간격 6.05 에서 이 PC 렌더 7.13 · 6.97 · 7.63 (화살표 잉크 왼끝 +0.54 · +0.81 · +0.08; 5.45 였을 땐 −0.46 · −0.19 · −0.92 — 2배 화면 0.5 단위로 붙음) */
+.sol-product-section__band-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.05px;
+  margin-top: 4.85px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #557bf1;
+  cursor: default;
+}
+
+/* '>' 잉크 4.20x8.05 · 4.96x8.85 · 4.39x8.05 (123.3·190.2·197.0초 반값 경계) → 꺾은선 3.4x7.16 + 획 1.3 = 잉크 ≈4.5x8.3;
+   화살표 잉크 중심 − 글자(한글) 잉크 중심 −0.36 · −0.47 · −0.17 → 가운데 정렬보다 1.15 위 (가운데 정렬 때 이 PC +1.16 · +0.16 · +1.16) */
+.sol-product-section__band-link-chev {
+  position: relative;
+  top: -1.15px;
+  width: 5px;
+  height: 9px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 그림 자리 64x64, 오른쪽 끝 ≈325 (out_0016 그림 잉크 265.6~320.6, 123.3초 267.5~321.2) */
+.sol-product-section__band-art {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+}
+
+.sol-product-section__band-art > svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+/* 크롭 그림: 칸 64x64 (영상 102.4x102.4 px 박스, 123.3초 그림 잉크 267.5~321.2 를 담는 자리) */
+.sol-product-section__band-art > img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+/* ───────── 툴바 (저축 정렬) ───────── */
+/* CTA 박스 밑 → 정렬 잉크 윗변 29.86, 정렬 잉크 밑 → 첫 행 이름 잉크 37.56 (100.0초 박스 424.69, 정렬 454.55~467.86, 이름 505.42) */
+.sol-product-section__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 22px;
+  margin-top: 25.8px;
+  /* 오른쪽 22.7: 화살표 잉크 오른끝 337.3 (101.0초·100.0초 337.30~337.33) */
+  padding: 0 22.7px 0 20px;
+}
+
+/* 정렬 버튼 15px/600 #d3d5e1 + 아래 화살표 잉크 8.0x4.7, 글자 잉크 끝 → 화살표 잉크 6.9
+   (101.0초 글자 284.56~322.39 · 화살표 329.30~337.33 / y 215.17~219.88; 100.0초 329.33~337.30) → 간격 6 (글자 오른쪽 여백 0.94 포함);
+   굵기 600: '추천순' 획 두께 영상 1.60 / 1.23 vs 600 1.57 / 1.32, 500 1.37 / 1.10 */
+.sol-product-section__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #d3d5e1;
+  cursor: default;
+}
+
+/* 상자 = 잉크 8.0x4.7 (101.0초): 꺾은선 (0.65,0.65)-(4,4.05)-(7.35,0.65), 획 1.3 */
+.sol-product-section__sort-chev {
+  width: 8px;
+  height: 4.7px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ───────── 헤더 표시용 조각(누를 수 없는 버튼) ───────── */
+/* 투자 헤더 알약: 바깥 높이 32.2 (177.3초 288.14~320.36), 폭 102.7 '자주하는 질문' · 88.2 '시작가이드' (좌우 여백 15.35 → 102.9 · 87.9),
+   테두리 1px ≈#363b4e, 글자 12.9px/600 #e1e3ea (176.5초);
+   굵기 600: 획 두께 영상 1.47~1.48 / 1.16~1.22 (177.3초) vs 600 1.46~1.48 / 1.18, 500 1.25~1.27 / 1.06;
+   글자 세로: 글자 잉크 중심 − 테두리 중심 +0.21 · +0.22 (177.3초 두 알약) — 가운데 정렬(위 안쪽 0)이면 이 PC −1.16 → 위 안쪽 2.75
+   (가운데가 1.375 내려감) → −0.16 */
+.sol-product-section__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32.2px;
+  padding: 2.75px 15.35px 0;
+  border: 1px solid #363b4e;
+  border-radius: 999px;
+  font-size: 12.9px;
+  font-weight: 600;
+  line-height: 1;
+  color: #e1e3ea;
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* 카드 헤더 필터 버튼 24 상자 (114.5초 잉크 x 323.1~341.2) */
+.sol-product-section__filter-btn {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  cursor: default;
+}
+
+/* 필터 아이콘: 선 2줄 + 고리, 거의 흰색 (249,248,255) (114.5초) */
+.sol-product-section__filter {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #f9f8ff;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+/* ───────── 그룹(서브헤딩) ───────── */
+/* 그룹도 섹션처럼 세로 플렉스 — 그룹 안 더보기/접기 버튼이 섹션 것과 같이 가운데 (84.5·88.4초 버튼 묶음 중심 179.05) */
+.sol-product-section--v2 .sol-product-section__group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 라벨 x=20, 12.85px/600 #848a9c (88.4·89.2초 '신한은행'); 위 여백 26: CTA 박스 밑 → 라벨 잉크 윗변 28.7 (89.2초)·29.3 (179.6초),
+   그룹 구분선 → 라벨 잉크 윗변 30.0 (89.2·179.6초); 굵기 600: 획 두께 영상 1.41 / 1.13~1.15 vs 600 1.41~1.42 / 1.15, 500 1.21 / 1.02~1.05 */
+.sol-product-section__group-label {
+  margin: 26px 0 0;
+  padding: 0 20px;
+  font-size: 12.85px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #848a9c;
+}
+
+/* 그룹 구분선 1px ≈#1c2130, x 19.7~340.3 (89.2초); 마지막 부제 잉크 밑 → 구분선 27.5 (89.2초) */
+.sol-product-section__group-divider {
+  height: 1px;
+  margin: 7.5px 19.7px 0;
+  background: #1c2130;
+}
+
+/* 화살표 리스트 뒤 구분선은 4.6 더 붙는다: 마지막 부제 잉크 밑 → 구분선 24.4 (179.6초 '신탁형ISA') */
+.sol-product-section__group--tight + .sol-product-section__group > .sol-product-section__group-divider,
+.sol-product-section__list--tight + .sol-product-section__group > .sol-product-section__group-divider {
+  margin-top: 2.9px;
+}
+
+/* 헤더 바로 밑 첫 라벨: 제목 잉크 윗변 → 라벨 잉크 윗변 59.4 (90.8초 '증권계좌(기타)' → '신한은행') */
+.sol-product-section__head + .sol-product-section__group > .sol-product-section__group-label:first-child {
+  margin-top: 32.9px;
+}
+
+/* ───────── 행 리스트 ───────── */
+/* 헤더 밑 17: 제목 잉크 윗변 → 첫 이름 잉크 윗변 60.5~61.3 (90.8초 '사업자');
+   그룹 라벨 밑도 17: 라벨 잉크 윗변 → 첫 이름 잉크 윗변 51.9 (89.2초)·52.5 (90.8초) */
+.sol-product-section--v2 .sol-product-section__list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 17px;
+}
+
+/* 정렬 줄 밑: 정렬 잉크 밑 → 첫 이름 잉크 37.56 (100.0초) */
+.sol-product-section--v2 .sol-product-section__toolbar + .sol-product-section__list {
+  margin-top: 12.6px;
+}
+
+/* CTA 박스 밑 12.5: 박스 밑 → 첫 이름 잉크 윗변 32.5 (83.0·83.5초 입출금, 167.0초 외환) */
+.sol-product-section--v2 .sol-product-section__ctabox + .sol-product-section__list {
+  margin-top: 12.5px;
+}
+
+/* 화살표 리스트는 박스 밑 10: 박스 밑 → 첫 이름 잉크 윗변 30.0 (177.3·178.0초 펀드, 196.5·197.7초 보험) */
+.sol-product-section--v2 .sol-product-section__ctabox + .sol-product-section__list--tight {
+  margin-top: 10px;
+}
+
+/* 화살표 리스트 라벨 밑 14.4: 라벨 잉크 윗변 → 첫 이름 잉크 윗변 49.4 (179.6초 ISA '신한은행' → '일임형ISA') */
+.sol-product-section--v2 .sol-product-section__group-label + .sol-product-section__list--tight {
+  margin-top: 14.4px;
+}
+
+/* 행 사이 8.0: 이름+부제 행 간격 86.7 = 78.7 + 8.0 (84.5초 부제 잉크 윗변 220.0 → 566.9 / 4),
+   금리 행 114.6 = 106.8 + 7.8 (101.0·102.0초 저축) · 115.0 (152.3초 대출) */
+.sol-product-section__list--spaced {
+  gap: 8px;
+}
+
+.sol-product-section__more-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 행: 위아래 16.3 → 이름만 57.65 (196.5초 보험 행 간격), 이름+부제 78.7 (86.9초 펼친 행 간격) */
+.sol-product-section--v2 .sol-product-section__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16.3px 20px;
+}
+
+/* 카드 실물 자리 행: 판 82 + 위 13.1 + 아래 11.1 = 106.2 (121.0초 펼친 판 간격 106.2~106.3);
+   위가 1 더 큼: 헤더 → 첫 판 윗변이 대칭 12.1 일 때보다 0.95 아래 (114.5초), 마지막 판 밑 → '더보기' 잉크 윗변 41.3 (116.8초);
+   판 → 글 12.4: 판 오른변 71.8 (116.8초) → 이름 잉크 84.39~84.55 (116.1·119.0·123.3초); 12.0 일 때 이 PC 줄 첫 잉크 왼끝 이름 −0.31
+   (116.1~130.1초 중앙값) · 부제 −0.51 → +0.4: 이름 72줄 +0.17 · 부제 66줄 −0.01 */
+.sol-product-section--v2 .sol-product-section__item--plate {
+  gap: 12.4px;
+  padding: 13.1px 20px 11.1px 19.8px;
+}
+
+/* 맨 아이콘 24 상자: 이름 줄(25) 세로 가운데, x 20~44 (84.5·196.5초 아이콘 잉크 중심 x 31.85) */
+.sol-product-section__item-icon--bare {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 25px;
+}
+
+.sol-product-section__item-icon--bare > svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+/* 크롭 그림: 24x24 (영상 38.4x38.4 px 박스 — 84.5·196.5초 잉크 중심 x 31.85 가 칸 가운데) */
+.sol-product-section__item-icon--bare > img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* 타일 48, r14.4, #171c29, 글자 윗줄에 맞춤 (72.0초 타일 31.6~79.4 x 365.0~412.5, 이름 잉크 윗변 +5.0~5.7) */
+.sol-product-section__item-icon--tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14.4px;
+  background: #171c29;
+}
+
+.sol-product-section__item-icon--tile > svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+/* 크롭 그림: 48 타일 전체를 채운다 — 타일 바탕·모서리까지 영상 그대로(영상 76.8x76.8 px 박스 = 타일 자리). 타일 안 그림 잉크가
+   가운데 30 칸을 넘는 타일이 있다(79.0초 '계좌신규서비스' NEW 잉크 x 38.12~73.75 = 칸 41~71 밖 2.9 · 2.8, 'Eats More 포인트 재테크'
+   2.5 · 3.2, '주식 정기투자 자문서비스' 위 2.6, 74.5초 판 타일 '여행 테마 주식' 오른쪽 3.35) — 30 칸 크롭이면 잘려서 타일 전체로
+   받는다. 타일 자리(반값 경계) 72.0·79.0초 x 31.6~79.9 · 판 74.5초 x 47.6~95.8, 크기 48.0±0.2 — 그 자리 48x48 크롭 11개를 넣은 렌더
+   = 프레임과 같은 자리·모양(남는 차는 0.2 미만 소수 자리 리샘플 가장자리). CSS 바탕(#171c29 · 판 #262f3b)은 그림이 없을 때 몫 */
+.sol-product-section__item-icon--tile > img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* 카드 실물 자리 52x82, r2 (116.8초 x 19.8~71.8, 높이 81.9~83.1) — 칸은 투명(페이지 바탕): 그림이 영상에 없던 카드 14개는
+   빈 칸 그대로 (118.0·119.0·119.5·124.6·126.0·127.7·128.3·129.3초: 판 자리 = (10,15,28), 글은 같은 x 84.4·간격 106.25) */
+.sol-product-section__item-icon--plate {
+  flex: none;
+  display: block;
+  width: 52px;
+  height: 82px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sol-product-section__item-icon--plate > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 카드 앞면 크롭: 칸 52x82 를 꽉 채움 (영상 83.2x131.2 px 박스, 116.8초 x 19.8~71.8; 모서리 r2 는 칸이 자름) */
+.sol-product-section__item-icon--plate > img {
+  object-fit: cover;
+}
+
+.sol-product-section__item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 음절 단위 줄바꿈 (75.5초 '신한EZ손해보험 신한SOL처음해외여' / '행보험': 어절 안에서 끊음) */
+.sol-product-section__item--wrap-char .sol-product-section__item-main {
+  word-break: normal;
+}
+
+/* 이름 17.25px/600 #e4e5ec, '\n' 강제 줄바꿈, 라틴·숫자는 별칭 글꼴(600 요청 → SolProductFont.css: 글자·숫자
+   wght 520 · 98%, 소문자 s 는 470 · 94%), 괄호는 그 파일의 보조 칸
+   ('SOL LINK 신한카드 Point Plan 체크' 123.3초 한 줄 84.5~334.7 ⇔ 이 값 한 줄 폭 253.3 / 600 이면 255.7 로 '체크' 가 넘어감);
+   줄 간격 24: 두 줄 이름의 같은 글자 '카드' 잉크 윗변 445.02 → 469.02 (121.5·121.6초 '…(서울시 다둥이' / '행복카드)'),
+   584.40 → 608.30 (128.0초 '…체크 서울시' / '다둥이 행복카드'), 75.5초 발견 '…처음해외여' / '행보험' 의 '보험' 561.57 → 585.65;
+   한 줄 이름 칸은 25 그대로(위아래 0.5 — 행 높이 78.7 · 86.7 실측이 이 칸 기준);
+   굵기 600: 한글 이름 획 두께 세로/가로 영상 1.91~1.92 / 1.48~1.51 (84.5초 3행) vs 600 1.91 / 1.50~1.55, 500 1.63~1.64 / 1.29~1.31 */
+.sol-product-section__item-name {
+  padding: 0.5px 0;
+  font-family: var(--sol-product-font);
+  font-size: 17.25px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #e4e5ec;
+  white-space: pre-line;
+}
+
+/* 이름 앞 파란 접두어 (79,123,252) (75.5초 '신한카드' · '신한EZ손해보험') */
+.sol-product-section__item-accent {
+  color: #4f7bfe;
+}
+
+/* 부제 12.8px #81889a, 줄 간격 20.6 (72.0초 396.9 → 417.5); 글꼴 차이 보정으로 잉크만 1.45 내림 — 한글로 시작하는 이름의
+   잉크 윗변 → 부제 잉크 윗변: 영상 26.09~26.50 (84.5·87.6·116.1·119.0·123.3·126.1·129.3·147.4·148.1초 14행), 내림 1.0 일 때
+   이 PC 렌더가 행마다 0.34~0.62 짧았음(평균 0.45). 1.45 에서 카드 8행(116.1·119.0·123.3초) 차이 −0.37~+0.84(평균 +0.30;
+   2배 화면에서 글자 위치가 0.5 단위로 붙어 행마다 흔들림), 1.2 에서는 −1.12~+0.84 → 1.45 */
+.sol-product-section__item-sub {
+  position: relative;
+  top: 1.45px;
+  margin-top: 0.5px;
+  font-family: var(--sol-product-font);
+  font-size: 12.8px;
+  font-weight: 400;
+  line-height: 20.6px;
+  color: #81889a;
+  white-space: pre-line;
+}
+
+/* 부제 숫자 '1': 앱 '1' 은 좌우 여백이 넓다 — 114.5초 '…적립에 10%' '에' 잉크 끝 → '1' 잉크 5.0 (이 PC 4.0), '1' 잉크 끝 → '0' 3.1
+   (1.5) → 앞 +1.0 · 뒤 +0.7 (12.8px 의 0.078em · 0.055em). 첫 잉크 왼끝을 맞춘 줄 폭 차(이 PC − 영상): '1' 든 9줄 −2.57~−0.09 →
+   −1.01~+1.46 (114.5 '7만 5천P…10%' −2.57 → −1.01, 121.0 '15%' −2.20 → −0.40, 120.0 '대중교통 10%' −1.54 → +0.16, 126.1
+   '0.2~1%' −1.27 → +0.32, 119.0 '1마일' −0.86 → +0.71, 118.0 '1.5%' −0.09 → +1.46); '1' 없는 숫자 줄 −0.14~+1.76 · 한글만 3줄
+   +0.39~+1.32 와 같은 범위 (116.1·118.0·119.0·120.0·121.0·126.1·127.8초 22줄) */
+.sol-product-section__one {
+  margin: 0 0.055em 0 0.078em;
+}
+
+/* 한자(예: '한달愛(애)저금통' 의 '愛')는 Pretendard 에 없어 기기 대체 글꼴로 그려진다 — 글자 폭이 기기마다 달라 앱 폭으로 칸을 고정:
+   '달' 잉크 끝 → '(' 잉크 왼끝 영상 15.61 (86.9·87.6초) · 15.62 (78.0초 발견 순위) vs 이 PC 대체 글꼴 17.59 (줄 끝 +2.30 · +2.31 · +2.19)
+   → 칸 17.25 − 1.98 = 15.27 = 0.885em, 글자는 칸 가운데 → 줄 끝 +0.52 · +0.53 · +0.19 */
+.sol-product-section__han {
+  display: inline-block;
+  width: 0.885em;
+  text-align: center;
+}
+
+/* 줄바꿈 금지 묶음(TSX isGlued): 글자/숫자와 '(' · ')' 사이, 한자 칸 앞뒤 — 앱은 여기서 줄을 바꾸지 않는다(129.3·129.6초
+   '신한카드 SOL트래블 / 체크(ISIC국제학생증)': Chrome keep-all 은 '체크' 와 '(' 사이를 끊음). 글에는 아무것도 끼우지 않는다 */
+.sol-product-section__nobr {
+  white-space: nowrap;
+}
+
+/* 화살표 행의 부제: 이름+부제 행 80.2 (177.3초 539.4 → 619.4, 179.6초 395.6 → 475.6) vs 이름만 57.6 (196.5초) →
+   부제가 22.6 차지; 이름 잉크 윗변 → 부제 잉크 윗변 27.0 (179.6·178.0초, 맨 행은 26.4) */
+.sol-product-section--list .sol-product-section__item--chev .sol-product-section__item-sub {
+  margin-top: 1.1px;
+  margin-bottom: 0.9px;
+}
+
+/* 금리/기간·링크 줄 15.1px #4f7bfe, 줄 간격 23.8 (168.0초 금리 2줄 635.0 → 658.8, 136.7초 링크 591.2 → 615.0);
+   15.1 = 한글 단어 잉크 위치 맞춤: 166.9초 '가입기간 제한없음 가입금액 없음' 줄 끝 영상 194.17 vs 14.8px −4.73 / 15.1px −0.87,
+   166.9·168.0초 외환 5줄·101.8초 저축 3줄 끝 −1.17~+1.47 (숫자·물결은 아래 __num/__tilde 와 함께; 14.8px 였을 땐 −8.1~+3.3),
+   한글 잉크 높이 영상 13.27~13.52 vs 15.1px 13.3; 잉크만 1.8 내림 — 이름 잉크 윗변 → 금리 잉크 윗변 51.9
+   (100.0·102.0초 저축 4건, 137.5초 대출 51.2~52.4, 168.0초 외환), → 첫 링크 52.5 (137.5초);
+   굵기 475: 획 두께 영상 1.41 / 1.23 ('36개월 기준, 연' 100.0초) · 1.39 / 1.16 · 1.38 / 1.19 (136.7초 링크 2줄)
+   vs 475 1.44 / 1.28 · 1.41 / 1.16 · 1.39 / 1.16, 400 1.26 / 1.13~1.34, 500 1.46~1.47 / 1.22~1.30;
+   '\n' 강제 줄바꿈 (147.4초 '최대 보증보험 증권' / '발급 금액 범위내 연 5.29% ~ 6.6%', 148.1초 '…증권 발급' / '금액 범위내 …') */
+.sol-product-section__item-rate,
+.sol-product-section__item-link {
+  position: relative;
+  top: 1.8px;
+  margin-top: 4.3px;
+  font-size: 15.1px;
+  font-weight: 475;
+  line-height: 23.8px;
+  color: #4f7bfe;
+  white-space: pre-line;
+}
+
+/* 숫자: 앱은 고정폭 숫자 — 101.8초 '12개월 …' 줄과 '6개월 …' 줄의 마지막 '%' 무게중심 차 8.51 = 숫자 한 칸
+   (100.0~102.7초 숫자가 다른 9줄 끝이 모두 248.75). Pretendard 고정폭 숫자 15.1px: 475 = 9.43, 600 = 9.68 → 자간으로 8.51 */
+.sol-product-section__num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.92px;
+}
+
+.sol-product-section__item-rate b .sol-product-section__num,
+.sol-product-section__item-link b .sol-product-section__num {
+  letter-spacing: -1.17px;
+}
+
+/* 물결 '~': 앱 물결은 Pretendard 보다 넓고(잉크 8.03 vs 6.66) 앞이 좁다 — 101.8초 '2.50% ~ 8.00%' 앞 '%' 끝 → '~' 4.87
+   (Pretendard 6.34) → 앞 −1.47. 뒤: 물결 잉크 왼끝 → 다음 숫자 잉크 왼끝 영상 12.6 (149.6초 '5.26% ~ 6.3%' · '8.99% ~ 9.2%',
+   147.4초 '6.01% ~ 6.61%') vs 이 PC 11.5 (뒤 −1.31 일 때) → −0.2 (−1.31 은 아래 소수점 칸 차이를 물결에서 갚던 값) */
+.sol-product-section__tilde {
+  margin-left: -1.47px;
+  letter-spacing: -0.2px;
+}
+
+/* 숫자 사이 소수점: 앱 소수점 칸이 0.9 좁다 — 소수점을 지날 때마다 이 PC 글자가 영상보다 +0.8~+1.3 밀림(국지 이동량, 147.4·149.6·
+   137.5·140.5·152.3초 대출 16줄, 101.0·101.8초 저축 5줄); '7.' 은 1.6, '9.' 은 0.75 더 붙는다(147.4초 '7.19% ~ 9.2%' '7' 잉크 →
+   '1' 잉크 영상 11.2 vs 13.5, '9' → '2' 11.3 vs 13.5; 149.6초 '6.17% ~ 7.17%' 둘째 '7.' +2.4; '9.02% ~ 9.22%' '9.' +1.6 · +1.1).
+   줄 끝 차이(이 PC − 영상): 대출 16 · 저축 5줄 보정 전 +0.36~+3.01 → 후 −0.58~+0.17 ('7.19% ~ 9.2%' +3.01 → −0.15,
+   '9.02% ~ 9.22%' +2.13 → −0.19, '6.17% ~ 7.17%' +1.92 → −0.41); 대조 9줄(108.3초 지수연동 '2026.12.03 ~ 2026.12.15', 107.5초 예금 2,
+   166.9·168.0초 외환 5, 137.5초 링크) 후 −0.64~+1.73 (+1.39 · +1.73 은 라틴 'USD' 줄) */
+.sol-product-section__dot {
+  letter-spacing: -0.9px;
+}
+
+.sol-product-section__dot--after7 {
+  margin-left: -1.6px;
+}
+
+.sol-product-section__dot--after9 {
+  margin-left: -0.75px;
+}
+
+.sol-product-section__item-link + .sol-product-section__item-link {
+  margin-top: 0;
+}
+
+/* 링크 줄은 표시용 버튼(<button aria-disabled>, onClick 없음) — 버튼 기본값(가운데 정렬·손가락 커서)만 되돌려 span 때와 같은 자리
+   (137.5초 대출 '직장인, 공무원, 전문직 15개 상품' / '한도조회' 잉크 왼끝 x 52.6 · 줄 간격 23.8 그대로) */
+button.sol-product-section__item-link {
+  display: block;
+  text-align: left;
+  cursor: default;
+}
+
+/* 빈 줄 칸(높이는 TSX 가 줄 수 x 20.6 로 준다) */
+.sol-product-section__item-blank {
+  display: block;
+  flex: none;
+}
+
+/* 굵은 구간 600 (100.0초 '4.10%', 152.3초 '3천만원') */
+.sol-product-section__item-rate b {
+  font-weight: 600;
+}
+
+/* 뱃지 칸: 이름 줄 높이, 오른쪽 끝 340.6 (87.6초 340.55~340.74, 84.5초 340.6, 137.5초 340.0~340.6).
+   세로: 알약 중심 − 부제 잉크 윗변 −19.08 · −19.56 · −19.20 · −19.40 · −19.02 · −19.04 (84.5 추천 · 86.9 인기 · 87.6 전용 · 한정 ·
+   137.5 인기 · NEW, 평균 −19.22); 위 −1.6 일 때 이 PC −19.35~−20.60 (평균 −20.17) → 0.8 내림 → −18.60~−19.60.
+   이름 칸은 뱃지 칸 바로 앞까지(사이 간격 없음): 영상의 뱃지 행 6개는 모두 이름이 한 줄이고 뱃지까지 여유가 커서 앱의 이름-뱃지
+   최소 간격은 실측할 수 없다 → 지어낸 간격을 두지 않는다 */
+.sol-product-section__item-tags {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 25px;
+  margin: -0.8px -0.6px 0 0;
+}
+
+/* 알약 높이 22.77~23.14 / 폭 36.65~36.81 (두 글자 84.5·86.9·87.6·137.5초) · 41.59 (NEW 137.5초), 글자 11.75px/600 — 라틴은
+   별칭 글꼴(이름과 같은 var(--sol-product-font)): 'NEW' 알약 폭 Pretendard 43.98 → 42.98 (영상 41.59), 글자 잉크 25.85 → 24.88 (23.99).
+   글자 세로: 글자 잉크 윗변 − 알약 윗변 영상 6.79~6.87 (한글 5개), 글자 중심 − 알약 중심 +0.30~+0.85 — 가운데 정렬(위 안쪽 0)이면
+   이 PC −0.73~−1.75 (글리프가 위로 쏠림) → 위 안쪽 3.2 (가운데가 1.6 내려감) → +0.25~+0.27 (추천·인기·한정·전용), NEW +0.43 (영상 +0.27);
+   이름 잉크 윗변 → 뱃지 글자 잉크 윗변 영상 3.08 · 2.10 · 2.48 · 1.51 · 2.17 · 2.83 vs 이 PC 2.50 · 2.38 · 2.42 · 1.38 · 2.46 · 3.82 */
+.sol-product-section__tag {
+  display: inline-flex;
+  align-items: center;
+  height: 23px;
+  padding: 3.2px 8.25px 0;
+  border-radius: 999px;
+  font-family: var(--sol-product-font);
+  font-size: 11.75px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 빨강: 배경 #51232b, 글자 ≈#f46262 (84.0초 추천, 137.5초 인기·NEW) */
+.sol-product-section__tag--red {
+  background: #51232b;
+  color: #f46262;
+}
+
+/* 라틴 라벨(NEW): 알약 윗변 → 글자 잉크 윗변 영상 5.83 · 잉크 밑 14.38 (137.5초 대출 'NEW') vs 이 PC 7.32 · 15.45 (가운데 1.29 아래)
+   → 위 여백 3.2 − 2.0 = 1.2 (가운데 정렬이라 여백 차의 절반만큼 올라감): 이 PC 6.32 · 14.45 (가운데 +0.29; 0.6 이면 2배 화소에
+   붙어 5.32 · 13.45 로 0.72 위) */
+.sol-product-section__tag--latin {
+  padding-top: 1.2px;
+}
+
+/* 파랑: 배경 #072253, 글자 (79~80,122,242~248)≈#507af6 (87.6초 전용·한정) */
+.sol-product-section__tag--blue {
+  background: #072253;
+  color: #507af6;
+}
+
+/* 행 화살표: 24 상자 x 316~340, 잉크 x 324.78~332.35 · 높이 13.5, 회색 (124,132,150)≈#7d8597 글자 칸 세로 가운데 (196.5초 5행);
+   앞 4 → 글 칸 오른끝 312: 182.6초 '골드' 부제 '…은행권 1위 골드뱅킹' 잉크 끝 298.44 는 한 줄, '골드바' 부제 '…은행브랜드'(289.09)
+   뒤 '골드바'(잉크 33.14 + 띄어쓰기 → ≈326 까지 필요)는 다음 줄 → 앱 글 칸 끝은 298.4~326 사이 */
+.sol-product-section__item-chev {
+  flex: none;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  fill: none;
+  stroke: #7d8597;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 화살표·필터 자리의 크롭 그림(chevronIcon · moreIcon · lessIcon · linkIcon · SolProductSortLabel icon · SolProductFilterIcon icon):
+   기본 SVG 와 같은 칸(크기·자리 규칙 그대로 — 위 · 아래 규칙들)에 꽉 채운다. 크롭 frameBox = 렌더에서 그 칸이 차지하는 자리 x 1.6 */
+.sol-product-section__item-chev > img,
+.sol-product-section__more-chev > img,
+.sol-product-section__band-link-chev > img,
+.sol-product-section__sort-chev > img,
+.sol-product-section__filter > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 리스트 화살표는 행 가운데보다 1.1 위: 이름 잉크 윗변 → 화살표 잉크 윗변 0.0~0.6 (196.5초 보험 5행), 11.2 (177.3초 펀드 이름+부제) */
+.sol-product-section--list .sol-product-section__item-chev {
+  position: relative;
+  top: -1.1px;
+}
+
+/* ───────── 더보기 / 접기 ───────── */
+/* 15.05px #ced1dd, 가운데, 화살표 10x5 글자 잉크 뒤 5 (84.5초 '더보기' 잉크 153.1~190.0 / 195.0~205.0, 88.4초 '접기' 159.4~183.8 / 188.8~198.8);
+   마지막 부제 잉크 밑 → 버튼 잉크 윗변 50.53 (84.5초 578.21 → 628.74) · 49.83 (88.4초 326.92 → 376.75);
+   마지막 행 이름 잉크 윗변 → 버튼 잉크 윗변: 부제로 끝나는 행 88.25 · 88.29 · 88.19 (84.5·85.0·88.4초), 금리로 끝나는 행 115.88 ·
+   116.06 (101.8·102.7초 저축) · 116.25 (150.3·150.5초 대출 '접기') — 위 25 일 때 이 PC 86.96 · 86.96 · 114.88 · 114.96 (1.0~1.3 위) → 26.2: 87.96 · 115.96 (−0.26 · −0.29);
+   버튼 잉크 밑 → 다음 띠 48.72 (123.3초) · 48.93 (88.4초) · 49.05 · 48.85 · 48.79 (130.1·130.2·130.3초) */
+.sol-product-section__more {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 26.2px 13.2px 44.05px 10.8px; /* 글+화살표 묶음 중심 179.05 (84.5초) — 가운데(180)보다 1.2 왼쪽 */
+  font-size: 15.05px;
+  font-weight: 400;
+  line-height: 22px;
+  color: #ced1dd;
+}
+
+/* 카드 실물 자리(plate) 행 바로 뒤: 마지막 이름 잉크 윗변 → 버튼 잉크 윗변 119.24 (116.1·116.4초 '스타벅스 신한카드') ·
+   119.30 (122.6·122.7초 '신한카드 국민행복') · 119.0 (130.1초 '체인지업 체크카드'); 판 밑 → 버튼 잉크 42.57 (116.1~116.8초) */
+.sol-product-section__more--after-plate {
+  padding-top: 27.1px;
+}
+
+.sol-product-section__more-chev {
+  width: 10px;
+  height: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ═════════════ 발견 카드 (look='discover') ═════════════ */
+/* 카드 x 11.88~348.55 (74.5·75.5초), 바탕 (10,15,28)=#0a0f1c (페이지는 검정), 모서리 24 (75.5초 위 23.5 · 아래 25.25 원 맞춤),
+   안쪽 좌우 19.8 → 글 칸 x 31.8~328.2 (79.0초 타일 31.79~79.71, 74.5초 제목 잉크 32.26 · 칩 31.79).
+   위 25.85: 카드 윗변 → 제목 글자 잉크 중심 39.2 (72.0초 '특' 39.23 · 74.5초 '요' 38.13+… · 76.6초 '내' 39.21 · 79.0초 '상' 38.89 —
+   하네스 대조로 +0.85); 아래 21: 마지막 부제 잉크 밑 → 카드 밑 40.45 (72.0초 '내' 633.23 → 673.68) · 40.05 (78.0초 순위 행)
+   · 40.59 (75.5초 맨 아이콘 행) */
+.sol-product-section--discover {
+  margin: 0 12px;
+  padding: 25.85px 19.8px 21px;
+  border-radius: 24px;
+  background: #0a0f1c;
+}
+
+.sol-product-section--discover .sol-product-section__head {
+  padding: 0;
+}
+
+/* 발견 제목: 19.2px/600 #f9f8fd — 72.0초 '특화 ZONE' 잉크 x 31.9~65.6 · 70.0~118.8, 색 (250,248,251);
+   굵기: '특화' 가로획 1.61~1.70 · 세로획 2.2 (영상) vs 600 1.68~1.70 · 2.14 / 500 1.41~1.48 · 1.91 / 700 은 더 굵음 */
+.sol-product-section--discover .sol-product-section__title {
+  font-size: 19.2px;
+  font-weight: 600;
+  line-height: 26px;
+  color: #f9f8fd;
+}
+
+/* 칩 줄 자리: 카드 전폭(칩 줄이 스스로 가진 왼쪽 19.75 로 첫 칩 x 31.8 — 74.5초 31.79); 카드 윗변 → 칩 윗변 69.0
+   (74.5초 'wrap' 271.68 → 340.65 = 68.97, 76.6초 'scroll' 292.64 → 361.72 = 69.08) */
+.sol-product-section__chips {
+  margin: 15.15px -19.8px 0;
+}
+
+/* 'scroll' 칩 줄(SolProductChipRow v2: 위아래 16 여백, 높이 68)의 위아래 16 을 상쇄 → 칩 윗변·밑변이 자리 경계 */
+.sol-product-section__chips > .sol-product-chiprow--scroll {
+  margin: -16px 0;
+}
+
+/* 발견 리스트: 카드 윗변 → 첫 타일 윗변 81.0 (72.0초 283.65 → 364.65; 79.0초 '상품 비교하기' 440.31 → 521.25 = 80.94) */
+.sol-product-section--discover .sol-product-section__list {
+  margin-top: 14px;
+}
+
+/* 칩 밑 순위 리스트: 칩 밑변(반값) → 순위 '1' 잉크 윗변 35.64 · 첫 이름 '신' 잉크 윗변 34.88 · 둘째 행 '2' 111.52 · '쏠' 110.95
+   (76.6초); 14.75 일 때 이 PC 렌더(스테이징 크롬 칩 로우 'more') +0.87 · +0.75 · +0.85 · +0.92 → 0.85 올림 */
+.sol-product-section--discover .sol-product-section__chips + .sol-product-section__list {
+  margin-top: 13.9px;
+}
+
+/* 발견 행: 위아래 15.05 → 이름+부제 1줄 76.3~76.5 (79.0초 타일 간격 76.51 · 76.28 · 76.27, 72.0초 76.33, 74.5초 판 타일 76.29,
+   76.6초 순위 행 2칸 152.54), 간격 없음;
+   아이콘 → 글 8.1 (79.0초 타일 오른변 79.71 → 글 87.7 = 7.9, 74.5초 판 타일 95.86 → 104.05 = 8.2, 75.5초 맨 아이콘 55.8 → 64.1 = 8.3) */
+.sol-product-section--discover .sol-product-section__item {
+  gap: 8.1px;
+  padding: 15.05px 0;
+}
+
+/* 발견 맨 아이콘 행: 위 12.85 · 아래 15.41 → 74.3 (75.5초 이름 '신' 잉크 중심 494.91 → 569.63 = 74.72) */
+.sol-product-section--discover .sol-product-section__item--bare {
+  padding-top: 12.85px;
+  padding-bottom: 15.41px;
+}
+
+/* 발견 타일 행의 이름 줄 간격 25.65 (72.0초 3줄 이름 '신한라이프' / '신한슈퍼SOL…' 같은 글자 '신' 잉크 윗변 544.01 → 569.73,
+   74.5초 134.02 → 159.69, 74.0초 185.68 → 211.33; 마지막 줄 → 부제는 하네스와 같음) — 한 줄 이름 칸은 25 그대로(위아래 −0.325) */
+.sol-product-section--discover .sol-product-section__item--tile .sol-product-section__item-name {
+  margin: -0.325px 0;
+  padding: 0;
+  line-height: 25.65px;
+}
+
+/* 발견 부제 잉크는 리스트보다 0.6 더 내림(행 높이 그대로): 카드 9곳 부제 글자 잉크 중심이 이름 대비 평균 0.75 위였음
+   (72.0초 '증'·'통'·'내' −0.75·−0.52·−0.51, 76.6·78.0초 '증'·'하' −0.84·−0.83, 79.0초 '내' −0.73, 74.5·75.5초 −1.05·−0.87·−0.92) */
+.sol-product-section--discover .sol-product-section__item-sub {
+  top: 1.6px;
+}
+
+/* 발견 타일은 글 줄보다 1.6 위에서 시작: 타일 윗변 → 이름 잉크 윗변 5.6 (72.0초 3행 5.62~5.68), 1줄 부제 행 높이 76.5 유지 */
+.sol-product-section--discover .sol-product-section__item-icon--tile {
+  margin-top: -1.6px;
+}
+
+/* 순위 숫자: 이름 글꼴(17.25px/600, 숫자는 별칭 wght 520 · 98%) 파랑 (80,123,253) — 76.6초 숫자 '1' 4.99 · '2' 8.51 · '4' 9.47 폭 ⇔ 이 글꼴
+   5.01 · 8.50 · 9.65; 칸 10.1 + 간격 8.1 → 이름 x 50.0 (76.6초 이름 잉크 50.66~50.69, 부제 50.48~50.58); 숫자는 왼쪽 정렬
+   ('1' 잉크 33.74, '2' 32.58), 이름 첫 줄과 같은 줄 높이 25 → 숫자 잉크 중심 = 이름 잉크 중심 (78.0초 4행 차 −0.1~−1.1) */
+.sol-product-section__rank {
+  flex: none;
+  width: 10.1px;
+  font-family: var(--sol-product-font);
+  font-size: 17.25px;
+  font-weight: 600;
+  line-height: 25px;
+  color: #4f7bfe;
+  white-space: nowrap;
+}
+
+/* 발견 화살표: 잉크 315.0~321.9 x 11.2~11.9, #80879c (72.0초) — 상자 오른쪽이 카드 안쪽 끝;
+   행 가운데보다 1.8 아래 (타일 윗변 → 화살표 잉크 중심 36.9 · 26.0 · 51.9, 72.0초 3행).
+   글 칸 오른쪽 끝 303.0 (= 304.2 + 6.9 − 8.1): 72.0초 이름 2줄째 '…스위칭저축' 잉크 299.6 은 한 줄에 들어가고 부제 '…은행·증권'
+   (잉크 257.8) 뒤 '통합계좌'(앱 폭 44.4 → 307.5 까지 필요)는 다음 줄 → 앱 끝은 299.6~307.5 사이; 이 글꼴로는 '…저축' 299.4 ·
+   '통합계좌' 306.3 까지라 그 가운데 303 (79.0초 '…투자상품 추천' 잉크 296.4 · '…한번에 같이' 293.6 은 한 줄 그대로) */
+.sol-product-section--discover .sol-product-section__item-chev {
+  position: relative;
+  top: 1.8px;
+  margin-left: -6.9px;
+  stroke: #80879c;
+  stroke-width: 1.5;
+}
+
+/* 발견 그룹 라벨: 12.85px/600 (74.5초 '여행 준비 필수템 모음' 폭 20.48·20.81·31.51·21.80 ⇔ 20.68·20.54·31.79·21.41,
+   75.5초 '함께하면 좋은 상품' 43.28·22.08·21.86 ⇔ 43.00·21.26·21.34), 색 (129~133,139~140,158) ≈ 리스트 라벨과 같은 #848a9c;
+   x = 글 칸 왼쪽 (75.5초 잉크 32.19); 앞 블록(판) 밑 → 라벨 잉크 윗변 29.0 (75.5초 421.75 → 450.76) */
+.sol-product-section--discover .sol-product-section__group-label {
+  margin-top: 26.5px;
+  padding: 0;
+}
+
+/* 라벨 밑 리스트 4.55: 라벨 잉크 윗변 → 판 타일 윗변 34.04 (74.5초 461.43 → 495.47), 라벨 잉크 중심 → 첫 이름 '신' 잉크 중심
+   38.71 (75.5초 456.2 → 494.91) — 두 값에 각각 맞춘 4.77 · 4.33 의 가운데 */
+.sol-product-section--discover .sol-product-section__group-label + .sol-product-section__list {
+  margin-top: 4.55px;
+}
+
+/* 밝은 안쪽 판: x 27.80~332.32 (74.5·75.5초) = 글 칸보다 좌우 4.05 넓음, 바탕 (25,37,50)=#192532 (74.5초 빈 자리 두 곳·75.5초
+   중앙값), 모서리 15 (74.5초 원 맞춤),
+   안쪽 왼쪽 19.86 (타일 47.66); 칩 밑변 → 판 윗변 16.0 (74.5초 420.95 → 436.70); 판 윗변 → 라벨 잉크 윗변 24.73 (74.5초
+   436.70 → 461.43); 마지막 부제 잉크 밑 → 판 밑 40.5 (75.5초 '간편하게' 381.25 → 421.75) */
+.sol-product-section--discover .sol-product-section__group--panel {
+  margin: 16px -4.05px 0;
+  padding: 0 19.85px 21.1px;
+  border-radius: 15px;
+  background: #192532;
+}
+
+.sol-product-section--discover .sol-product-section__group--panel > .sol-product-section__group-label {
+  margin-top: 22.2px;
+}
+
+/* 판 안 타일: (38,47,59)=#262f3b (74.5초 판 타일 47.66~95.86) */
+.sol-product-section--discover .sol-product-section__group--panel .sol-product-section__item-icon--tile {
+  background: #262f3b;
 }
