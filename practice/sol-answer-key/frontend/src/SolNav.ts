@@ -18,7 +18,7 @@ export interface SolTab {
 export const SOL_TABS: readonly SolTab[] = [
   { key: 'home', label: '홈', path: '/home', match: '/home', ready: true },
   { key: 'finance', label: '금융', path: '/finance/bank', match: '/finance', ready: true },
-  { key: 'product', label: '상품', path: '/product', match: '/product', ready: false },
+  { key: 'product', label: '상품', path: '/product', match: '/product', ready: true },
   { key: 'benefit', label: '혜택', path: '/benefit', match: '/benefit', ready: false },
   { key: 'stock', label: '주식', path: '/stock', match: '/stock', ready: false },
 ]
