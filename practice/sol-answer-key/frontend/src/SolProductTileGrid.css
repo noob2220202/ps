@@ -1,0 +1,77 @@
+/* SolProductTileGrid — 상품 탭 공용 카테고리 타일 그리드(5열 고정). 수치 근거는 SolProductTileGrid.tsx 머리 주석
+   (82.0·97.0·114.5·157.0·160.0·172.5·188.0·200.0초 mm10 프레임, 논리 px). */
+.sol-product-tilegrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* 균등 5열 = 피치 67.2((360 − 24) / 5) — 실측 타일 중심 피치 67.31 과 0.11 차 */
+  row-gap: 13.19px; /* 2행 그리드 높이 204.0(172.5·174.0초)에서 역산 · 행 피치(타일 윗변→윗변) 80.77 = 44 + 2.98 + 20.6 + 13.19 */
+  padding: 19.85px 12px 15.2px; /* 위: 서브탭 아래(134.75) → 타일 윗변 154.60(82.0·97.0·114.5초 타일 가운데 열 서브픽셀 가장자리,
+                                    아래 변 198.69 → 높이 44.09) · 아래: 그리드 전체 높이
+                                  1행 102.63(97.0초 패널 윗변 237.38) · 두 줄 라벨 123.36(82.0초 258.11) · 2행 204.0(172.5·174.0초 338.75) 에서 역산 */
+  /* 그리드 상자 전체에 위→아래 검정 → (10,15,28) 선형 그라데이션 — 1행(97.0초 150:(1,1,4) 170:(3,4,9) 190:(7,8,15)
+     210:(7,11,19) 236.5:(10,15,28)) · 2행(172.5·174.0초 337:(11,15,28)) · 보험(200.0초 토글 아래 206.65 부터) 모두 그리드 상자에 맞춰 늘어남 */
+  background: linear-gradient(#000, #0a0f1c);
+}
+
+.sol-product-tilegrid__cell {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.sol-product-tilegrid__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.sol-product-tilegrid__item[aria-disabled='true'] {
+  cursor: default;
+}
+
+.sol-product-tilegrid__item:not([aria-disabled='true']):active .sol-product-tilegrid__tile {
+  opacity: 0.8;
+}
+
+.sol-product-tilegrid__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; /* 44.02 × 43.91 */
+  height: 44px;
+  border-radius: 11.9px; /* 물리 19 원호 맞춤 */
+  background: rgba(255, 255, 255, 0.05); /* 바탕 대비 Δ≈12.7-13 / 253 — 바탕 그라데이션이 비친다 */
+}
+
+.sol-product-tilegrid__tile > * {
+  display: block;
+  flex: none;
+}
+
+.sol-product-tilegrid__label {
+  /* 폭 70: '지수연동예금'(Pretendard 67.42)은 한 줄, '증권계좌(신한)'(77.05)은 '신' 뒤에서 줄바꿈되는 실측 결과를
+     둘 다 만족하는 범위 [67.42, 77.05) 안의 값. 영상처럼 단어 사이에서 끊어야 하는 라벨('RP /\n발행어음')은 데이터에 \n */
+  width: 70px;
+  /* 타일 아래 2.98: 라벨 잉크 윗변/아랫변이 영상 대비 에뮬레이션(DSF2) +0.62/+0.12 · 실제 DSF2 렌더 +1.12/+0.62(1행),
+     2행 −0.38/−0.88 · +0.62/+0.12 — 두 렌더 방식 모두 1.12 안(82.0·97.0·157.0·172.5·200.0초) */
+  margin: 2.98px -1.4px 0;
+  font-family: var(--sol-product-font); /* SolProductFont.css 580 구간(라틴 480·98%) + TSX 괄호 보조 칸 */
+  font-size: 13px;
+  font-weight: 580;
+  line-height: 20.6px; /* 두 줄 라벨 줄 간격(82.0초 204.4 → 225.0) */
+  color: #f9f8fd; /* (249,248,253) */
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* 라벨 속 라틴 글자 묶음(TSX 가 감쌈) 자간 −0.3 — 앱 라틴은 같은 크기에서 글자가 더 좁다(172.5초 'ELS/DLS' 'S' 잉크 폭 6.24 ⇔ 6.90,
+   'E' 5.56 ⇔ 5.85). 라벨 잉크 양끝 차(자간 0 → −0.3, 가운데 정렬): 172.5초 'ELS/DLS' −1.48/+1.39 → −0.57/+0.86 · 'ISA' −0.14/+0.09 →
+   +0.36/+0.04 · 'RP /' +0.15/+0.70 → +0.42/+0.24 · 187.5초 '개인형 IRP' −0.22/−0.10 → +0.28/−0.20 · 'DC' −0.14/+0.57 → +0.13/+0.57
+   (−0.2 는 ELS/DLS −0.84/+0.89) */
+.sol-product-tilegrid__latin {
+  letter-spacing: -0.3px;
+}

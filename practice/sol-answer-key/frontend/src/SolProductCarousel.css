@@ -1,0 +1,291 @@
+/* SolProductCarousel — 상품 탭 프로모 패널. 실측 근거는 SolProductCarousel.tsx 머리 주석(좌표는 패널 윗변 기준 논리 px). */
+
+/* 한자(Pretendard 에 없음 → 시스템 대체 글꼴) 크기 보정 — Windows 대체 글꼴 맑은 고딕은 앱보다 크다: 191.8초 제목 '(1종 보증형限)' 의
+   '限' 잉크 영상 15.43×15.39 ⇔ 맑은 고딕 Bold 16.75×17.13(0.92·0.90배) → 90%. 줄 끝 ')' +3.59 → +1.19(아래 제목 숫자 칸과 함께).
+   local() 이라 맑은 고딕이 없는 기기(안드로이드·맥)에선 이 면이 없는 것으로 치고 시스템 대체 글꼴을 그대로 쓴다 */
+@font-face {
+  font-family: 'SolProductCarousel CJK';
+  font-style: normal;
+  font-weight: 600 1000;
+  size-adjust: 90%;
+  src: local('Malgun Gothic Bold'), local('MalgunGothicBold');
+  unicode-range: U+4E00-9FFF, U+F900-FAFF;
+}
+
+@font-face {
+  font-family: 'SolProductCarousel CJK';
+  font-style: normal;
+  font-weight: 1 599;
+  size-adjust: 90%;
+  src: local('Malgun Gothic'), local('MalgunGothic');
+  unicode-range: U+4E00-9FFF, U+F900-FAFF;
+}
+
+.sol-product-carousel {
+  --sol-product-carousel-label: #4e7afa; /* 라벨·금리 파랑 (78,122,250) — 저축 98.6초 */
+  /* 제목 (231,230,234) — 획 중심색(줄 상자 안 휘도 최대 97% 이상 픽셀 중앙값)을 하네스는 576x1280 BILINEAR 축소 + YCbCr 4:2:0
+     크로마 흉내로 잰 값과 비교: 영상 82.0·97.0·99.0·114.5·160.0·172.5·188.0·191.8초 모두 (228,229,234~235) ⇔ 이 색 (228,229,235)
+     (이전 #e0e5f6 은 (222~223,228,244) 로 푸름) */
+  --sol-product-carousel-headline: #e7e6ea;
+  --sol-product-carousel-subtitle: #d1d4e3; /* 부제 ≈(209,212,227) */
+  --sol-product-carousel-control-bg: #333e53; /* 알약·원 버튼 (51,62,83) — 97.0·98.6초 */
+  position: relative;
+  height: 223.75px; /* 물리 358행 / 1.6 */
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: 'SolProductCarousel CJK', var(--sol-product-font); /* SolProductFont.css — 라틴·숫자 폭 보정(제목 700 숫자 · 부제 400 · 라벨 600) + 위 한자 면. 금리·n/N 은 아래에서 되돌림 */
+}
+
+.sol-product-carousel__viewport {
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.sol-product-carousel__track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.75s cubic-bezier(0.22, 0.61, 0.36, 1); /* 외환 162.245→163.0초, 끝이 느려지는 ease-out */
+}
+
+.sol-product-carousel__slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  overflow: hidden;
+  /* 네 모서리 (17,22,35)·(11,24,49)·(15,23,39)·(10,25,56) — 넘김 중 162.3초 프레임에 슬라이드 경계 이음매가 보임 = 슬라이드마다 자기 배경 */
+  background: linear-gradient(120deg, #111623, #0a1938);
+}
+
+/* 글 칸 — 왼쪽 23.6, 위 25.87(제목 첫 줄 잉크 무게중심 10개 배너 평균 차 −0.03), 아래 200.25 에서 잘림
+   (보험 191.8초 셋째 부제 줄이 패널 위 + 200.0 에서 잘림).
+   오른쪽은 그림 칸 왼변 x224 에서 끝나고 낱말 단위로 줄바꿈(keep-all): 보험 194.0초 '필드 위 걱정없이 실력발휘' 잉크 끝
+   221.9 → '준비!' 는 다음 줄(같은 줄이면 ~243), 191.8초 '삼성' 뒤에서 '플래티넘행복연금보험(B2601)' 통째로 다음 줄 */
+.sol-product-carousel__text {
+  position: absolute;
+  top: 25.87px;
+  right: 136px;
+  bottom: 23.5px;
+  left: 23.6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 라벨 — 11.75px w600, 아래 내용 전체를 21.27 밀어냄(저축 97.0→99.0초 부제 잉크 윗변 +21.25 · 제목은 글자 모양 차 0.65 를
+   빼고 +20.63 — 하네스에서 같은 글자로 맞춘 값). 크기: 12px 로는 191.8초 '추천상품' 잉크 폭 40.94(영상 40.11) · 'SOLmate'
+   48.35(47.2, 보정 글꼴) · 99.0초 '추천' 끝 +0.66 으로 2% 넓다 → 11.75(잉크 면적도 영상 72.7 ⇔ 12px 75.8 에서 −4%) */
+.sol-product-carousel__label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 14.4px;
+  margin: 0 0 6.87px;
+  font-size: 11.75px;
+  font-weight: 600;
+  line-height: 14.4px;
+  color: var(--sol-product-carousel-label);
+  white-space: nowrap;
+}
+
+/* 엄지 — 상자 원점 x25.0 · 패널 위 + 28.57(라벨 줄 위 + 2.7), 그림은 상자 안에서 0.6 위(viewBox y0.6, 넘침 표시).
+   잉크 무게중심 (31.97, 패널 위 + 34.6)(99.0·191.8초)에 하네스 +0.07/+0.10, 글자 잉크 38.4부터 */
+.sol-product-carousel__thumb {
+  display: block;
+  flex: none;
+  align-self: flex-start;
+  width: 11.5px;
+  height: 10.8px;
+  margin: 2.7px 1.6px 0 1.4px;
+  overflow: visible;
+}
+
+/* 라벨 글자 — 줄 가운데보다 1.2 아래. 글자 기준선은 CSS 1px 단위로 붙으므로(하네스 0.7-1.27 같은 결과) 잉크 무게중심
+   99.0초 '추천' 패널 위 + 33.50 · 191.8초 'SOLmate 추천상품' + 34.04 에 하네스 −0.37/−0.43 */
+.sol-product-carousel__label-text {
+  position: relative;
+  top: 1.2px;
+}
+
+/* 제목 — 19.4px w700, 줄 간격 28.94. 브라우저는 글자 줄을 화면 정수 px 로 반올림해 그리므로(하네스: 글자 상자 윗변의 소수부 .5 에서
+   1px 튐) 줄마다 그 반올림 이동(round(윗변) − 윗변)을 빼고 영상과 비교한 '반올림 전' 오차로 맞췄다 — 15개 배너(저축1·2 97.0·99.0 ·
+   카드 114.5 · 대출 157.0 · 외환1·2·3 160.0·163.5·165.0 · 투자1·2·3 172.5·174.0·176.5 · 퇴직연금 188.0 · 보험1·2·3 191.8·194.0·
+   200.0 · 입출금 82.0초): 28.55 일 때 둘째 줄 −0.47 · 셋째 줄 −0.68(줄마다 0.39 모자람 — 반올림 이동이 이를 가려 2줄 평균만 보면
+   맞아 보였음) → 28.94: 첫째 +0.03 · 둘째 −0.08 · 셋째 +0.10(표준편차 0.10-0.20). 첫 줄 자리는 줄 간격과 무관(반행간 내림) */
+.sol-product-carousel__headline {
+  flex: none;
+  margin: 0;
+  font-size: 19.4px;
+  font-weight: 700;
+  line-height: 28.94px;
+  color: var(--sol-product-carousel-headline);
+  white-space: pre-line;
+}
+
+/* 제목 숫자 칸(TSX 가 제목의 숫자 묶음을 감쌈) — 앱 제목 숫자는 '1' 이 넓은 고정폭에 가깝다: 160.0초 '100%' 의 '0'→'0' 간격 11.07
+   (Pretendard 700·96% 비례폭 12.14), '1' 은 칸이 넓어 163.5초 '1달러부터' 에서 '달' 이 −2.98, 191.8초 '(1종' 에서 '종' 이 −2.27 이었다.
+   고정폭(tnum 12.08) + 자간 −1 + 앞 −0.5 로 숫자 칸 11.08: 낱말 잉크 시작/끝 차 — '1달러부터 차곡차곡' '1' +0.15/+0.41 · '달러부터' −1.15/−0.36 ·
+   '차곡차곡' −0.67/−0.11(이전 −2.67/−2.02) · '환율은 100% 우대' '1' 0.0 · '00%' −0.2/+0.8 · '우대' +1.2/+1.0(이전 +0.99) ·
+   '가입 후 5년 유지 시,' 끝 −0.11 · '(1종 보증형限)' '1' +0.47 · '종' −0.32 · '보증형' −0.45/−0.39 · 끝 +1.19 */
+.sol-product-carousel__num {
+  margin-left: -0.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
+}
+
+/* 부제 — 15.15px w400(잉크 폭 저축 85.0 · 카드 106.2 · 퇴직연금 180.6 이 15px 렌더보다 0.6-1.1% 넓음),
+   줄 간격 24.1(여러 줄 부제 줄 무게중심 간격 대출 157.0초 24.16 · 투자 172.5초 23.82/24.24),
+   제목 상자 밑 3.03(제목 줄 간격 28.94 와 함께, 위 15개 배너 부제 첫 줄의 반올림 전 오차 평균 −0.01 · 표준편차 0.17 —
+   1·2·3줄 제목 모두 같은 값으로 맞음: 대출 +0.01 · 투자1 −0.04 · 입출금 +0.21 · 투자2 −0.08) */
+.sol-product-carousel__subtitle {
+  flex: none;
+  margin: 3.03px 0 0;
+  font-size: 15.15px;
+  font-weight: 400;
+  line-height: 24.1px;
+  color: var(--sol-product-carousel-subtitle);
+  white-space: pre-line;
+}
+
+/* 금리 — 15px w450, 잉크 윗변 181.6(글 칸 맨 아래) · 굵은 부분 w700.
+   숫자 폭 고정(97.0초 '1.80%' 와 99.0초 '3.60%' 가 같은 x161.2 에서 끝나고 '~'·굵은 부분도 같은 자리) → tabular-nums.
+   자간은 두 슬라이드의 단어 경계 12곳(시작·끝)을 맞춘 값: 최대 오차 1.5.
+   색(라벨과 같은 #4e7afa) — 획 중심색, 제목과 같은 크로마 흉내 비교: 97.0·99.0초 보통 부분 영상 (91~92,123,211) ⇔ (88~89,119,213~214),
+   굵은 부분 (82~84,123,237.5~242) ⇔ (83~85,121,229~231) — 굵은 부분은 영상이 오히려 더 파래서 B 를 낮추면 벌어진다 → 그대로 */
+.sol-product-carousel__rate {
+  flex: none;
+  margin: auto 0 0;
+  font-family: var(--sol-font); /* 자간·tabular-nums 를 Pretendard 폭으로 맞춘 줄이라 보정 글꼴을 쓰지 않는다 */
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.28px;
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 23.1px;
+  color: var(--sol-product-carousel-label);
+  white-space: nowrap;
+}
+
+.sol-product-carousel__rate b {
+  font-weight: 700;
+  letter-spacing: -1.4px; /* 굵은 '3.80%'·'4.00%' 잉크 178.8-220.0(97.0·99.0초) — Pretendard tabular w700 기본 자간이면 44.2 폭 */
+}
+
+/* 그림 칸 — 패널 오른쪽 위 136×186.8 (그림 잉크는 x231.9-357.5 · y55.3-185+ 안에서 탭마다 다름) */
+.sol-product-carousel__image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 136px;
+  height: 186.8px;
+  pointer-events: none;
+}
+
+/* 하단 컨트롤 — 알약 x221.4-316.3 · 원 지름 19.25 중심 x332.27, 둘 다 세로 중심 195.85-195.95(97.0·99.0·160.0초) */
+.sol-product-carousel__controls {
+  position: absolute;
+  top: 186.225px; /* 원 버튼 세로 중심 195.85 − 19.25/2 */
+  left: 221.4px;
+  display: flex;
+  align-items: center;
+  height: 19.25px;
+}
+
+.sol-product-carousel__pager {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 94.9px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--sol-product-carousel-control-bg);
+}
+
+/* ‹ › — 잉크 5.6×9.4 ≈(125,136,157), 알약 양끝에서 23.9 안쪽이 잉크 중심. 영상에서 안 눌림 → 같은 밝기로 보이되 비활성(TSX 머리 주석) */
+.sol-product-carousel__arrow {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7d889d;
+  cursor: default;
+}
+
+.sol-product-carousel__arrow:first-child {
+  left: 8.9px; /* 중심 23.9 */
+}
+
+.sol-product-carousel__arrow:last-child {
+  right: 8.9px;
+}
+
+.sol-product-carousel__arrow svg {
+  display: block;
+  width: 6.7px;
+  height: 10.5px;
+}
+
+/* 'n/N' — 12px, 잉크(알약 기준) '1' 37.4-41.1 · '/' 45.5-49.8 · '3' 52.4-58.0, 세로 5.06-13.76 */
+.sol-product-carousel__count {
+  position: absolute;
+  top: 0.7px; /* 하네스 대조: 숫자 잉크 y429.4-438.1(97.0초)이 화살표보다 0.7 아래 */
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  height: 18px;
+  font-family: var(--sol-font); /* 숫자 자리를 Pretendard 폭으로 맞춘 값(아래 잉크 좌표) — 보정 글꼴 제외 */
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.sol-product-carousel__count-cur {
+  font-weight: 600;
+  color: #d1d4e0; /* (209,212,224) */
+}
+
+.sol-product-carousel__count-sep {
+  margin: 0 2.1px 0 1.9px;
+  font-weight: 400;
+  color: #80899f; /* (128,137,159) */
+}
+
+.sol-product-carousel__count-total {
+  font-weight: 400;
+  color: #80899f;
+}
+
+/* 원 버튼(❚❚, 비활성 — 영상에서 안 눌림) — 지름 19.25: 영상 원 면적 지름 19.52-19.54(97.0·99.0·160.0초) ⇔ 하네스 19.25px 렌더 19.48,
+   중심 x332.27 · #333e53 */
+.sol-product-carousel__pause {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19.25px;
+  height: 19.25px;
+  margin-left: 6.35px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sol-product-carousel-control-bg);
+  color: #cdd5e6; /* 막대 (205,213,230) */
+  cursor: default;
+}
+
+.sol-product-carousel__pause svg {
+  display: block;
+  width: 19.25px;
+  height: 19.25px;
+}

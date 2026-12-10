@@ -1,16 +1,17 @@
-/* SolProductSubTabs — 상품 탭 공용 9개 카테고리 서브탭.
-   영상 72.0초 프레임(post-input seek, 576x1280 물리 = 논리 360x800 의 1.6배) PIL 실측:
-     - 라벨 글자잉크 세로범위 23px 물리(≈14.4 논리) — SolFinanceSubTabs 의 17.5px/ink-15논리 측정과 같은
-       스케일이라 font-size 그대로 재사용(아래 주석 — 같은 종류의 "탭 루트 화면 맨 위 세그먼트 탭"이라 재사용
-       타당).
-     - 라벨 사이 간격(단어 끝→다음 단어 시작) 40-43px 물리 ≈ 25.6-26.9 논리, 전체 라벨 6쌍 모두 일정 → gap 26px.
-     - 왼쪽 첫 라벨("발견") 잉크 시작 x34 물리 ≈ 21 논리 — 다른 화면들의 20px 거터와 사실상 동일.
-     - 글자색: 활성 ≈(249,249,249)→var(--sol-text). 비활성 평균 ≈(130,138,158)=#828a9e — 기존 토큰과 몇 단위
-       차이나 지역 변수로 둔다(SolFinanceSubTabs 가 --sol-finance-subtabs-inactive 를 따로 둔 것과 동일 원칙).
-     - 탭 줄 아래 구분선 없음 — SolFinanceSubTabs 와 동일.
-   9개 라벨이 한 화면에 다 안 들어가 가로 스크롤(스크롤바 숨김) + active 자동 스크롤(컴포넌트 쪽 담당).
-   배경은 칠하지 않는다(투명) — 소비 화면의 sticky 래퍼가 자기 배경색을 칠한다(파일 머리 주석 참고). */
-.sol-product-subtabs {
+/* SolProductSubTabs — 모든상품 9탭 공용 카테고리 서브탭 줄. v1(아래 첫 블록)과 v2(.sol-product-subtabs--v2) 두 갈래 — 어느 쪽이
+   그려지는지는 SolProductSubTabs.tsx 머리 주석(sticky 나 stuckTone 을 넘기면 v2). 서로 섞이지 않게 v1 규칙은
+   :not(.sol-product-subtabs--v2), v2 규칙은 .sol-product-subtabs--v2 아래에만 건다.
+   v2 수치 근거는 SolProductSubTabs.tsx 머리 주석(72.0·82.0·83.5초 등 mm10 프레임, 논리 px). */
+:root {
+  /* 이 줄의 높이 — 바로 밑에 붙는 sticky 칩 로우의 top 값(72.0초 줄 80.25~134.75) */
+  --sol-product-subtabs-h: 54.5px;
+}
+
+/* ───────────────────────── v1 — v1 파일 값 그대로(기존 9개 탭 소비 화면·기준 스크린샷이 이 기하에 맞춰져 있다) ─────────────────────────
+   영상 72.0초 프레임(576x1280 물리 = 논리 360x800 의 1.6배) PIL 실측: 라벨 잉크 23px 물리(≈14.4 논리) → SolFinanceSubTabs 와
+   같은 17.5px, 라벨 사이 40-43px 물리 → gap 26, 첫 라벨 잉크 x34 물리 → 20 거터, 활성 ≈(249,249,249) var(--sol-text) ·
+   비활성 ≈(130,138,158) #828a9e, 구분선 없음. 배경 투명 — 소비 화면 sticky 래퍼가 칠한다. 자연 높이 14 + 2 + 21.6 + 16 + 8 = 61.6. */
+.sol-product-subtabs:not(.sol-product-subtabs--v2) {
   --sol-product-subtabs-inactive: #828a9e;
   --sol-product-subtabs-underline: #6b7184;
   display: flex;
@@ -22,11 +23,11 @@
   background: transparent;
 }
 
-.sol-product-subtabs::-webkit-scrollbar {
+.sol-product-subtabs:not(.sol-product-subtabs--v2)::-webkit-scrollbar {
   display: none;
 }
 
-.sol-product-subtabs__tab {
+.sol-product-subtabs:not(.sol-product-subtabs--v2) > .sol-product-subtabs__tab {
   position: relative;
   flex: none;
   padding: 2px 0 16px;
@@ -37,7 +38,7 @@
   white-space: nowrap;
 }
 
-.sol-product-subtabs__tab::after {
+.sol-product-subtabs:not(.sol-product-subtabs--v2) > .sol-product-subtabs__tab::after {
   content: '';
   position: absolute;
   left: 0;
@@ -48,15 +49,110 @@
   background: transparent;
 }
 
-.sol-product-subtabs__tab--active {
+.sol-product-subtabs:not(.sol-product-subtabs--v2) > .sol-product-subtabs__tab--active {
   color: var(--sol-text);
   font-weight: 700;
 }
 
-.sol-product-subtabs__tab--active::after {
+.sol-product-subtabs:not(.sol-product-subtabs--v2) > .sol-product-subtabs__tab--active::after {
   background: var(--sol-product-subtabs-underline);
 }
 
-.sol-product-subtabs__tab:active {
+.sol-product-subtabs:not(.sol-product-subtabs--v2) > .sol-product-subtabs__tab:active {
+  opacity: 0.8;
+}
+
+/* ───────────────────────── v2 ───────────────────────── */
+.sol-product-subtabs--v2 {
+  --sol-product-subtabs-inactive: #828aa0; /* 비활성 라벨 ≈(130,138,160) */
+  --sol-product-subtabs-active: #fafafc; /* 활성 라벨 ≈(250,250,252) */
+  --sol-product-subtabs-underline: #696e81; /* 밑줄 ≈(105,110,129) */
+  --sol-product-subtabs-separator: #181e2e; /* 줄 아래 1px 구분선 ≈(24,30,46) */
+  --sol-product-subtabs-navy: 0; /* 남색 진행도 0..1 — 스크립트가 스크롤마다 덮어쓴다(머리 주석의 식) */
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 20px; /* 밑줄(=탭 상자) 사이 간격 20.01·20.00 — 82.0/97.0초 밑줄 가장자리 서브픽셀 맞춤 */
+  box-sizing: border-box;
+  height: var(--sol-product-subtabs-h);
+  padding: 0 19.7px; /* 왼쪽: 발견 밑줄 시작 19.70(72.0초) · 오른쪽: 최대 스크롤에서 보험 밑줄 오른끝 340.30(200.0초) = 360 − 19.7 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  /* 붙기 전 순검정(9탭 공통) 위에 남색 (15,23,39) 을 진행도만큼 얹는다 — 중간값이 검정·남색의 선형 혼합
+     (82.920초 (9,12,23) · 135.529초 (8,12,20)). 시간 전환 없음: 스크롤 양에 묶여 있다(135.33→135.71초 느린 스크롤 0.38초 동안
+     천천히, 82.84→82.99초 빠른 스크롤 0.15초 동안 빨리). */
+  background-color: var(--sol-bg);
+  background-image: linear-gradient(rgb(15 23 39 / var(--sol-product-subtabs-navy)), rgb(15 23 39 / var(--sol-product-subtabs-navy)));
+  box-shadow: inset 0 -1px 0 var(--sol-product-subtabs-separator); /* 맨 아래 1px 가로 전체 구분선(스크롤과 무관하게 고정) */
+  font-family: var(--sol-product-font); /* SolProductFont.css — 라벨은 한글뿐이라 모양 변화 없음(라틴·숫자가 오면 보정) */
+}
+
+/* 발견은 남색이 없다(76.8초 등 붙은 상태도 검정) */
+.sol-product-subtabs--v2[data-tone='black'] {
+  background-image: none;
+}
+
+.sol-product-subtabs--v2::-webkit-scrollbar {
+  display: none;
+}
+
+.sol-product-subtabs--v2.sol-product-subtabs--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+/* 상태바(앱 셸의 .sol-statusbar, 스크롤 영역 밖)도 같은 진행도로 남색이 된다 — 83.5·100.0·166.0·197.0초 (15,23,39),
+   칩 로우 전 194.0초는 검정. 남색 톤 v2 서브탭이 마운트돼 있는 동안 .sol-shell 에 data-sol-product-navy 와
+   --sol-product-statusbar-navy(진행도)를 적고 언마운트 때 지운다 — 속성 선택자라 :has() 미지원 WebView 에서도 걸린다. */
+.sol-shell[data-sol-product-navy] > .sol-statusbar {
+  background-image: linear-gradient(
+    rgb(15 23 39 / var(--sol-product-statusbar-navy, 0)),
+    rgb(15 23 39 / var(--sol-product-statusbar-navy, 0))
+  );
+}
+
+.sol-product-subtabs--v2 .sol-product-subtabs__tab {
+  position: relative;
+  flex: none;
+  display: flex; /* 버튼 기본 세로 가운데 정렬을 끄고 padding-top 으로 줄 위치를 정한다 */
+  align-items: flex-start;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 18.1px 0.48px 0; /* 위: 라벨 잉크 y100.9-117.1(97.0초 화면) 하네스 대조 맞춤 · 좌우: 밑줄이 글자 상자보다 0.97 넓음(2·3·4글자 31.07/46.15/61.16) */
+  border: 0;
+  background: none;
+  /* 글자당 15.05(밑줄 폭 3글자−2글자 15.08 · 4글자−3글자 15.01). 17.4 는 하네스 글자 폭이 15.02 라 9탭 누적 0.72 가 모자라
+     최대 스크롤 163(영상 164.2) · 끝 탭 밑줄 +0.48~+0.71 이 됐다 → 17.43: 밑줄 폭 31.06/46.11/61.17(영상 31.07/46.15/61.16),
+     스크롤 0 가장자리 차 ≤0.09(72.0·82.0·97.0초) · 최대 스크롤 164 에서 투자/퇴직연금/보험 차 0.10~0.14(172.5·188.0·200.0초) */
+  font-size: 17.43px;
+  font-weight: 400;
+  line-height: 21.6px;
+  color: var(--sol-product-subtabs-inactive);
+  white-space: nowrap;
+}
+
+/* 밑줄 — 라벨 상자 폭 그대로, 두께 2, 줄 맨 아래(구분선 위에 겹침) */
+.sol-product-subtabs--v2 .sol-product-subtabs__tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+}
+
+.sol-product-subtabs--v2 .sol-product-subtabs__tab--active {
+  color: var(--sol-product-subtabs-active);
+  font-weight: 580;
+}
+
+.sol-product-subtabs--v2 .sol-product-subtabs__tab--active::after {
+  background: var(--sol-product-subtabs-underline);
+}
+
+.sol-product-subtabs--v2 .sol-product-subtabs__tab:not(.sol-product-subtabs__tab--active):active {
   opacity: 0.8;
 }
