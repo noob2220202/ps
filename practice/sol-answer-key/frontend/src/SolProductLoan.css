@@ -1,189 +1,39 @@
-/* SolProductLoan — 모든상품 > 대출 탭.
-   두 JSON(loan_a/loan_b) 모두 섹션을 "자기만의 카드"로 묶어 묘사한다(갈아타기: "all 3 items in ONE bordered
-   card"; 자산담보/사업자: CTA 타일들이 "grouped in their own card" 다음에 리스트) — SolProductSection.tsx
-   머리 주석이 구분해둔 두 스타일(발견 탭처럼 섹션마다 독립 카드 vs 입출금 탭처럼 카드 없는 단일 배경) 중
-   전자를 따른다. 카드 바깥 틀 수치(좌우 마진 12px, 패딩 20px, 둥근 모서리 22px, 카드 배경 #0f1727 — 기존
-   --sol-fin-bank-card/--sol-product-discover-card 와 동일 값 재사용)는 SolProductDiscover.css 머리 주석이
-   이미 확정한 "발견 탭 72.0초 실측"을 그대로 가져온다(같은 메가메뉴, 같은 카드 어휘).
-   타이틀 바 치수(58.5px/24px/아이콘 gap 18px)·서브탭 sticky top 값(61.6px = 서브탭 자연 높이, 패딩
-   14+컨텐츠 39.6+패딩 8)은 공유 프리미티브 머리 주석에 이미 기록된 72.0s 실측을 그대로 재사용
-   (SolProductDiscover/Deposit/Savings 와 동일 치수 패밀리). */
+/* SolProductLoan — 모든상품 메가메뉴 > 대출 탭 (v2: 크롬·섹션 공용 컴포넌트가 치수를 갖고, 이 파일은 페이지 바탕 · 탭 끝 바닥 띠 · 셸 아래쪽 색만).
+   페이지 바탕: 영상 134.6~154.9초 섹션·행 뒤 전부 (10,15,28) = #0a0f1c (SolProductSection 머리 주석 — 바탕은 탭 몫). */
 .sol-product-loan {
-  --sol-product-loan-card: #0f1727;
-  --sol-product-loan-tile-bg: #171c29;
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--sol-bg);
+  background: #0a0f1c;
 }
 
-/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ───────────────────────── */
-.sol-product-loan__header {
-  flex: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 58.5px;
-  padding: 3.5px 20px 0 20px;
+/* ───────── 탭 끝 바닥 띠 (154.57–154.86초 맨 아래 정지 #3048–#3051 — 끝 늘어남이 풀린 뒤) ─────────
+   화면 y 644.9 부터 탭바 스크림까지 #0f1727 = (15,23,39) 한 색(글 없음). 스크롤 몸통 아래 여백 75(탭바 자리)를 margin-bottom −75 로 덮는다.
+   띠 위 간격: 마지막 행 '신한 소상공인 성장촉진 보증대출' 금리 줄 잉크 밑 604.4 → 띠 윗변 644.9 = 40.5 (섹션 끝 꼬리는 다음 섹션 띠까지 48.5 —
+   섹션 사이 띠는 영상과 맞음) → margin-top −8 (하네스: 섹션만 두면 596.5 → 645.0, 띠를 8 당기면 맨 아래 정지 화면 정합 스크롤 = 최대 스크롤). */
+.sol-product-loan__end {
+  height: 107px;
+  margin-top: -8px;
+  margin-bottom: -75px;
+  background: #0f1727;
 }
 
-.sol-product-loan__title {
-  flex: 1 1 auto;
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
+/* ───────── 셸 아래쪽 바탕 (탭이 .sol-shell 에 data-sol-product-loan-bottom 을 다는 동안만 — SolProductLoan.tsx useShellBottomTone) ─────────
+   영상 대출 탭(134.65 · 137.4 · 154.7초)에서 탭바 알약 바깥 · 아래 여백 · 시스템 내비바 칸이 전부 (10,15,28) = #0a0f1c (셸 기본은 순검정).
+   스크림은 있다: 154.7초 바닥 띠 (15,23,39) 가 알약 윗변 frame y 1082 부터 1088 (14,22,38) · 1106 (14,19,34) · 1124 (12,17,30) ·
+   1142 (10,15,28) 로 = 셸 스크림 길이 35.6 CSS 동안 선형으로 #0a0f1c 가 된다 → 셸 스크림의 끝색만 검정 대신 #0a0f1c. */
+.sol-shell[data-sol-product-loan-bottom] .sol-tabbar {
+  background: linear-gradient(180deg, rgb(10 15 28 / 0) 0, #0a0f1c 35.6px);
 }
 
-.sol-product-loan__title .sol-product-loan__chevron {
-  width: 18px;
-  height: 18px;
+.sol-shell[data-sol-product-loan-bottom] > .sol-navbar {
+  background: #0a0f1c;
 }
 
-.sol-product-loan__header-icons {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--sol-text);
-}
-
-.sol-product-loan__header-icons svg {
-  width: 22px;
-  height: 22px;
-  display: block;
-}
-
-.sol-product-loan__chevron {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍼 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
-.sol-product-loan__subtabs-sticky {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  background: var(--sol-bg);
-}
-
-/* ───────────────────────── 8개 필터 칩 (공용 SolProductChipRow — 서브탭 바로 밑 sticky, 전부 활성) ───────────────────────── */
-.sol-product-loan__chips-sticky {
-  position: sticky;
-  top: 61.6px;
-  z-index: 5;
-  background: var(--sol-bg);
-}
-
-/* ───────────────────────── 본문 ───────────────────────── */
-.sol-product-loan__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 14px 0 28px;
-}
-
-/* ───────────────────────── 탭 전체 공용 CTA ("사업자 대출 비교서비스" — 어느 칩이든 항상 보임) ─────────────────────────
-   섹션 CTA(SolProductSection 내부 __cta)와 같은 시각 언어(--sol-panel-bg, 20px 라운드)를 재사용해 톤을
-   통일하되, 이 카드는 아이템 행처럼 아이콘 타일 + 트레일링 화살표를 가진 한 줄 형태(비내비게이션, 장식용
-   화살표만 — 다른 화면 행들의 "조용히 무시" 관례와 동일). */
-.sol-product-loan__tab-cta {
-  margin: 0 12px;
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: var(--sol-panel-bg);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.sol-product-loan__tab-cta-icon {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--sol-product-loan-tile-bg);
-}
-
-.sol-product-loan__tab-cta-icon svg {
-  width: 32px;
-  height: 32px;
-}
-
-.sol-product-loan__tab-cta-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.sol-product-loan__tab-cta-title {
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--sol-text);
-}
-
-.sol-product-loan__tab-cta-sub {
-  font-size: 12.5px;
-  line-height: 1.35;
-  color: var(--sol-label);
-}
-
-.sol-product-loan__tab-cta .sol-product-loan__chevron {
-  width: 18px;
-  height: 18px;
-  color: var(--sol-label);
-}
-
-/* ───────────────────────── 섹션 카드 (바깥 틀 — SolProductSection 은 스스로 칠하지 않는다) ───────────────────────── */
-.sol-product-loan__card {
-  margin: 0 12px;
-  padding: 20px;
-  border-radius: 22px;
-  background: var(--sol-product-loan-card);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* 서브헤딩 그룹(신용/주택자금/자산담보/사업자 — SolProductSection 다회 호출로 표현, Deposit 과 동일 기법) */
-.sol-product-loan__subgroups {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* ───────────────────────── 더보기/접기 (자동차·특화대출 — SolProductSection 에 토글 슬롯이 없어 카드 안
-   맨 밑에 별도 버튼) ───────────────────────── */
-.sol-product-loan__more {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 18px 0;
-  background: none;
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--sol-label);
-}
-
-.sol-product-loan__more:active {
-  opacity: 0.8;
-}
-
-.sol-product-loan__more .sol-product-loan__chevron {
-  width: 16px;
-  height: 16px;
+/* ───────── 그룹 소제목 자리 (이 탭만) ─────────
+   섹션(공용)의 그룹 간격(라벨 위 26 · 라벨 밑 17 · 구분선)은 이 탭의 행·CTA 박스·띠 자리와 맞는다(맨 아래 정지 화면 정합 스크롤 = 최대
+   스크롤 — 전체 길이 차 0.2). 라벨 글자만 영상보다 위에 그려진다: 라벨 잉크 가운데 − 앞뒤 이웃(앞 행 잉크·CTA 박스 밑 · 다음 행 이름 잉크)
+   차의 평균(렌더 − 영상, 정지 중앙값): 137.4초 '신한은행' −1.4 · 138.1초 '신한카드' −0.95 · 139.9초 '주택담보' −1.3 · '전세자금' −1.7 ·
+   140.7초 '전세자금' −2.0 · 144.8초 '신한은행' −0.75 · 145.4초 '신한라이프' −0.75 · 151.6초 '신용' −1.25 · 152.9초 '담보' −0.8 → 평균 −1.2.
+   흐름(높이)은 그대로 두고 글자만 1.2 내린다. */
+.sol-product-loan .sol-product-section__group-label {
+  transform: translateY(1.2px);
 }
