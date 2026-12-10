@@ -1,298 +1,191 @@
-/* SolProductInsurance — 모든상품 > 보험 탭.
-   배경: 이 메가메뉴의 "플랫, 카드 없음" 계열(SolProductDeposit/Savings/Forex/Pension 이 이미 확정한 #0a0f1c
-   본문 / #0f1727 서브탭 sticky 줄 톤) 그대로 재사용 — 이 탭 전용으로 측정된 색이 JSON 에 없어 임의로 새
-   값을 짓지 않고 메가메뉴 전체가 공유하는 색 어휘를 쓴다.
-   타이틀 바 치수(58.5px/24px/아이콘 gap 18px)·서브탭/칩 sticky top 값(61.6px, 서브탭 자연 높이)은 공유
-   프리미티브 머리 주석 + SolProductDeposit/Loan 이 이미 확정한 측정치를 그대로 재사용. */
+/* SolProductInsurance — 모든상품 메가메뉴 > 보험 탭 (v2: 크롬·섹션 치수는 공용 컴포넌트 몫. 이 파일은 페이지 바탕 · 셸 아래쪽 바탕 ·
+   보험 탭에서만 잰 세로 간격/크롭 자리 보정(탭 범위 덮어쓰기) · 풋터).
+   페이지 바탕: 영상 191.4~200.07초 섹션·행 뒤 전부 #0a0f1c (SolProductSection 머리 주석 — 바탕은 탭 몫).
+
+   ───────── 잰 법 (아래 주석 숫자 공통) ─────────
+   영상 정지 구간 중앙값(360x800 CSS 로 환산)과 이 PC 스크린샷(360x800 @2x)을 '문서 좌표'(화면 y + 내용 스크롤)로 놓고 비교.
+   영상 내용 스크롤은 구간끼리 영상 대 영상 세로 정합(겹친 띠 평균 절대차 최소, 포물선 소수)으로 이었다:
+     199.67초 맨 위 #4035–#4041 = 0 → #3930–#3935 +56.06 (#3853–#3860 → #3886–#3888 도 +56.06) → #3946–#3950 +325.65 = 381.70
+     → #3962–#3966 +337.62 = 719.33 → #3977–#3980 +354.35 = 1073.68 → #3995–#3998 +202.26 = 1275.94 (= 끝; 띠별 정합 202.17~202.29 로
+     고름 — #3987–#3988 · #4004–#4006 은 212.5~216.3 으로 띠마다 달라 끝 넘침 늘어남 프레임).
+   '반값 교차' = 배경 단 사이 밝기 반값 자리(박스·띠 윗변/밑변), '잉크 무게중심' = 글자 잉크 가중 평균 y.
+
+   ───────── 스크롤 스파이 (SolProductInsurance.tsx activeGroup) ─────────
+   칩 '보장/저축 투자' 는 눌린 적이 없고 켜짐만 바뀐다. 바뀐 프레임의 내용 스크롤(위 정합, 플링 프레임 한 장씩):
+     아래로 #3981 (197.834초) 1089.97 '보장' → #3982 (197.884초) 1216.97 '저축 투자'
+     위로   #4012 (198.885초) 1220.36 '저축 투자' → #4013 (198.918초) 972.98 '보장'
+   → 문턱은 1089.97~1216.97 사이. 이 화면: '저축 투자' 섹션 윗변(스크롤 내용 y 1314.33) − 칩 줄 밑변 122.5 = scrollTop 1191.83 에서
+   바뀐다(두 구간 안). */
 .sol-product-insurance {
-  --sol-product-insurance-bg: #0a0f1c;
-  --sol-product-insurance-subtabs-bg: #0f1727;
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--sol-product-insurance-bg);
+  background: #0a0f1c;
 }
 
-/* ───────────────────────── "모든상품" 타이틀 바 (공유 계약 밖, 스크롤하면 같이 사라짐) ───────────────────────── */
-.sol-product-insurance__header {
-  flex: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 58.5px;
-  padding: 3.5px 20px 0 20px;
+/* ───────── 셸 아래쪽 바탕 (탭이 .sol-shell 에 data-sol-product-insurance-bottom 을 다는 동안만 — SolProductInsurance.tsx useShellBottomTone) ─────────
+   영상 보험 탭 기준 프레임(#3946–#3950 · #3964–#3966 · #4035–#4041)에서 탭바 알약 바깥(x 8 frame px, y 1060–1270) · 시스템 내비바 칸이
+   전부 #0a0f1c (셸 기본은 순검정). 스크림 자체는 있다: 맨 아래 정지(#3995–#3998) 풋터 띠 #0f1727 이 알약 윗변 부근부터
+   y 1100 #101524 · 1120 #0c111e · 1140 #0a0f1c (frame px) 로 어두워진다 → 셸 스크림(35.6 CSS)의 끝색만 검정 대신 #0a0f1c. */
+.sol-shell[data-sol-product-insurance-bottom] .sol-tabbar {
+  background: linear-gradient(180deg, rgb(10 15 28 / 0) 0, #0a0f1c 35.6px);
 }
 
-.sol-product-insurance__title {
-  flex: 1 1 auto;
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
+.sol-shell[data-sol-product-insurance-bottom] > .sol-navbar {
+  background: #0a0f1c;
 }
 
-.sol-product-insurance__title .sol-product-insurance__chevron {
-  width: 18px;
-  height: 18px;
+/* ───────── 섹션 세로 간격 (탭 범위 덮어쓰기 — 공용 SolProductSection 은 고치지 않음, sharedComponentRequests) ─────────
+   공용 값 그대로일 때(문서 좌표, 앱 − 영상): 캐러셀 밑변 −0.55 (533.0 / 533.55~533.68) · '보장 7' CTA 박스 윗변 +0.56 (610.0 / 609.44) ·
+   보장 행 이름 잉크 무게중심 +1.63~1.77 · 행 화살표 +0.88~0.98 · 아이콘 띠 윗변 +1.79 (1220.0 / 1218.21) · 띠 글 +2.44~2.81 ·
+   '저축 투자 3' 머리(리드 · 제목) +2.3 · 저축 CTA 박스 윗변 +1.73 (1424.0 / 1422.27) · 밑변 +1.9 (1597.0 / 1595.10) · 저축 행 이름
+   +3.4~3.7 · 화살표 +2.5 → 아래로 갈수록 쌓여 끝 스크롤도 1279 (영상 1275.94). 단마다 쌓인 몫만 뺀 값이 아래 다섯 규칙. 고친 뒤:
+   박스 609.0 / 609.44 · 782.0 / 782.5, 띠 1218.0 / 1218.21, 저축 박스 1422.0 / 1422.27 · 1595.0 / 1595.10, 풋터 띠 1814.0 / 1814.56,
+   행 이름 · 화살표 · 띠 글 · 머리 모두 ±0.6 안(sol_tab_shots 영역 이동 추정 ≤0.6, 요소별 ≤1.1). */
+
+/* 배너 → '보장' 머리: 29.6 이면 박스 +0.56 · 제목 무게중심 +0.70 (199.67초 #4035–#4041) → −0.5 */
+.sol-product-insurance [data-insurance-group='cover'] > .sol-product-section--after-banner {
+  padding-top: 29.1px;
 }
 
-.sol-product-insurance__header-icons {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--sol-text);
+/* 보장 CTA 박스 → 첫 행: 박스 밑변 대비 행 화살표 +0.4 · 이름 +1.1 (#3946–#3950 · #3962–#3966) → 10 − 1.0 */
+.sol-product-insurance [data-insurance-group='cover'] .sol-product-section__ctabox + .sol-product-section__list--tight {
+  margin-top: 9px;
 }
 
-.sol-product-insurance__header-icons svg {
-  width: 22px;
-  height: 22px;
-  display: block;
+/* '골프' 행 → 띠: 위 두 줄을 뺀 뒤 띠 윗변 +0.3 → 24 − 0.3 (196.999~197.217초 #3962–#3966 띠 윗변 반값 1218.21) */
+.sol-product-insurance .sol-product-section__band--after-tight {
+  margin-top: 23.7px;
 }
 
-.sol-product-insurance__chevron {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  display: block;
+/* 띠 안 글: 띠 윗변 대비 제목 · 링크 잉크 무게중심 +0.65~1.0 (#3962–#3966 · #3977–#3980) → 위 안쪽 1.8 − 0.7.
+   그림(중립 대체)은 세로 가운데라 0.35 올라간다(띠 그림 상자 대비 −0.25) */
+.sol-product-insurance .sol-product-section__band {
+  padding-top: 1.1px;
 }
 
-/* ───────────────────────── 서브탭 (공용 SolProductSubTabs 를 감싸는 sticky 래퍍 — 그 파일 자체는 수정하지 않는다) ───────────────────────── */
-.sol-product-insurance__subtabs-sticky {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--sol-product-insurance-subtabs-bg);
+/* 띠 → '저축 투자 3' 머리: 띠 밑변 대비 리드 · 제목 +0.6 (#3977–#3980) → 37 − 0.6.
+   끝: 마지막 행 '세액공제' 이름 잉크 윗변 → 풋터 띠 윗변 영상 51.68 (#3995–#3998 486.88 → 538.56), 공용 꼬리 23.75 이면 61.0 → −9.32 */
+.sol-product-insurance [data-insurance-group='saving'] > .sol-product-section {
+  padding-top: 36.4px;
+  padding-bottom: 14.43px;
 }
 
-/* ───────────────────────── 본문 ───────────────────────── */
-.sol-product-insurance__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 32px;
+/* 저축 CTA 박스 → 첫 행: 박스 밑변 대비 행 화살표 +0.6 · 이름 +1.6 (#3977–#3980 · #3995–#3998) → 10 − 0.5 */
+.sol-product-insurance [data-insurance-group='saving'] .sol-product-section__ctabox + .sol-product-section__list--tight {
+  margin-top: 9.5px;
 }
 
-/* ───────────────────────── 공급자 토글(신한은행|신한라이프, 일반 흐름 — sticky 아님) ───────────────────────── */
-.sol-product-insurance__provider {
-  margin-top: 4px;
+/* ───────── 크롭 자리 보정 (CSS translate — 흐름 칸은 그대로) ─────────
+   크롭은 기준 구간 중앙값의 cssBox 자리를 잘라 온 것이라 그 자리에 놓으면 영상과 같다. 목표 = cssBox y + 그 구간 내용 스크롤(머리 주석),
+   앱 = 위 간격 보정 뒤 이 PC 그림 상자(getBoundingClientRect + scrollTop). 값 = 목표 − 앱:
+     lead-cover   564.08 − 563.69 = +0.39      lead-saving 1376.71 − 1376.20 = +0.50
+     cta-tax      x 37.25 − 38.28 = −1.03 · y 633.43 − 635.03 = −1.60 (CTA 칸 x 38.28 — 크롭 상자 37.25)
+     cta-scale    x −1.03 · y 714.58 − 716.13 = −1.55
+     item-injury  806.39 − 808.27 = −1.88     item-cancer 863.76 − 865.86 = −2.10    item-dementia 921.70 − 923.45 = −1.75
+     item-tooth   979.39 − 981.05 = −1.66     item-travel 1037.08 − 1038.64 = −1.56  item-loan-repay 1094.46 − 1096.23 = −1.78
+     item-golf    1152.89 − 1153.83 = −0.94   item-variable 1618.68 − 1621.28 = −2.60
+     item-retire  (중립 대체) 1699.56 − 1701.45 = −1.90 — 같은 칸의 영상 아이콘 자리
+     item-tax-deduct · footer-chev: 크롭 구간 #4004–#4006 이 늘어남 프레임이라 cssBox 대신 끝 정지 #3995–#3998 에서 잰 잉크 차
+       (세로 +1.88 → −1.82 · 꺾쇠 잉크 무게중심 +1.35 → −1.3; 고친 뒤 +0.00 · +0.16)
+   행 아이콘 값이 행마다 다른 건 영상 크롭 자리 간격이 57.37~58.43 으로 고르지 않아서(앱 행 간격 57.59 고정).
+   고친 뒤 아이콘 이동 추정(sol_tab_shots 상태 화면, 앱 − 영상) ±0.75 안. */
+.sol-product-insurance img[data-sol-art='product-insurance.lead-cover'] {
+  translate: 0 0.39px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.lead-saving'] {
+  translate: 0 0.5px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.cta-tax'] {
+  translate: -1.03px -1.6px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.cta-scale'] {
+  translate: -1.03px -1.55px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-injury'] {
+  translate: 0 -1.88px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-cancer'] {
+  translate: 0 -2.1px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-dementia'] {
+  translate: 0 -1.75px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-tooth'] {
+  translate: 0 -1.66px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-travel'] {
+  translate: 0 -1.56px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-loan-repay'] {
+  translate: 0 -1.78px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-golf'] {
+  translate: 0 -0.94px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-variable'] {
+  translate: 0 -2.6px;
+}
+.sol-product-insurance svg[data-sol-art='product-insurance.item-retire'] {
+  translate: 0 -1.9px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.item-tax-deduct'] {
+  translate: 0 -1.82px;
+}
+.sol-product-insurance img[data-sol-art='product-insurance.footer-chev'] {
+  translate: 0 -1.3px;
 }
 
-/* ───────────────────────── 보장/저축투자 점프 칩 (공용, 서브탭 바로 밑 sticky) ───────────────────────── */
-.sol-product-insurance__chips-sticky {
-  position: sticky;
-  top: 61.6px;
-  z-index: 4;
-  background: var(--sol-product-insurance-bg);
-}
-
-/* ───────────────────────── 탭 전용 프로모 캐러셀(3슬라이드, SOLmate 추천상품) ───────────────────────── */
-.sol-product-insurance__carousel {
-  position: relative;
-  margin: 10px 20px 6px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--sol-panel-bg);
-}
-
-.sol-product-insurance__carousel-track {
-  display: flex;
-  width: 300%;
-  transition: transform 320ms ease;
-}
-
-.sol-product-insurance__slide {
-  flex: 0 0 33.3333%;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 18px 34px;
-  min-height: 78px;
-}
-
-.sol-product-insurance__slide-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.sol-product-insurance__slide-tag {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--sol-accent);
-}
-
-.sol-product-insurance__slide-headline {
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.32;
-  color: var(--sol-text);
-  white-space: pre-line;
-}
-
-.sol-product-insurance__slide-product {
-  display: flex;
-  flex-direction: column;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--sol-label);
-}
-
-.sol-product-insurance__slide-visual {
-  flex: none;
-  width: 54px;
-  height: 54px;
-}
-
-.sol-product-insurance__slide-visual svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sol-product-insurance__carousel-controls {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.sol-product-insurance__carousel-btn {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  color: var(--sol-label);
-}
-
-.sol-product-insurance__carousel-btn svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-}
-
-.sol-product-insurance__carousel-btn:active {
-  opacity: 0.8;
-}
-
-.sol-product-insurance__carousel-index {
-  min-width: 24px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sol-label);
-}
-
-.sol-product-insurance__carousel-pause {
-  margin-left: 2px;
-}
-
-.sol-product-insurance__carousel-pause svg {
-  width: 12px;
-  height: 12px;
-}
-
-/* ───────────────────────── 섹션 묶음 (플랫 — 섹션별 카드 테두리 없음) ───────────────────────── */
-.sol-product-insurance__groups {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-  margin-top: 16px;
-  padding: 0 20px;
-}
-
-.sol-product-insurance__group {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* ───────────────────────── 트레일링 CTA(보장 섹션 뒤, "서비스 안내") ───────────────────────── */
-.sol-product-insurance__trailing-cta {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 16px;
-  border-radius: 18px;
-  background: var(--sol-panel-bg);
-}
-
-.sol-product-insurance__trailing-cta-icon {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-}
-
-.sol-product-insurance__trailing-cta-icon svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sol-product-insurance__trailing-cta-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--sol-text);
-}
-
-.sol-product-insurance__trailing-cta-link {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--sol-label);
-}
-
-.sol-product-insurance__trailing-cta-link .sol-product-insurance__chevron {
-  width: 15px;
-  height: 15px;
-}
-
-/* ───────────────────────── 규제 고지 풋터(비내비게이션, 공개 법정 고지) ───────────────────────── */
+/* ───────── 규제 고지 풋터 ─────────
+   198.317~198.417초 맨 끝 정지(#3995–#3998, 내용 스크롤 1275.94) — 띠 #0f1727 전폭(영상 #0f1727 · #101727), 띠 윗변 반값 화면 538.56.
+   띠 윗변 기준 잉크: '보험대리점 등록증' 24.56~37.06 (무게중심 30.75) x 24.38~116.25 · '>' 25.82~35.52 x 121.88~127.50 ·
+   '판매회사 신한은행' 49.56~61.75 x 24.38~115.0 · '보험대리점 등록번호 …' 70.19~82.54 x 23.75~201.88.
+   글자 폭이 13px/600 · 12.8px 로 맞다(이 PC 92.5 · 90.5 · 177.5 / 영상 91.9 · 90.6 · 178.1). 글색 최대 잉크 영상 #e2e6f1 · #7b8395~#80889b.
+   위 20.3: 링크 무게중심 차 −0.06; 링크 → 첫 줄 4.2 · 줄 간격 20.85: 줄 무게중심 −0.55 · −0.21 (글자 세로 자리가 0.5 단위로 붙음).
+   아래 126.5: 끝 스크롤(scrollHeight − clientHeight)이 1276 (영상 1275.94) 이 되게 — 띠 아래쪽은 탭바·내비바 밑이라 보이지 않는다.
+   margin-bottom −75 = 스크롤 몸통의 탭바 몫 아래 여백(75)을 풋터 띠가 덮게(영상: 탭바 알약 뒤까지 띠 색). */
 .sol-product-insurance__footer {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 30px 20px 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--sol-divider);
+  margin: 0 0 -75px;
+  padding: 20.3px 23.75px 126.5px;
+  background: #0f1727;
 }
 
+/* 링크: 영상에서 눌리지 않음 → aria-disabled, 같은 밝기 */
 .sol-product-insurance__footer-link {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
-  font-size: 12.5px;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--sol-label);
+  line-height: 20px;
+  color: #e4e5ec;
+  cursor: default;
 }
 
-.sol-product-insurance__footer-link .sol-product-insurance__chevron {
-  width: 14px;
-  height: 14px;
+.sol-product-insurance__footer-chev {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 12px;
+}
+
+.sol-product-insurance__footer-chev > img {
+  display: block;
+  width: 8px;
+  height: 12px;
 }
 
 .sol-product-insurance__footer-line {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--sol-muted);
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 20.85px;
+  color: #81889a;
+}
+
+.sol-product-insurance__footer-link + .sol-product-insurance__footer-line {
+  margin-top: 4.2px;
 }

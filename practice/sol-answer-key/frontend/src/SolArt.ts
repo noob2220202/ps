@@ -8,7 +8,7 @@
 //   css = 기준 프레임에서 그 그림이 놓인 화면 절대 상자 (CSS px, 360x800 = frame px / 1.6). 그리는 크기는 css.w × css.h.
 //   비교 하네스(Playwright 360x800 DSF 2)에서 <img> 의 left/top/width/height 는 정수 CSS px 로 반올림되어 그려진다(실측) —
 //   소수 상자는 solArtImg(exact, 기본)로 놓는다: 정수 상자 + transform(translate·scale) 보정.
-// 원본 표: spec/product-card.assets.json, spec/product-deposit.assets.json, spec/product-discover.assets.json, spec/product-forex.assets.json, spec/product-invest.assets.json, spec/product-loan.assets.json, spec/product-pension.assets.json, spec/product-savings.assets.json, spec/product-shared.assets.json
+// 원본 표: spec/product-card.assets.json, spec/product-deposit.assets.json, spec/product-discover.assets.json, spec/product-forex.assets.json, spec/product-insurance.assets.json, spec/product-invest.assets.json, spec/product-loan.assets.json, spec/product-pension.assets.json, spec/product-savings.assets.json, spec/product-shared.assets.json
 import type { CSSProperties, ImgHTMLAttributes } from 'react'
 
 export type SolArtKind = 'crop' | 'neutral' | 'svg'
@@ -221,6 +221,29 @@ export const SOL_ART = {
   'product-forex.banner-travel': { src: 'sol/product-forex/banner-travel.svg', hq: null, css: { x: 243.5, y: 319.5, w: 83, h: 104.5 }, mask: true, kind: 'neutral' },
   'product-forex.banner-someday': { src: 'sol/product-forex/banner-someday.svg', hq: null, css: { x: 237.5, y: 332, w: 104, h: 86.5 }, mask: true, kind: 'neutral' },
   'product-forex.banner-changeup': { src: 'sol/product-forex/banner-changeup.svg', hq: null, css: { x: 232, y: 331, w: 112, h: 87.5 }, mask: true, kind: 'neutral' },
+  'product-insurance.tile-cover': { src: 'sol/product-insurance/tile-cover.png', hq: 'sol/product-insurance/tile-cover.hq.png', css: { x: 29.38, y: 176.68, w: 32, h: 32 }, mask: false, kind: 'crop' },
+  'product-insurance.tile-saving': { src: 'sol/product-insurance/tile-saving.png', hq: 'sol/product-insurance/tile-saving.hq.png', css: { x: 96.53, y: 176.68, w: 32, h: 32 }, mask: false, kind: 'crop' },
+  'product-insurance.chip-cover-on': { src: 'sol/product-insurance/chip-cover-on.png', hq: 'sol/product-insurance/chip-cover-on.hq.png', css: { x: 32.14, y: 102.64, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-insurance.chip-saving-off': { src: 'sol/product-insurance/chip-saving-off.png', hq: 'sol/product-insurance/chip-saving-off.hq.png', css: { x: 119.22, y: 102.64, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-insurance.chip-cover-off': { src: 'sol/product-insurance/chip-cover-off.png', hq: 'sol/product-insurance/chip-cover-off.hq.png', css: { x: 32.14, y: 102.64, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-insurance.chip-saving-on': { src: 'sol/product-insurance/chip-saving-on.png', hq: 'sol/product-insurance/chip-saving-on.hq.png', css: { x: 119.22, y: 102.64, w: 20, h: 20 }, mask: false, kind: 'crop' },
+  'product-insurance.lead-cover': { src: 'sol/product-insurance/lead-cover.png', hq: 'sol/product-insurance/lead-cover.hq.png', css: { x: 19.2, y: 508.025, w: 26, h: 26 }, mask: false, kind: 'crop' },
+  'product-insurance.lead-saving': { src: 'sol/product-insurance/lead-saving.png', hq: 'sol/product-insurance/lead-saving.hq.png', css: { x: 19.2, y: 303.025, w: 26, h: 26 }, mask: false, kind: 'crop' },
+  'product-insurance.cta-tax': { src: 'sol/product-insurance/cta-tax.png', hq: 'sol/product-insurance/cta-tax.hq.png', css: { x: 37.25, y: 577.375, w: 44, h: 44 }, mask: false, kind: 'crop' },
+  'product-insurance.cta-scale': { src: 'sol/product-insurance/cta-scale.png', hq: 'sol/product-insurance/cta-scale.hq.png', css: { x: 37.25, y: 332.875, w: 44, h: 44 }, mask: false, kind: 'crop' },
+  'product-insurance.item-injury': { src: 'sol/product-insurance/item-injury.png', hq: 'sol/product-insurance/item-injury.hq.png', css: { x: 20, y: 424.688, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.item-cancer': { src: 'sol/product-insurance/item-cancer.png', hq: 'sol/product-insurance/item-cancer.hq.png', css: { x: 20, y: 482.062, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.item-dementia': { src: 'sol/product-insurance/item-dementia.png', hq: 'sol/product-insurance/item-dementia.hq.png', css: { x: 20, y: 540, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.item-tooth': { src: 'sol/product-insurance/item-tooth.png', hq: 'sol/product-insurance/item-tooth.hq.png', css: { x: 20, y: 597.688, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.item-travel': { src: 'sol/product-insurance/item-travel.png', hq: 'sol/product-insurance/item-travel.hq.png', css: { x: 20, y: 317.75, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.item-loan-repay': { src: 'sol/product-insurance/item-loan-repay.png', hq: 'sol/product-insurance/item-loan-repay.hq.png', css: { x: 20, y: 375.125, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.item-golf': { src: 'sol/product-insurance/item-golf.png', hq: 'sol/product-insurance/item-golf.hq.png', css: { x: 20, y: 433.562, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.item-variable': { src: 'sol/product-insurance/item-variable.png', hq: 'sol/product-insurance/item-variable.hq.png', css: { x: 20, y: 545, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.item-tax-deduct': { src: 'sol/product-insurance/item-tax-deduct.png', hq: 'sol/product-insurance/item-tax-deduct.hq.png', css: { x: 20, y: 472.062, w: 24, h: 24 }, mask: false, kind: 'crop' },
+  'product-insurance.footer-chev': { src: 'sol/product-insurance/footer-chev.png', hq: 'sol/product-insurance/footer-chev.hq.png', css: { x: 120.69, y: 555.88, w: 8, h: 12 }, mask: false, kind: 'crop' },
+  'product-insurance.promo-art': { src: 'sol/product-insurance/promo-art.svg', hq: null, css: { x: 237.5, y: 351.5, w: 107, h: 73 }, mask: true, kind: 'neutral' },
+  'product-insurance.band-guide': { src: 'sol/product-insurance/band-guide.svg', hq: null, css: { x: 261.4, y: 527.6, w: 64, h: 64 }, mask: true, kind: 'neutral' },
+  'product-insurance.item-retire': { src: 'sol/product-insurance/item-retire.svg', hq: null, css: { x: 20, y: 625.875, w: 24, h: 24 }, mask: true, kind: 'neutral' },
   'product-invest.tile-fund': { src: 'sol/product-invest/tile-fund.png', hq: 'sol/product-invest/tile-fund.hq.png', css: { x: 30.43, y: 161.6, w: 30, h: 30 }, mask: false, kind: 'crop' },
   'product-invest.tile-trust': { src: 'sol/product-invest/tile-trust.png', hq: 'sol/product-invest/tile-trust.hq.png', css: { x: 97.56, y: 161.6, w: 30, h: 30 }, mask: false, kind: 'crop' },
   'product-invest.tile-isa': { src: 'sol/product-invest/tile-isa.png', hq: 'sol/product-invest/tile-isa.hq.png', css: { x: 164.67, y: 161.6, w: 30, h: 30 }, mask: false, kind: 'crop' },
@@ -563,6 +586,9 @@ export const SOL_ART_MASKS: readonly { readonly key: string; readonly css: SolAr
   { key: 'product-forex.banner-travel', css: { x: 243.5, y: 319.5, w: 83, h: 104.5 }, exclude: '243.5,319.5,326.5,424' },
   { key: 'product-forex.banner-someday', css: { x: 237.5, y: 332, w: 104, h: 86.5 }, exclude: '237.5,332,341.5,418.5' },
   { key: 'product-forex.banner-changeup', css: { x: 232, y: 331, w: 112, h: 87.5 }, exclude: '232,331,344,418.5' },
+  { key: 'product-insurance.promo-art', css: { x: 237.5, y: 351.5, w: 107, h: 73 }, exclude: '237.5,351.5,344.5,424.5' },
+  { key: 'product-insurance.band-guide', css: { x: 261.4, y: 527.6, w: 64, h: 64 }, exclude: '261.4,527.6,325.4,591.6' },
+  { key: 'product-insurance.item-retire', css: { x: 20, y: 625.875, w: 24, h: 24 }, exclude: '20,625.875,44,649.875' },
   { key: 'product-invest.tile-pension', css: { x: 232.14, y: 161.6, w: 30, h: 30 }, exclude: '232.14,161.6,262.14,191.6' },
   { key: 'product-invest.lead-pension', css: { x: 18.2, y: 500.67, w: 28, h: 28 }, exclude: '18.2,500.67,46.2,528.67' },
   { key: 'product-invest.chip-pension', css: { x: 201.65, y: 102.65, w: 20, h: 20 }, exclude: '201.65,102.65,221.65,122.65' },

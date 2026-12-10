@@ -1,406 +1,410 @@
-// SolProductInsurance — 모든상품 메가메뉴 > 보험 탭 루트 ('/product/insurance', 하단 탭바 있음).
-//   데이터 소스: megamenu_data/pension_insurance.json 의 "보험" 파트(영상 ~191.5-200.0s, 전수 추출 완료본,
-//   post-input-seek 0.2-0.5s 단위 교차검증까지 끝난 상태) — 이 파일은 그 JSON을 "읽어서" 화면만 만든다
-//   (재추출 없음). 총 10개 실 항목(보장7 + 저축투자3) + CTA성 카드 2개(보장/저축투자 섹션 앞에 똑같이 반복,
-//   헤더 숫자에서 제외, 패턴#1) + 트레일링 CTA 1개(보장 섹션 뒤) + 탭 전용 3슬라이드 프로모 캐러셀 1개 +
-//   공급자 토글 1개 + 규제 고지 풋터 1개.
+// SolProductInsurance — 모든상품 메가메뉴 > 보험 탭 루트 ('/product/insurance', 탭바 있음). v2 공용 크롬·섹션 + 영상 크롭 그림.
+//   데이터: megamenu_data/pension_insurance.json '보험' 파트 원문(영상 191.4~200.07초; 200.135초부터 혜택 화면).
+//   영상 글과 다른 곳은 영상 글을 따르고 그 자리에 근거를 적었다.
+//   그림: 일반 아이콘 = 영상 크롭(SolArt 'product-insurance.*', spec/product-insurance.assets.json). 캐러셀 그림(프로모) · 띠 그림(서류 위
+//   브랜드 표식) · '노후대비' 아이콘(사람 얼굴) = 중립 대체(SolProductInsuranceNeutral.tsx, 스펙 kind 'neutral' · mask — 비교에서 뺀다).
 //
-//   구조(위→아래):
-//     1. "모든상품 ⌄" 타이틀 바(+ 장바구니/반짝임/검색 3아이콘) — 공유 프리미티브 계약 밖이라 이 화면이 직접
-//        구현(다른 8개 탭 build 에이전트와 동일한 중복 구현). 스크롤하면 같이 사라짐(sticky 아님).
-//     2. SolProductSubTabs(공용, 수정 금지) — 9개 카테고리 탭, sticky top:0.
-//     3. 공급자 토글 "신한은행 | 신한라이프"(SolProductChipRow 재사용, sticky 아님·일반 흐름) — JSON
-//        importantCaveat_신한라이프_not_shown 이 명시: 영상 전체(1s 단위 + 0.2s 단위 재확인)에서 신한은행 쪽
-//        만 선택돼 있었고 신한라이프는 한 번도 탭되지 않음·내용도 전혀 안 보임. 그래서 신한은행을 고정
-//        기본값(상수, 토글 가능한 상태 자체가 없음)으로 두고, 신한라이프 칩은 보이되 disabled(과제 지시대로
-//        밝기 동일, 디밍 금지, 클릭 무시) — 신한라이프 콘텐츠는 지어내지 않았다. 새 토글 컴포넌트를 만들지
-//        않고 공유 SolProductChipRow 를 그대로 재사용(계약상 chips[].disabled 가 정확히 이 "보이지만 비활성,
-//        디밍 금지" 규칙을 이미 구현하고 있어 가장 적합 — 최대한 재사용 원칙).
-//     4. 보장 / 저축 투자 점프 칩(SolProductChipRow, 공용) — 아래 2개 섹션과 1:1 대응, sticky(서브탭 바로 밑,
-//        SolProductDeposit/SolProductPension 과 동일한 "점프" 패턴 — 둘 다 영상에서 실제로 전부 스크롤되어
-//        캡처됐으므로 완전히 동작하는 칩, disabled 없음, 패턴#3).
-//     5. 탭 전용 프로모 캐러셀(3슬라이드, JSON topPromoCarousel_SOLmate추천상품 그대로) — '<'/'>' 화살표 +
-//        'N/3' 인덱스 + 재생/일시정지 버튼 전부 실제 동작(3슬라이드 모두 영상에서 확인된 전체 분기, 패턴#3
-//        기준 완전 동작). 3슬라이드 모두 "identical cash+heart+coins graphic"(JSON 명시) — 슬라이드별로 다른
-//        그림을 지어내지 않고 하나의 일러스트 컴포넌트를 공유 재사용. 배너 자체는 비내비게이션(패턴#2).
-//     6. 보장 7(SolProductSection, 공용) — CTA(2개 퀵링크 타일을 하나의 cta 로 병합, 아래 설명) + 7개 항목
-//        (전부 부제 없음, 원본 그대로·지어내지 않음) + 트레일링 CTA "보험, 가입절차와 이용안내 확인하기"(리스트
-//        뒤, SolProductSection 의 cta 슬롯은 리스트 "앞"에만 렌더되는 계약이라 이 화면이 섹션 바로 밑에 별도
-//        카드로 직접 그린다 — Loan 탭의 탭 전체 CTA 카드와 같은 기법).
-//     7. 저축 투자 3(SolProductSection, 공용) — 같은 CTA 가 똑같이 반복(JSON
-//        leadingCTAs_repeatedFromBojangSection_notCounted) + 3개 항목.
-//     8. 규제 고지 풋터(보험대리점 등록증 링크 + 판매회사/등록번호) — 비내비게이션, 공개 법정 고지라 프라이버시
-//        치환 대상 아님(JSON privacyNote 명시).
+//   구조(위→아래, 공용 컴포넌트 머리 주석의 권장 배치 그대로):
+//     SolProductTitleBar(비-sticky) → SolProductSubTabs sticky(v2 남색 진행도 + 상태바) → SolProductChipRow sticky(칩 2, more 없음 —
+//     흐름 공간 0, 진행도 1 에서 나타남) → SolProductChipRow segmented('신한은행 | 신한라이프') → SolProductTileGrid(타일 2) →
+//     InsuranceCarousel(SolProductCarousel 3장 + 자동 넘김 박자) → 섹션 2개(look='list', 화살표 목록):
+//       보장 7(afterBanner · CTA 박스 2행 · 7행 · 리스트 뒤 띠 '서비스 안내')
+//       저축 투자 3(띠 뒤 · 같은 CTA 박스 2행 · 3행)
+//     세로 간격 일부와 크롭 자리는 보험 영상에서 다시 재어 탭 CSS 에서 덮어쓴다(SolProductInsurance.css — 공용 파일은 그대로).
+//     → 규제 고지 풋터(띠 #0f1727).
 //
-//   CTA 병합 설명: JSON 의 leadingCTAs_notCountedInHeaderNumber_groupedInOneCard 는 "비과세 한도 알아보기"
-//   "나에게 맞는 보험 찾기" 2개 타일(각자 아이콘+이름+부제)이 한 카드에 구분선으로 나뉘어 있다고 기록하지만,
-//   SolProductSection.tsx 자체 계약(cta: {title, rows?}) 은 아이콘·다중 타일 슬롯이 없다(그 파일 머리 주석이
-//   이미 "CTA는 텍스트 전용" 이라고 명시). 그래서 Deposit/Loan/Savings 가 이미 쓴 "제목=1번째 카드명, rows=
-//   나머지 텍스트"로 합치는 기법을 그대로 적용: title="비과세 한도 알아보기", rows=[그 부제, 2번째 카드명,
-//   2번째 부제]. 새 컴포넌트를 만들지 않고 계약 안에서 재사용(최대한 재사용 원칙).
-//
-//   아이콘: items[].icon 은 SolProductSection 내부 18개 카테고리 키 중 하나(새 아이콘 추가 없음). 보장 7개
-//   항목 전부 "밴드/뇌/치아/캐리어/동전+사람/골프깃발"처럼 18종에 없는 모양이라 가장 가까운 테마로 매핑(매핑
-//   사유는 각 배열 옆 줄 주석) — 249개 고유 비트맵 대신 재사용 아이콘을 쓰는 과제 지시#4 그대로.
-//   상세 페이지 없음(패턴#2, 영상에 한 번도 안 나옴): 리스트 항목·CTA·캐러셀·토글·점프칩 전부 onClick 없거나
-//   "스크롤/비활성 무시"뿐 — 다른 화면으로의 네비게이션을 만들지 않았다.
-//   프라이버시: JSON privacyCheck/footer.privacyNote 가 재확인 — 보험대리점 등록번호(2003098011)는 신한은행이
-//   영업점마다 공개하는 회사 단위 규제 등록번호(개인정보 아님), 그 외 전부 상품명/회사명/카피 문구뿐이라
-//   치환 대상 없음(과제 지시 5번 그대로).
+//   동작 — 영상에서 실제로 일어난 것만:
+//     - 캐러셀: 손가락 끌기(192.85~193.4초 1→2)와 3초 자동 넘김(2→3 시작 #3908 194.399초 ~ #3909 194.448초 = 첫 렌더 #3852 191.378초
+//       + 3.02~3.07초). 자동 넘김 박자는 탭이 공용 캐러셀의 autoplayMs 로 맞춘다(InsuranceCarousel 주석):
+//         · 손가락을 대고 있던 시간(#3888 192.947초 첫 움직임 ~ 193.06~193.10초 뗌, 약 0.15초)은 박자를 늦추지 않는다 — 공용 타이머는
+//           누르는 동안 멈추므로 뗀 뒤 그만큼 당긴다.
+//         · 캐러셀이 sticky 줄(서브탭 + 칩 줄, 화면 146.5) 밑으로 가려진 동안은 넘기지 않고, 다시 보이면 처음부터 3000 을 센다.
+//           영상: 196.4초쯤(내용 스크롤 387 넘음 — 패널 문서 밑변 533.55 − 146.5) 가려졌다가 198.95~199.1초 맨 위로 돌아온 뒤
+//           #4035–#4041(199.669~200.069초)까지 3/3 그대로(첫 렌더부터 셌다면 197.378초에 3→1). 다시 보인 뒤 규칙은 저축 탭
+//           (SolProductSavings.tsx 머리 — 100.48초 가려짐 → 112.42초 다시 보임 → 113.62초까지 넘김 없음)과 같다.
+//     - 세로 스크롤에 묶인 서브탭 남색·상태바·sticky 칩 줄 등장(196.066→196.099초) — SolProductSubTabs/ChipRow 자동.
+//     - 활성 칩 = 스크롤 위치(스크롤 스파이, 규칙은 activeGroup 주석): 197.884초 끝까지 플링하며 '저축 투자', 198.918초 맨 위로
+//       플링하며 '보장'. 두 번 다 손가락 플링(끝/맨 위에서 늘어남이 생겼다 풀림)이고 칩을 누른 프레임이 없다.
+//     - 칩·타일·토글·⌄·제목 ⌄·장바구니·행·CTA·띠 링크·풋터 링크는 영상에서 눌리지 않았다 → 보이되 비활성(같은 밝기, 클릭 무시).
+//       토글은 '신한은행' 이 내내 켜져 있고 '신한라이프' 는 한 번도 눌리지 않았다(JSON importantCaveat — 그 내용을 지어내지 않음).
+//       두 칸 모두 aria-disabled(켜진 '신한은행' 도 눌린 적이 없다 — 공용 ChipRow 는 aria-disabled 칸에서 cursor 만 바꾼다).
 import './SolProductInsurance.css'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import SolProductTitleBar from './SolProductTitleBar.tsx'
 import SolProductSubTabs from './SolProductSubTabs.tsx'
-import SolProductChipRow from './SolProductChipRow.tsx'
-import type { SolProductChip } from './SolProductChipRow.tsx'
-import SolProductSection from './SolProductSection.tsx'
-import type { SolProductCta, SolProductItem } from './SolProductSection.tsx'
+import SolProductChipRow, { type SolProductChip } from './SolProductChipRow.tsx'
+import SolProductTileGrid, { type SolProductTile } from './SolProductTileGrid.tsx'
+import SolProductCarousel, { type SolProductCarouselSlide } from './SolProductCarousel.tsx'
+import SolProductSection, { type SolProductCtaBlock, type SolProductItem } from './SolProductSection.tsx'
+import { solArtImg, type SolArtKey } from './SolArt.ts'
+import { InsuranceBandGuideNeutral, InsuranceItemRetireNeutral, InsurancePromoArtNeutral } from './SolProductInsuranceNeutral.tsx'
 
-type GroupKey = 'coverage' | 'savingsInvest'
+type GroupKey = 'cover' | 'saving'
 
-/** 점프 칩 + 아래 섹션 data-group 이 공유하는 2개 카테고리 — SolProductPension 의 GROUPS 와 같은 원칙 */
+/** 타일 2 · 칩 2 · 섹션 2 가 같은 순서·같은 글(191.6초 타일, 196.5초 칩 줄, 섹션 제목) */
 const GROUPS: readonly { key: GroupKey; label: string }[] = [
-  { key: 'coverage', label: '보장' },
-  { key: 'savingsInvest', label: '저축 투자' },
+  { key: 'cover', label: '보장' },
+  { key: 'saving', label: '저축 투자' },
 ]
 
-/** 공급자 토글(신한은행만 실제 콘텐츠 확인됨) — SolProductChipRow 재사용, 신한라이프는 항상 disabled */
-const PROVIDER_CHIPS: SolProductChip[] = [
-  { key: 'shinhanbank', label: '신한은행' },
-  { key: 'shinhanlife', label: '신한라이프', disabled: true }, // 영상에 한 번도 선택/콘텐츠가 안 나옴(importantCaveat) — 지어내지 않음
-]
-const PROVIDER_ACTIVE = 'shinhanbank'
-
-/* ───────────────────────── 탭 전용 프로모 캐러셀 (JSON topPromoCarousel_SOLmate추천상품 그대로, 3슬라이드) ───────────────────────── */
-interface InsurancePromoSlide {
-  tag: string
-  headline: string
-  productLines: string[]
+/** SolArt 그림 <img> (제 크기 — 슬롯이 자리를 정한다) */
+function art(k: SolArtKey) {
+  return <img {...solArtImg(k)} />
 }
 
-const PROMO_SLIDES: readonly InsurancePromoSlide[] = [
+/* ───────────────────────── 데이터 (pension_insurance.json '보험' 원문) ───────────────────────── */
+
+/** 공급자 토글 — 영상 내내 '신한은행' 켜짐, 두 칸 다 눌린 적 없음(JSON providerToggle.selectedThroughoutVideo) → 둘 다 비활성 */
+const PROVIDERS: SolProductChip[] = [
+  { key: 'bank', label: '신한은행', disabled: true },
+  { key: 'life', label: '신한라이프', disabled: true },
+]
+
+/** 캐러셀 그림 — 3장 모두 같은 그림(JSON 'identical … graphic', 스펙 promo-art notes 같은 자리 평균차 0.75–1.08). 프로모 그림이라
+ *  중립 대체. 그림 칸(패널 기준 x 224–360 · y 0–186.8) 안 자리 = 스펙 cssBox (237.5, 351.5) − 패널 (224, 253.4) = (13.5, 98.1) */
+const PROMO_ART = <InsurancePromoArtNeutral style={{ position: 'absolute', left: 237.5 - 224, top: 98.1 }} />
+
+/**
+ * SOLmate 추천상품 3장 — JSON topPromoCarousel 은 3장 모두 badge 'SOLmate 추천상품' 이지만 영상은 1장째에만 라벨이 있다
+ * (191.4~192.8초 1/3 라벨 줄 있음 · 193.5~194.2초 2/3 · 195.2~195.9초 3/3 첫 줄이 바로 제목 — 패널 윗변 → 제목 첫 줄 잉크가 라벨 없는
+ * 자리). 줄바꿈·글자도 영상 그대로:
+ *   1/3 제목 3줄 '가입 후 5년 유지 시,' / '최저계약자적립액 보장' / '(1종 보증형限)' (191.6초), 부제 '삼성' / '플래티넘행복연금보험(B2601)' /
+ *       '(거치형, 무배당)' — 셋째 줄은 글 칸 아래 끝에서 잘린다(SolProductCarousel 머리 주석 191.8초; JSON '(거치형 무배당)' 은 쉼표 유실).
+ *   2/3 '필드 위 걱정없이 실력발휘 준비!' 는 '…실력발휘' / '준비!' 로 저절로 줄바꿈(194.0초), 둘째 줄 '스윙도 보험료도 가볍게'.
+ *   3/3 '안전한 여행을 위한' / '출국 전 필수품 !' — 영상은 '필수품' 과 '!' 사이에 띄어쓰기가 있다(195.5초, JSON 은 붙여 씀).
+ */
+const SLIDES: SolProductCarouselSlide[] = [
   {
-    tag: 'SOLmate 추천상품',
-    headline: '가입 후 5년 유지 시,\n최저계약자적립액 보장 (1종 보증형限)',
-    productLines: ['삼성', '플래티넘행복연금보험(B2601)', '(거치형 무배당)'],
+    key: 'pension-annuity',
+    label: 'SOLmate 추천상품',
+    headline: '가입 후 5년 유지 시,\n최저계약자적립액 보장\n(1종 보증형限)',
+    subtitle: '삼성\n플래티넘행복연금보험(B2601)\n(거치형, 무배당)',
+    image: PROMO_ART,
   },
   {
-    tag: 'SOLmate 추천상품',
+    key: 'mini-golf',
     headline: '필드 위 걱정없이 실력발휘 준비!\n스윙도 보험료도 가볍게',
-    productLines: ['신한 쏠편한 미니골프보험'],
+    subtitle: '신한 쏠편한 미니골프보험',
+    image: PROMO_ART,
   },
   {
-    tag: 'SOLmate 추천상품',
-    headline: '안전한 여행을 위한 출국 전 필수품!',
-    productLines: ['신한 쏠편한 해외여행보험'],
+    key: 'travel',
+    headline: '안전한 여행을 위한\n출국 전 필수품 !',
+    subtitle: '신한 쏠편한 해외여행보험',
+    image: PROMO_ART,
   },
 ]
 
-/* ───────────────────────── 보장 / 저축투자 공용 퀵링크 CTA (양쪽 섹션에 동일하게 반복) ───────────────────────── */
-const QUICK_LINKS_CTA: SolProductCta = {
-  title: '비과세 한도 알아보기',
-  rows: [
-    { label: '보험관련 세금혜택 확인하기' },
-    { label: '나에게 맞는 보험 찾기' },
-    { label: '보험사별, 유형별 보험 상품 검색' },
-  ],
+/** 두 섹션 앞에 똑같이 반복되는 CTA 박스 2행(JSON leadingCTAs — 헤더 숫자에 안 들어감). 두 박스 바탕이 같아(#1a1f33) 같은 크롭 */
+const QUICK_LINKS: SolProductCtaBlock[] = [
+  {
+    rows: [
+      { icon: art('product-insurance.cta-tax'), title: '비과세 한도 알아보기', subtitle: '보험관련 세금혜택 확인하기' },
+      { icon: art('product-insurance.cta-scale'), title: '나에게 맞는 보험 찾기', subtitle: '보험사별, 유형별 보험 상품 검색' },
+    ],
+  },
+]
+
+/** 보장 7 — 7행 모두 부제 없음(JSON notes 'ONLY an icon + name + chevron') */
+const COVER_ITEMS: SolProductItem[] = [
+  { icon: art('product-insurance.item-injury'), name: '상해' },
+  { icon: art('product-insurance.item-cancer'), name: '암.건강' },
+  { icon: art('product-insurance.item-dementia'), name: '치매' },
+  { icon: art('product-insurance.item-tooth'), name: '치아' },
+  { icon: art('product-insurance.item-travel'), name: '여행자' },
+  { icon: art('product-insurance.item-loan-repay'), name: '대출상환' },
+  { icon: art('product-insurance.item-golf'), name: '골프' },
+]
+
+/** 보장 리스트 뒤 띠 — JSON trailingCTA '보험, 가입절차와 이용안내 확인하기' 는 영상에서 '…이용안내' / '확인하기' 두 줄(197.0초) */
+const COVER_AFTER: SolProductCtaBlock[] = [
+  { variant: 'band', title: '보험, 가입절차와 이용안내\n확인하기', link: '서비스 안내', art: <InsuranceBandGuideNeutral /> },
+]
+
+/** 저축 투자 3 — '변액' 만 부제(JSON notes) */
+const SAVING_ITEMS: SolProductItem[] = [
+  { icon: art('product-insurance.item-variable'), name: '변액', subtitle: '1일 1회 적합성 진단 후, 상품 확인가능해요' },
+  { icon: <InsuranceItemRetireNeutral />, name: '노후대비' },
+  { icon: art('product-insurance.item-tax-deduct'), name: '세액공제' },
+]
+
+/* ───────────────────────── 칩 · 타일 그림 ───────────────────────── */
+
+/** 칩 아이콘 — 켜짐(흰 알약)/꺼짐(어두운 알약) 바탕이 구워진 크롭 두 벌 */
+const CHIP_ART: Readonly<Record<GroupKey, { on: SolArtKey; off: SolArtKey }>> = {
+  cover: { on: 'product-insurance.chip-cover-on', off: 'product-insurance.chip-cover-off' },
+  saving: { on: 'product-insurance.chip-saving-on', off: 'product-insurance.chip-saving-off' },
 }
 
-/* ───────────────────────── 보장 7 (전부 부제 없음, 원본 그대로) ───────────────────────── */
-const COVERAGE_ITEMS: SolProductItem[] = [
-  { icon: 'insurance', name: '상해' }, // 주황/탄색 밴드(반창고) 아이콘 — 전용 범주 없어 일반 보장/보험 테마 'insurance'(우산형 방패)로 매핑
-  { icon: 'health', name: '암.건강' }, // 빨간 심장+ECG 라인 — 'health' 아이콘(심장+맥박선)과 형태 거의 동일
-  { icon: 'health', name: '치매' }, // 뇌 실루엣 — 전용 범주 없어 의료/건강 테마 'health' 재사용
-  { icon: 'health', name: '치아' }, // 치아 아이콘 — 전용 범주 없어 의료/건강 테마 'health' 재사용
-  { icon: 'forex', name: '여행자' }, // 파란 캐리어/여행가방 — SolProductForex 가 이미 쓴 "여행가방류 → forex" 매핑 원칙과 동일
-  { icon: 'loan', name: '대출상환' }, // 금동전+사람 실루엣 — 대출 상환 테마라 'loan'
-  { icon: 'gift', name: '골프' }, // 골프 깃발 — 전용 범주 없어 다른 화면들의 "니치 라이프스타일 상품 → gift" 원칙과 동일하게 매핑
-]
+const TILE_ART: Readonly<Record<GroupKey, SolArtKey>> = {
+  cover: 'product-insurance.tile-cover',
+  saving: 'product-insurance.tile-saving',
+}
 
-/* ───────────────────────── 저축 투자 3 ───────────────────────── */
-const SAVINGS_INVEST_ITEMS: SolProductItem[] = [
-  { icon: 'invest', name: '변액', subtitle: '1일 1회 적합성 진단 후, 상품 확인가능해요' }, // 빨강/파랑 상승 바차트 — 'invest' 아이콘과 형태 일치
-  { icon: 'pension', name: '노후대비' }, // 복숭아톤 고령자 실루엣 — 'pension' 아이콘(사람+시계, 금/복숭아 톤)과 색감·형태가 가장 근접
-  { icon: 'bank', name: '세액공제' }, // 흰 은행/법원 건물(기둥+지붕) 아이콘 — 'bank' 건물 픽토그램과 형태 일치
-]
+const LEAD_ART: Readonly<Record<GroupKey, SolArtKey>> = {
+  cover: 'product-insurance.lead-cover',
+  saving: 'product-insurance.lead-saving',
+}
+
+/* ───────────────────────── 스크롤 스파이 ───────────────────────── */
+
+/** 칩 줄 밑변 — 스크롤 컨테이너 윗변 기준(붙은 서브탭 54.5 + sticky 칩 줄 68 = 122.5, 화면 y 146.5) */
+const CHIP_ROW_BOTTOM = 54.5 + 68
+
+/**
+ * 활성 칩 규칙 — 섹션 '시작'(그 섹션 상자 윗변)이 칩 줄 밑변 선(122.5)에 닿거나 위로 올라가면 그 섹션, 아니면 앞 섹션.
+ * 영상(프레임별 내용 위치 → 이 화면 scrollTop 으로 환산, 근거는 SolProductInsurance.css 머리 '스크롤 스파이'):
+ *   아래로: #3981(197.834초) 보장 · #3982(197.884초) 저축 투자. 위로: #4012(198.885초) 저축 투자 · #4013(198.918초) 보장.
+ */
+function activeGroup(root: HTMLElement, scroller: HTMLElement): GroupKey {
+  const line = scroller.getBoundingClientRect().top + CHIP_ROW_BOTTOM
+  let current: GroupKey = GROUPS[0].key
+  for (const g of GROUPS) {
+    const el = root.querySelector<HTMLElement>(`[data-insurance-group="${g.key}"]`)
+    if (el && el.getBoundingClientRect().top <= line + 0.01) current = g.key
+  }
+  return current
+}
 
 export default function SolProductInsurance() {
-  // SolProductPension/Deposit 과 같은 관례(ref + data-group 속성 + 이펙트/핸들러 안에서 querySelector)
   const rootRef = useRef<HTMLDivElement | null>(null)
-  const chipStickyRef = useRef<HTMLDivElement | null>(null)
+  const [active, setActive] = useState<GroupKey>('cover')
 
-  const [activeGroup, setActiveGroup] = useState<GroupKey>('coverage')
-  const [slide, setSlide] = useState(0)
-  const [paused, setPaused] = useState(false)
-
-  const scrollToGroup = (key: GroupKey) => {
-    setActiveGroup(key)
-    const el = rootRef.current?.querySelector<HTMLElement>(`[data-group="${key}"]`)
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  // 스크롤-스파이: 실제 스크롤 컨테이너는 SolTabLayout 의 `.sol-tab-layout__body`(이 화면 자신이 아니다).
   useEffect(() => {
     const root = rootRef.current
-    const scrollEl = root?.closest<HTMLElement>('.sol-tab-layout__body')
-    if (!root || !scrollEl) return
-
+    const scroller = root?.closest<HTMLElement>('.sol-tab-layout__body')
+    if (!root || !scroller) return
+    let raf = 0
     const update = () => {
-      const chipBottom = chipStickyRef.current?.getBoundingClientRect().bottom ?? 0
-      let current: GroupKey = GROUPS[0].key
-      for (const g of GROUPS) {
-        const el = root.querySelector<HTMLElement>(`[data-group="${g.key}"]`)
-        if (el && el.getBoundingClientRect().top <= chipBottom + 1) {
-          current = g.key
-        }
-      }
-      setActiveGroup(current)
+      raf = 0
+      setActive(activeGroup(root, scroller))
     }
-
+    const schedule = () => {
+      if (raf === 0) raf = requestAnimationFrame(update)
+    }
     update()
-    scrollEl.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
+    scroller.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
     return () => {
-      scrollEl.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      if (raf !== 0) cancelAnimationFrame(raf)
+      scroller.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
     }
   }, [])
 
-  // 캐러셀 자동 전환(4초) — 3슬라이드 모두 영상에서 확인된 전체 분기라 패턴#3 기준 완전 동작(일시정지 버튼으로
-  // 멈출 수 있음, SolProductForex/Savings 와 동일 기법 재사용)
-  useEffect(() => {
-    if (paused) return
-    const id = setInterval(() => setSlide((s) => (s + 1) % PROMO_SLIDES.length), 4000)
-    return () => clearInterval(id)
-  }, [paused])
+  useShellBottomTone(rootRef)
 
-  const goPrev = () => setSlide((s) => (s - 1 + PROMO_SLIDES.length) % PROMO_SLIDES.length)
-  const goNext = () => setSlide((s) => (s + 1) % PROMO_SLIDES.length)
-
-  const chips: SolProductChip[] = GROUPS.map((g) => ({ key: g.key, label: g.label }))
+  // 칩: 눌린 적 없음 → disabled(같은 밝기, 클릭 무시). 활성 표시는 스크롤 스파이
+  const chips: SolProductChip[] = GROUPS.map((g) => ({
+    key: g.key,
+    label: g.label,
+    disabled: true,
+    icon: art(g.key === active ? CHIP_ART[g.key].on : CHIP_ART[g.key].off),
+  }))
+  // 타일: 눌린 적 없음 → onSelect 없이(전부 비활성)
+  const tiles: SolProductTile[] = GROUPS.map((g) => ({ key: g.key, label: g.label, icon: art(TILE_ART[g.key]) }))
 
   return (
     <div className="sol-screen sol-product-page sol-product-insurance" ref={rootRef}>
-      {/* ───────── "모든상품" 타이틀 바 (공유 프리미티브 계약 밖 — 이 화면이 직접 중복 구현, 스크롤하면 사라짐) ───────── */}
-      <header className="sol-product-insurance__header">
-        <h1 className="sol-product-insurance__title">
-          모든상품
-          <Chevron direction="down" />
-        </h1>
-        <div className="sol-product-insurance__header-icons" aria-hidden="true">
-          <CartIcon />
-          <SparkleIcon />
-          <SearchMenuIcon />
-        </div>
-      </header>
+      <SolProductTitleBar />
+      <SolProductSubTabs active="insurance" sticky />
+      <SolProductChipRow sticky chips={chips} active={active} onSelect={() => {}} ariaLabel="보험 상품 종류" />
+      <SolProductChipRow variant="segmented" chips={PROVIDERS} active="bank" onSelect={() => {}} ariaLabel="보험 판매 회사" />
+      <SolProductTileGrid tiles={tiles} ariaLabel="보험 상품 종류" />
+      <InsuranceCarousel />
 
-      {/* ───────── 9탭 서브탭 (공유, sticky 래퍼는 이 화면이 감싼다) ───────── */}
-      <div className="sol-product-insurance__subtabs-sticky">
-        <SolProductSubTabs active="insurance" />
+      <div data-insurance-group="cover">
+        <SolProductSection
+          look="list"
+          afterBanner
+          title="보장"
+          count={7}
+          leading={art(LEAD_ART.cover)}
+          chevron
+          ctas={QUICK_LINKS}
+          items={COVER_ITEMS}
+          ctasAfter={COVER_AFTER}
+        />
+      </div>
+      <div data-insurance-group="saving">
+        <SolProductSection look="list" title="저축 투자" count={3} leading={art(LEAD_ART.saving)} chevron ctas={QUICK_LINKS} items={SAVING_ITEMS} />
       </div>
 
-      <div className="sol-product-insurance__body">
-        {/* ───────── 공급자 토글 "신한은행 | 신한라이프" (공용 ChipRow 재사용, sticky 아님·일반 흐름) ───────── */}
-        <div className="sol-product-insurance__provider">
-          <SolProductChipRow chips={PROVIDER_CHIPS} active={PROVIDER_ACTIVE} onSelect={() => {}} />
-        </div>
-
-        {/* ───────── 보장 / 저축투자 점프 칩 (공용, 서브탭 바로 밑 sticky — 2개 전부 동작, disabled 없음) ───────── */}
-        <div className="sol-product-insurance__chips-sticky" ref={chipStickyRef}>
-          <SolProductChipRow chips={chips} active={activeGroup} onSelect={(key) => scrollToGroup(key as GroupKey)} />
-        </div>
-
-        {/* ───────── 탭 전용 프로모 캐러셀(3슬라이드, 비내비게이션 — 컨트롤만 동작) ───────── */}
-        <div className="sol-product-insurance__carousel" role="group" aria-label="보험 탭 프로모션">
-          <div
-            className="sol-product-insurance__carousel-track"
-            style={{ transform: `translateX(-${slide * (100 / PROMO_SLIDES.length)}%)` }}
-          >
-            {PROMO_SLIDES.map((s, i) => (
-              <div className="sol-product-insurance__slide" key={s.productLines[0] + i} aria-hidden={i !== slide}>
-                <div className="sol-product-insurance__slide-text">
-                  <span className="sol-product-insurance__slide-tag">{s.tag}</span>
-                  <span className="sol-product-insurance__slide-headline">{s.headline}</span>
-                  <span className="sol-product-insurance__slide-product">
-                    {s.productLines.map((line, li) => (
-                      <span key={li}>{line}</span>
-                    ))}
-                  </span>
-                </div>
-                <span className="sol-product-insurance__slide-visual" aria-hidden="true">
-                  <CashHeartCoinsIllust />
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="sol-product-insurance__carousel-controls">
-            <button type="button" className="sol-product-insurance__carousel-btn" aria-label="이전 슬라이드" onClick={goPrev}>
-              <Chevron direction="left" />
-            </button>
-            <span className="sol-product-insurance__carousel-index" aria-live="polite">
-              {slide + 1}/{PROMO_SLIDES.length}
-            </span>
-            <button type="button" className="sol-product-insurance__carousel-btn" aria-label="다음 슬라이드" onClick={goNext}>
-              <Chevron direction="right" />
-            </button>
-            <button
-              type="button"
-              className="sol-product-insurance__carousel-btn sol-product-insurance__carousel-pause"
-              aria-label={paused ? '자동재생 켜기' : '자동재생 끄기'}
-              aria-pressed={paused}
-              onClick={() => setPaused((p) => !p)}
-            >
-              {paused ? <PlayIcon /> : <PauseIcon />}
-            </button>
-          </div>
-        </div>
-
-        <div className="sol-product-insurance__groups">
-          {/* ───────── 보장 7 ───────── */}
-          <div className="sol-product-insurance__group" data-group="coverage">
-            <SolProductSection title="보장" count={7} cta={QUICK_LINKS_CTA} items={COVERAGE_ITEMS} />
-            {/* 트레일링 CTA(리스트 뒤) — SolProductSection 의 cta 슬롯은 리스트 "앞"에만 렌더되는 계약이라
-                이 화면이 섹션 바로 밑에 별도 카드로 직접 그린다(Loan 탭의 탭 전체 CTA 카드와 같은 기법) */}
-            <div className="sol-product-insurance__trailing-cta">
-              <span className="sol-product-insurance__trailing-cta-icon" aria-hidden="true">
-                <DocsMegaphoneIcon />
-              </span>
-              <span className="sol-product-insurance__trailing-cta-text">보험, 가입절차와 이용안내 확인하기</span>
-              <span className="sol-product-insurance__trailing-cta-link">
-                서비스 안내
-                <Chevron />
-              </span>
-            </div>
-          </div>
-
-          {/* ───────── 저축 투자 3 ───────── */}
-          <div className="sol-product-insurance__group" data-group="savingsInvest">
-            <SolProductSection title="저축 투자" count={3} cta={QUICK_LINKS_CTA} items={SAVINGS_INVEST_ITEMS} />
-          </div>
-        </div>
-
-        {/* ───────── 규제 고지 풋터(비내비게이션, 공개 법정 고지) ───────── */}
-        <footer className="sol-product-insurance__footer">
-          <span className="sol-product-insurance__footer-link">
-            보험대리점 등록증
-            <Chevron />
+      {/* 규제 고지 풋터 — 공개 법정 고지(회사 단위 등록번호, JSON privacyNote). 링크는 눌린 적 없음 → 보이되 비활성 */}
+      <footer className="sol-product-insurance__footer">
+        <button type="button" className="sol-product-insurance__footer-link" aria-disabled="true">
+          보험대리점 등록증
+          <span className="sol-product-insurance__footer-chev" aria-hidden="true">
+            {art('product-insurance.footer-chev')}
           </span>
-          <span className="sol-product-insurance__footer-line">판매회사 신한은행</span>
-          <span className="sol-product-insurance__footer-line">보험대리점 등록번호 2003098011</span>
-        </footer>
-      </div>
+        </button>
+        <p className="sol-product-insurance__footer-line">판매회사 신한은행</p>
+        <p className="sol-product-insurance__footer-line">보험대리점 등록번호 2003098011</p>
+      </footer>
     </div>
   )
 }
 
-/* ───────────────────────── 아이콘 — 공유 export 없이 각 파일 로컬 재정의 관례(SolHome.tsx:358,
-   SolFinanceBank.tsx:206 과 동일, CartIcon/SparkleIcon/SearchMenuIcon 도형은 SolProductDiscover/Deposit/Savings/
-   Forex/Loan/Pension 과 같은 "모든상품" 타이틀 바 중복 구현) ───────────────────────── */
+/* ───────────────────────── 캐러셀 자동 넘김 박자 ───────────────────────── */
 
-/** 방향별 회전 쉐브론 — 다른 상품 화면들의 Chevron({direction}) 과 같은 원칙(기본 도형 하나 + rotate) */
-function Chevron({ direction = 'right' }: { direction?: 'left' | 'right' | 'up' | 'down' }) {
-  const rotate =
-    direction === 'up' ? 'rotate(-90deg)' : direction === 'down' ? 'rotate(90deg)' : direction === 'left' ? 'rotate(180deg)' : undefined
+/** 자동 넘김 간격 — 공용 캐러셀 기본값과 같다(영상 2→3 = 첫 렌더 + 3.02~3.07초) */
+const AUTOPLAY_MS = 3000
+/** 공용 캐러셀이 받는 가장 짧은 간격(SolProductCarousel: Math.max(autoplayMs, SLIDE_MS 750 + 100)) */
+const MIN_INTERVAL_MS = 850
+/** 계획한 넘김 뒤 다시 계획하기까지 기다리는 시간 — 공용 타이머가 먼저 넘기게 */
+const AFTER_FIRE_MS = 60
+/** 같은 박자로 보는 허용 오차(ms) */
+const BEAT_TOL_MS = 8
+
+/**
+ * 공용 캐러셀 자동 넘김 타이머의 거울(SolProductCarousel 의 자동 넘김 useEffect 와 같은 규칙):
+ * 켜짐(autoplayMs > 0 이고 손가락을 안 대고 있음) 동안만 남은 시간이 줄고, 0 이 되면 넘기고 간격(interval)부터 다시 센다.
+ * 꺼질 때 남은 시간을 rest 에 남기고, 다시 켜지면 min(rest, interval) 뒤에 넘긴다.
+ */
+interface SharedAutoplayTimer {
+  running: boolean
+  interval: number
+  started: number
+  duration: number
+  rest: number
+}
+
+function timerRest(t: SharedAutoplayTimer, now: number): number {
+  if (!t.running) return t.rest
+  const e = now - t.started
+  return e < t.duration ? t.duration - e : t.interval - ((e - t.duration) % t.interval)
+}
+
+function timerSet(t: SharedAutoplayTimer, run: boolean, interval: number, now: number) {
+  if (t.running && run && t.interval === interval) return
+  if (t.running) {
+    t.rest = timerRest(t, now)
+    t.running = false
+  }
+  if (run) {
+    t.duration = Math.min(Math.max(0, t.rest), interval)
+    t.started = now
+    t.interval = interval
+    t.running = true
+  }
+}
+
+/**
+ * SOLmate 추천상품 캐러셀 + 자동 넘김 박자(머리 주석 '동작' 근거). 영상의 박자 = 보이는 동안 3000 마다(첫 렌더 또는 다시 보인
+ * 때부터), 손가락을 대고 있어도 박자는 그대로, sticky 줄 밑으로 가려지면 멈춤. 공용 캐러셀은 누르는 동안 타이머를 멈추고 가려져도
+ * 계속 돌므로, 탭이 위 거울로 공용 타이머의 남은 시간을 따라가며 autoplayMs 를 바꿔 다음 넘김을 영상 박자(due)에 맞춘다:
+ *   남은 시간 = due 까지  → 그대로(평소 — 3000 켜 둔 채 아무것도 안 함)
+ *   남은 시간 < due 까지  → 끄고, due − 남은 시간 에 3000 으로 켠다(가려졌다 다시 보일 때)
+ *   남은 시간 > due 까지  → 간격을 due 까지로 줄여 켜고(최소 850), 넘긴 뒤 위 둘째 줄로 3000 박자에 돌아온다(손가락을 뗀 뒤)
+ * 손가락을 대고 있는 동안 박자가 돌아오면(영상에 없는 경우) 그 넘김은 건너뛰고 다음 박자에 넘긴다.
+ * 가려짐 = 캐러셀 상자가 스크롤 컨테이너 윗변 + 122.5(sticky 칩 줄 밑변, 화면 146.5) 아래에 한 줄도 안 보임 — 저축 탭과 같은 선.
+ * 실측(Playwright, 영상 시간표 그대로 재현 — 56 끌기 T+0.53~1.49 · 쓸기 T+1.55~1.88 · 382/719/1074/끝 T+4.62/5.25/5.88/6.47 · 맨 위 T+7.34):
+ *   2→3 움직임 시작 T+2.99~3.006(영상 #3908~#3909 = T+3.021~3.070; 공용 그대로면 T+3.28), 그 뒤 T+10 까지 넘김 없음 → T+8.29 · 8.69
+ *   (영상 #4035 · #4041) 3/3. 손가락 1초 누름(T+1.0~2.0): 2→3 T+3.003. 가렸다(T+1.5) 다시 보임(T+4.0): 다음 넘김 T+7.06.
+ */
+function InsuranceCarousel() {
+  const wrapRef = useRef<HTMLDivElement | null>(null)
+  const [autoplayMs, setAutoplayMs] = useState(AUTOPLAY_MS)
+
+  useEffect(() => {
+    const el = wrapRef.current
+    const scroller = el?.closest<HTMLElement>('.sol-tab-layout__body')
+    if (!el || !scroller || typeof IntersectionObserver === 'undefined') return
+    const start = performance.now()
+    // 마운트 때 공용 타이머는 3000 으로 막 시작했다(자식 효과가 먼저 돈다)
+    const timer: SharedAutoplayTimer = { running: true, interval: AUTOPLAY_MS, started: start, duration: AUTOPLAY_MS, rest: AUTOPLAY_MS }
+    let ms = AUTOPLAY_MS
+    let visible = true
+    let holdId: number | null = null
+    let phase = start
+    let wake = 0
+
+    const apply = (next: number, now: number) => {
+      if (next === ms) return
+      ms = next
+      timerSet(timer, ms > 0 && holdId === null, Math.max(ms, MIN_INTERVAL_MS), now)
+      setAutoplayMs(next)
+    }
+    const plan = () => {
+      window.clearTimeout(wake)
+      const now = performance.now()
+      if (!visible) {
+        apply(0, now)
+        return
+      }
+      if (holdId !== null) return
+      const due = phase + Math.max(1, Math.ceil((now - phase + BEAT_TOL_MS) / AUTOPLAY_MS)) * AUTOPLAY_MS
+      const lead = due - now
+      const rest = timerRest(timer, now)
+      let next: number
+      if (Math.abs(rest - lead) <= BEAT_TOL_MS) {
+        apply(AUTOPLAY_MS, now)
+        if (timer.interval === AUTOPLAY_MS) return
+        next = due + AFTER_FIRE_MS
+      } else if (rest < lead) {
+        apply(0, now)
+        next = due - rest
+      } else {
+        apply(Math.max(lead, MIN_INTERVAL_MS), now)
+        next = now + timerRest(timer, now) + AFTER_FIRE_MS
+      }
+      wake = window.setTimeout(plan, Math.max(0, next - performance.now()))
+    }
+
+    // 손가락 — 공용 캐러셀과 같은 조건(패널 안, 버튼 밖에서 누름 → 같은 pointerId 를 떼거나 취소할 때까지)
+    const onDown = (e: PointerEvent) => {
+      const t = e.target instanceof Element ? e.target : null
+      if (!t?.closest('.sol-product-carousel__viewport') || t.closest('button')) return
+      holdId = e.pointerId
+      window.clearTimeout(wake)
+      timerSet(timer, false, timer.interval, performance.now())
+    }
+    const onUp = (e: PointerEvent) => {
+      if (holdId === null || e.pointerId !== holdId) return
+      holdId = null
+      timerSet(timer, ms > 0, Math.max(ms, MIN_INTERVAL_MS), performance.now())
+      plan()
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const v = entries[entries.length - 1].isIntersecting
+        if (v === visible) return
+        visible = v
+        if (v) phase = performance.now()
+        plan()
+      },
+      { root: scroller, rootMargin: `-${CHIP_ROW_BOTTOM}px 0px 0px 0px` },
+    )
+    io.observe(el)
+    el.addEventListener('pointerdown', onDown)
+    el.addEventListener('pointerup', onUp)
+    el.addEventListener('pointercancel', onUp)
+    return () => {
+      window.clearTimeout(wake)
+      io.disconnect()
+      el.removeEventListener('pointerdown', onDown)
+      el.removeEventListener('pointerup', onUp)
+      el.removeEventListener('pointercancel', onUp)
+    }
+  }, [])
+
   return (
-    <svg
-      className="sol-product-insurance__chevron"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={{ transform: rotate }}
-      aria-hidden="true"
-    >
-      <polyline points="9 5 16 12 9 19" />
-    </svg>
+    <div ref={wrapRef}>
+      <SolProductCarousel slides={SLIDES} autoplayMs={autoplayMs} ariaLabel="SOLmate 추천상품" />
+    </div>
   )
 }
 
-function CartIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 6.5h2.2l1 11a1.8 1.8 0 0 0 1.8 1.6h8.6a1.8 1.8 0 0 0 1.78-1.52l1.12-7.08H7.1" />
-      <circle cx="9.3" cy="20.3" r="1.3" fill="currentColor" stroke="none" />
-      <circle cx="16.6" cy="20.3" r="1.3" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-function SparkleIcon() {
-  // SolFinanceBank/Card 의 "반짝임(AI)" 아이콘과 동일 계열 도형 — 공유 export 없어 로컬 재정의
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" />
-    </svg>
-  )
-}
-
-function SearchMenuIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 4.5 H20.5" />
-      <path d="M3.5 11 H8" />
-      <path d="M3.5 16.5 H7" />
-      <circle cx="14.5" cy="13" r="4.5" />
-      <path d="M18 16.5 L20.5 19" />
-    </svg>
-  )
-}
-
-/** 일시정지 — 캐러셀 재생/정지 토글(기본 상태: 재생 중이므로 pause 글리프 표시) */
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="6" y="5" width="4.2" height="14" rx="1.2" />
-      <rect x="13.8" y="5" width="4.2" height="14" rx="1.2" />
-    </svg>
-  )
-}
-
-/** 재생 — 일시정지 상태일 때 표시 */
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M7.2 4.8 L19.2 12 L7.2 19.2 Z" />
-    </svg>
-  )
-}
-
-/** 캐러셀 공용 일러스트(지폐 다발 + 분홍 하트 + 금동전 2개) — JSON "3D stack of cash bills with a pink heart
- *  and two ₩-coin tokens overlapping it" 설명 기반 단순 플랫 SVG. JSON 이 3슬라이드 모두 "identical ... graphic
- *  (shared component, not golf/travel-specific art)"이라고 명시해 슬라이드별로 다른 그림을 지어내지 않고 이
- *  하나만 공유 재사용한다. 공유 18종 카테고리 아이콘과 별개(화면 전용 배너 일러스트). */
-function CashHeartCoinsIllust() {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <rect x="7" y="24" width="42" height="26" rx="4" fill="#3fae6a" />
-      <rect x="7.8" y="24.8" width="40.4" height="24.4" rx="3.3" fill="none" stroke="#2c8a51" strokeWidth="1.4" />
-      <circle cx="28" cy="37" r="7.5" fill="none" stroke="#cdeedb" strokeWidth="1.5" />
-      <circle cx="45" cy="48" r="7.4" fill="#f5c94a" />
-      <circle cx="45" cy="48" r="3.8" fill="none" stroke="#d9a62a" strokeWidth="1.1" />
-      <circle cx="54" cy="42" r="6.4" fill="#f2b84c" />
-      <circle cx="54" cy="42" r="3.2" fill="none" stroke="#d9a62a" strokeWidth="1" />
-      <path d="M38 24c3-3 7-5.6 7-10.2a5 5 0 0 0-9-3A5 5 0 0 0 27 13.8c0 4.6 4 7.2 7 10.2z" fill="#f06ea0" />
-    </svg>
-  )
-}
-
-/** 트레일링 CTA 전용 아이콘(종이 문서 더미 + 파란 메가폰) — JSON "stack of white papers/documents with a blue
- *  megaphone/speaker" 설명 기반 단순 플랫 SVG. 공유 18종 카테고리 아이콘과 별개(이 화면 전용 장식, 다른
- *  화면들의 탭 전체 CTA 전용 아이콘과 같은 원칙 — 예: SolProductLoan 의 ScaleIcon). */
-function DocsMegaphoneIcon() {
-  return (
-    <svg viewBox="0 0 44 44" aria-hidden="true">
-      <rect x="8" y="8" width="20" height="26" rx="2" fill="#dfe3ec" />
-      <rect x="11" y="5" width="20" height="26" rx="2" fill="#f5f6f9" stroke="#c7ccd9" strokeWidth="1.2" />
-      <rect x="14.5" y="10.5" width="13" height="2" rx="1" fill="#aab2c4" />
-      <rect x="14.5" y="15" width="13" height="2" rx="1" fill="#aab2c4" />
-      <rect x="14.5" y="19.5" width="8" height="2" rx="1" fill="#aab2c4" />
-      <path d="M26 27 L36 23 V33 L26 30Z" fill="#2f6ff0" />
-      <path d="M26 27 V30 L23.5 30 Q22 30 22 28.3 Q22 27 23.5 27 Z" fill="#1f4fa8" />
-      <path d="M38 24.5 Q40 26.5 38 31" fill="none" stroke="#2f6ff0" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
+/**
+ * 셸 아래쪽(탭바 스크림 · 시스템 내비바) 바탕을 페이지 바탕(#0a0f1c)으로 — 이 탭이 마운트돼 있는 동안만 .sol-shell 에
+ * data-sol-product-insurance-bottom 을 단다(언마운트 때 지움; SolProductSubTabs 의 data-sol-product-navy 상태바 계약과 같은 방식, :has() 안 씀).
+ * 근거(CSS 주석): 영상 보험 탭 전 구간에서 탭바 알약 밖 · 내비바 칸이 (10,15,28) — 셸 기본(순검정)과 다르다.
+ */
+function useShellBottomTone(rootRef: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const shell = rootRef.current?.closest<HTMLElement>('.sol-shell')
+    if (!shell) return
+    shell.setAttribute('data-sol-product-insurance-bottom', '')
+    return () => shell.removeAttribute('data-sol-product-insurance-bottom')
+  }, [rootRef])
 }
