@@ -1,225 +1,151 @@
-/* SolProductDiscover — 모든상품 메가메뉴 > 발견 탭.
-   타이틀 바 수치는 공유 프리미티브 머리 주석에 이미 기록된 72.0s 실측(576x1280 물리 = 논리 360x800 의
-   1.6배)을 그대로 재사용한다 — "모든상품 ⌄" + 장바구니/반짝임/검색 3아이콘 바는 SolFinanceCard 의
-   "금융"+✦+⌕ 머리(.sol-finance-card__header: height 58.5px, padding 3.5px 20px 0 20px, title 24px/700,
-   아이콘 gap 18px/22px)와 완전히 같은 치수 패밀리라고 그 주석에 명시돼 있어 그 값을 그대로 가져왔다
-   (아이콘 한 개 늘어난 것만 다름). 스크롤하면 이 타이틀 바는 같이 사라지고 9탭 서브탭만 sticky 로 남는다
-   (SolFinanceCard/Bank 와 동일 패턴) — 배경은 SolProductSubTabs 자체가 칠하지 않으므로 이 sticky 래퍼가
-   var(--sol-bg) 를 칠한다(발견 탭은 카드 밖이 전부 순검정이라 다른 색이 필요 없다).
-   섹션 카드 바깥 틀(좌우 마진 12px, 둥근 모서리, 패널 배경)은 SolProductSection.css 머리 주석이 명시한 대로
-   "발견 탭 72.0초: 각 섹션이 좌우 12px 마진 + 둥근 모서리의 독립 카드, 카드 밖은 순검정" 실측값을 그대로 쓴다.
-   카드 안쪽 가로 패딩은 20px(이 화면의 검색창/칩 로우가 쓰는 공통 거터와 맞춰, SolProductSection 의 제목/행이
-   margin:0 으로 카드 안쪽 경계에 바로 붙는 점 + SolProductChipRow 자체 padding(20px, 수정 불가)을 상쇄하는
-   음수 마진까지 셋이 전부 같은 x 선에 맞도록 역산한 값 — 아래 __chips 주석 참고). */
+/* SolProductDiscover — 모든상품 메가메뉴 > 발견 탭(v2). 타이틀 바·서브탭·카드 안쪽은 공용 v2 컴포넌트 몫이고, 이 파일은
+   검색 줄 · 서브탭 밑 푸른 띠 · 카드 사이 간격 · 맨 아래 여백만 갖는다.
+   단위 CSS px(360x800 = 영상 576x1280 / 1.6), 좌표는 스크롤 0(맨 위 기준 프레임 A #1259–#1268, 72.21–72.76초)의 화면 좌표,
+   가장자리는 반값 교차(서브픽셀). 색은 기준 프레임(정지 구간 채널별 중앙값) 실측을 #hex 로 적는다.
+   근거 그림·스크립트: C:/Users/Admin/sol-work/scratch/tab-discover/ (refA~refH.png, fitfill.py, fitborder.py, cards.py, shifts.py). */
+
+/* 화면 루트 — 크롭 그림 두 개(검색 줄)의 기준 상자(position:relative, 화면 원점 (0, 24) — TSX ROOT_ORIGIN). 바탕 순검정.
+   isolation: 서브탭 밑 띠(z-index −1)가 루트 바탕 위 · 카드와 검색 줄 아래에 그려지게 쌓임 맥락을 만든다.
+   맨 아래 여백 35.93: G(79.95초 #1417–#1418, 맨 아래 정지) 마지막 카드 밑변 641.07 → 탭바 알약 윗변 677.0(= 스크롤 영역 끝 752 −
+   탭바 패딩 75, SolTabLayout.css) — 최대 스크롤에서 루트 끝이 677 에 온다. */
 .sol-product-discover {
-  --sol-product-discover-card: #0f1727; /* 기존 카드 톤(--sol-fin-bank-card 등)과 동일 값 재사용 */
-  --sol-product-discover-accent: #4e7bf9; /* SolProductSection 의 카운트 색(--sol-product-accent)과 같은 값 — 이
-    메가메뉴 전체가 공유하는 "강조 숫자" 색이라 순위 숫자에도 그대로 맞춰 재사용(파일이 달라 var() 로는
-    못 물려받아 같은 값을 다시 선언) */
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 35.93px;
   background: var(--sol-bg);
 }
 
-/* ───────────────────────── 타이틀 바 ───────────────────────── */
-.sol-product-discover__titlebar {
-  flex: none;
+/* 서브탭 밑 푸른 띠(높이 196.25, 가로로 한결같음): 서브탭 밑변에 매달려 같이 움직인다 — 스크롤 0 에서 134.75~331, 서브탭이 붙은
+   뒤로는 화면에 고정(78.5~274.75)이고 내용이 그 위로 지나간다(카드 바탕 #0a0f1c 는 그대로 — 띠는 카드 뒤라 카드 양옆 x<12 · x>348 과
+   카드 사이 틈에만 보인다). 근거: 기준 프레임 x 1–10 · 350–359 열 평균을 서브탭 밑변에서 잰 거리 d 로 늘어놓으면 A·H(스크롤 0, 밑변
+   134.75)와 B~G 여섯 구간(붙은 상태, 밑변 78.5)이 4px 칸마다 채널 1 단계 안으로 같다(d 44 #040810 ⇔ #040810, d 76–100 둘 다 #060b18,
+   d 140 #04070f ⇔ #04070f) — 내용과 같이 스크롤되는 바탕이 아니다(내용과 같이 움직이게 그렸을 때 B~G 화면 양옆이 어긋났다).
+   색(d → 색): 1.25 #000000 · 15.25 #010205 · 25.25 #020308 · 35.25 #03040b · 45.25 #040810 · 55.25 #050813 · 65.25 #060a16 ·
+   75.25–103.25 #060b18 · 115.25 #060914 · 125.25 #050812 · 135.25 #050811 · 145.25 #03060c · 155.25 #03040a · 165.25 #020308 ·
+   175.25 #010205 · 185.25 #010104 · 196.25 #000000.
+   구현: 서브탭 바로 다음 흐름 자리에 sticky(top = 서브탭 높이 --sol-product-subtabs-h 54.5) · 흐름 공간 0(margin-bottom −196.25) ·
+   z-index −1. 하네스: 띠 영역 평균 차 0.44–0.50(채널 0–255), 스크롤 상태 B~G 양옆 열도 같은 수준. */
+.sol-product-discover__glow {
+  position: sticky;
+  top: var(--sol-product-subtabs-h, 54.5px);
+  z-index: -1;
+  height: 196.25px;
+  margin-bottom: -196.25px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    #000000 1.25px,
+    #010205 15.25px,
+    #020308 25.25px,
+    #03040b 35.25px,
+    #040810 45.25px,
+    #050813 55.25px,
+    #060a16 65.25px,
+    #060b18 75.25px,
+    #060b18 103.25px,
+    #060914 115.25px,
+    #050812 125.25px,
+    #050811 135.25px,
+    #03060c 145.25px,
+    #03040a 155.25px,
+    #020308 165.25px,
+    #010205 175.25px,
+    #010104 185.25px,
+    #000000 196.25px
+  );
+}
+
+/* ───────────────────────── 검색 줄 ───────────────────────── */
+/* 서브탭 밑변 134.75 에서 시작(흐름). position 을 주지 않는다 — 안의 크롭 <img>(solArtImg origin)가 루트 기준으로 놓이게 */
+.sol-product-discover__search {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* '어떤 상품을 찾으세요?' 19.2px/700 #e5e5eb — A 잉크(반값) 가로 48.6~216.5 · 세로 164.7~182.8, 폭 168.0 ⇔ 19.2px 렌더 167.4~167.8
+   (19px 165.8 · 18.5px 161.5); 굵기: 세로획 반값 폭 영상 2.47 · 2.50 · 2.74 · 2.57 · 2.85 ⇔ 700 2.56 · 2.63 · 2.66 · 2.52 · 2.62 /
+   600 2.16 · 2.23 · 2.48 · 2.27 · 2.40. 줄 상자 26 에서 잉크 위 3.3 · 아래 21.2 → 줄 윗변 161.5(서브탭 밑 + 26.75).
+   하네스: 잉크 세로 +0.38~+0.58 · 가로 +0.06~+0.24(글자 기준선이 기기 화소 0.5 단위로 붙어 26.3~26.5 로 내리면 −0.41~−0.63 —
+   남는 차는 반 화소). 반짝임(18x18 크롭 product-discover.search-sparkle, 화면 상자 25.06 / 164.13)은 루트 기준 절대 자리라 흐름 자리를
+   차지하지 않는다(하네스 정합 이동 0, 0). */
+.sol-product-discover__search-title {
+  margin: 0;
+  padding: 26.75px 0 0 48.4px;
+  font-family: var(--sol-product-font);
+  font-size: 19.2px;
+  font-weight: 700;
+  line-height: 26px;
+  color: #e5e5eb;
+  white-space: nowrap;
+}
+
+/* 검색창(누른 적 없음 → aria-disabled 버튼, 같은 밝기): 바깥 가로 22.71~337.29 · 세로 198.66~256.67(A, 휘도 반값 — 테두리 칠 범위
+   frame px 왼 36.33~39.54 · 오른 536.43~539.66 · 위 317.85~321.08 · 아래 407.45~410.67) → 314.58 x 58.01, 테두리 2.0, 알약(반지름 = 높이/2).
+   테두리 색: 130° 선형(테두리 화소를 투영해 고른 각 — 90~180° 중 칸별 분산 최소), 0~28% #2b72fb → 64% #5dcbf5 → 100% #6c8cf6
+   (G 채널 칸 평균: 32% 125 · 40% 146 · 48% 167 · 56% 188 · 64% 203 · 72% 187 · 80% 172 · 88% 155). 하네스 테두리 봉우리 색 차 ≤ 6
+   (영상 오른쪽 위의 회청 화소는 크로마 4:2:0 번짐 — 휘도는 같다).
+   안쪽 바탕: 63° 선형(같은 방법, 40~140°), 0~12% #0c1322 → 31~58% #191e2d → 77~100% #0c1322 — 가운데가 옅게 밝은 띠.
+   하네스 안쪽 네 곳 칸 평균 차 0.6~1.3.
+   위 여백 11.16 = 198.66 − (161.5 + 26), 아래 26.98 = 카드 1 윗변 283.65 − 256.67 */
+.sol-product-discover__search-box {
   box-sizing: border-box;
   display: flex;
-  align-items: center;
-  height: 58.5px;
-  padding: 3.5px 20px 0 20px;
+  align-items: flex-start;
+  width: 314.58px;
+  height: 58.01px;
+  margin: 11.16px 0 26.98px 22.71px;
+  padding: 16.62px 0 0 14.87px;
+  border: 2px solid transparent;
+  border-radius: 29.005px;
+  background:
+    linear-gradient(63deg, #0c1322 12%, #191e2d 31%, #191e2d 58%, #0c1322 77%) padding-box,
+    linear-gradient(130deg, #2b72fb 0%, #2b72fb 28%, #5dcbf5 64%, #6c8cf6 100%) border-box;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.sol-product-discover__title-group {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.sol-product-discover__title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-.sol-product-discover__title-icons {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--sol-text);
-}
-
-.sol-product-discover__title-icons svg {
-  width: 22px;
-  height: 22px;
-}
-
-/* ───────────────────────── 화살표 / 드롭다운 ───────────────────────── */
-.sol-product-discover__chevron {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--sol-label);
-}
-
-.sol-product-discover__chevron--title {
-  width: 20px;
-  height: 20px;
-  color: var(--sol-text);
-}
-
-/* ───────────────────────── 서브탭 (sticky 래퍼 — SolProductSubTabs 자체는 수정하지 않는다) ───────────────────────── */
-.sol-product-discover__sticky {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--sol-bg);
-}
-
-/* ───────────────────────── 본문 ───────────────────────── */
-.sol-product-discover__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 4px 0 24px;
-}
-
-/* ───────────────────────── 검색창 ───────────────────────── */
-.sol-product-discover__search {
-  margin: 10px 20px 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.sol-product-discover__search-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-.sol-product-discover__search-head svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
-}
-
-.sol-product-discover__search-box {
-  margin-top: 10px;
-  padding: 1.4px;
-  border-radius: 16px;
-  /* "subtle blue/cyan gradient border" — 기존 --sol-blue 를 한쪽 끝으로 재사용, 반대쪽만 새 지역값 */
-  background: linear-gradient(135deg, #58d6ff 0%, var(--sol-blue) 100%);
-}
-
-.sol-product-discover__search-inner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 14.6px;
-  background: var(--sol-panel-bg);
-}
-
+/* 'placeholder' 글(입력칸이 아니라 표시 글) 17.33px/400 #828a9f — A 잉크 가로 39.9~190.9 · 세로 220.2~236.3, 폭 151.0 ⇔ 렌더
+   17.25px 150.5 · 17.33px 150.9; 잉크 가운데 228.3 → 줄(22) 윗변 217.3 = 안쪽 윗변 200.7 + 16.62; 글 왼쪽 39.6 = 안쪽 왼변 24.7 + 14.87.
+   하네스: 잉크 왼끝 +0.06 · 오른끝 −0.04 · 세로 가운데 −0.18.
+   돋보기(20x20 크롭 product-discover.search-magnifier, 화면 상자 298.13 / 217.5)는 루트 기준 절대 자리(하네스 정합 이동 0, 0) */
 .sol-product-discover__search-placeholder {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 14.5px;
-  color: var(--sol-muted);
+  font-family: var(--sol-product-font);
+  font-size: 17.33px;
+  font-weight: 400;
+  line-height: 22px;
+  color: #828a9f;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.sol-product-discover__search-inner svg {
-  flex: none;
-  width: 19px;
-  height: 19px;
-  color: var(--sol-label);
+/* ───────────────────────── 순위 5 '한달愛(애)저금통' 의 한자 칸 ───────────────────────── */
+/* '愛' 는 Pretendard 에 없어 대체 글꼴로 그려진다. 공용 섹션은 칸 폭만 앱 폭(0.885em = 15.27)으로 고정하고 굵기는 줄 그대로(600)라
+   이 PC 에서는 Malgun Gothic Bold 로 그려졌다 — 영상(77.85초 E #1374–#1376 중앙값)보다 훨씬 굵다. 영상 잉크(휘도 15→225 정규화 0.5
+   경계): 가로 80.0~94.5 · 세로 367.0~381.0, 잉크 양 85.0 CSS px². 칸 안 정합 뒤 잉크 평균 차(0–1)로 굵기·크기를 골랐다:
+     600 · 1em(지금까지) 0.260(잉크 양 153.4) · 400 · 1em 0.193 · 400 · 0.9em 0.102 · 400 · 0.925em 0.085 · 300 · 0.9em 0.073 ·
+     300 · 0.85em 0.059 · 300 · 0.875em 0.050(잉크 양 72.1, 가로 81.0~94.0 · 세로 368.5~382.0) ← 고름.
+   같은 줄 한글 '한달' · '(애)저금통' 의 정합 차가 0.084 · 0.088 이라 이 글자는 이웃 한글보다 잘 맞는다.
+   글자를 줄이면 칸 안 기준선이 바뀌어 이름 줄이 25 → 26 으로 커지므로(카드 밑변 +1) 줄 높이 0 으로 칸이 줄 상자에 끼지 않게 한다
+   — 글자는 부모 기준선에 그대로 앉는다(이름 줄 362.53~387.53 · 카드 밑변 444.67 그대로, 칸 밖 화소 변화는 굵은 글자가 '(' 쪽으로
+   넘치던 13 화소뿐). 세로 정합: 글자 dy +1.375 · 이웃 한글 +1.125 · +1.25(카드가 짧은 공용 섹션 몫, sharedComponentRequests) →
+   글자 자체 +0.19. 칸 폭은 em 이 글자 크기를 따르므로 0.885em / 0.875 로 15.27 을 지킨다.
+   이 규칙은 공용 섹션의 한자 칸(.sol-product-section__han)을 이 화면 안에서만 덮는다 — 입출금 탭 같은 글자(86.9·87.6초)도 영상은
+   가늘다. 공용 섹션이 같은 값을 갖게 되면 지운다(굵기·크기를 덮을 뿐이라 겹쳐도 두 번 보정되지 않는다). */
+.sol-product-discover .sol-product-section__han {
+  width: calc(0.885em / 0.875);
+  font-size: 0.875em;
+  font-weight: 300;
+  line-height: 0;
 }
 
-/* ───────────────────────── 섹션 카드 (바깥 틀 — SolProductSection 은 스스로 칠하지 않는다) ───────────────────────── */
-.sol-product-discover__card {
-  margin: 0 12px;
-  padding: 20px;
-  border-radius: 22px;
-  background: var(--sol-product-discover-card);
+/* ───────────────────────── 발견 카드 ───────────────────────── */
+/* 카드 사이 검정 7.95: 카드 밑변 → 다음 카드 윗변(B 263.73 → 271.60 · C 663.72 → 671.69 · D 284.75 → 292.62 · E 444.66 → 452.67 ·
+   F 432.46 → 440.42 · G 315.00 → 322.99, 가운데 x 180 열 B 채널 반값) = 7.87 · 7.97 · 7.87 · 8.01 · 7.96 · 7.99 평균 7.95.
+   카드 1 윗변 283.65(A) = 검색창 아래 여백 몫. 카드 자체(바탕 · 모서리 · 안쪽 여백 · x 12~348)는 SolProductSection look='discover'. */
+.sol-product-discover__cards {
   display: flex;
   flex-direction: column;
-}
-
-.sol-product-discover__card-title {
-  /* SolProductSection 의 제목(margin:0, 카드 안쪽 경계에 바로 붙음)과 같은 x 위치에 맞춘다 */
-  margin: 0;
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--sol-text);
-}
-
-/* 칩 로우 — SolProductChipRow 자체 padding(20px, 고정)을 상쇄해 첫 칩이 카드 제목과 같은 x 에서 시작하게 함 */
-.sol-product-discover__chips {
-  margin: 12px -20px 0;
-}
-
-/* 관심사 칩 하위 "여행 준비 필수템 모음" / "함께하면 좋은 상품" — 중첩 SolProductSection 2개를 이어붙임 */
-.sol-product-discover__subsection-stack {
-  display: flex;
-  flex-direction: column;
-}
-
-.sol-product-discover__subsection-stack > .sol-product-section + .sol-product-section {
-  margin-top: 10px;
-}
-
-/* ───────────────────────── 내 또래 인기상품 — 순위 리스트(아이콘 타일 없음) ───────────────────────── */
-.sol-product-discover__ranked {
-  display: flex;
-  flex-direction: column;
-  margin-top: 6px;
-}
-
-.sol-product-discover__ranked-row {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 14px 0;
-}
-
-.sol-product-discover__rank {
-  flex: none;
-  width: 44px;
-  text-align: center;
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--sol-product-discover-accent);
-}
-
-.sol-product-discover__ranked-body {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sol-product-discover__ranked-name {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--sol-text);
-}
-
-.sol-product-discover__ranked-sub {
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: var(--sol-label);
+  gap: 7.95px;
 }
