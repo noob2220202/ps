@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="186.8" viewBox="0 0 136 186.8" fill="none">
+<defs>
+<linearGradient id="promo-2-w" x1="0" y1="98.87" x2="0" y2="149.62" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#eef2f8"/>
+<stop offset="1" stop-color="#cfdbe5"/>
+</linearGradient>
+<linearGradient id="promo-2-p" x1="84.5" y1="102.62" x2="116.5" y2="136.62" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#f8b1cc"/>
+<stop offset="1" stop-color="#ea81a8"/>
+</linearGradient>
+<linearGradient id="promo-2-t" x1="14.1" y1="0" x2="62.5" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#77adab"/>
+<stop offset="1" stop-color="#5a8f90"/>
+</linearGradient>
+</defs>
+<rect x="36.5" y="98.87" width="66" height="50.75" rx="12" fill="url(#promo-2-w)"/>
+<circle cx="100.75" cy="119.62" r="19" fill="url(#promo-2-p)"/>
+<rect x="14.1" y="146.62" width="48.4" height="15" rx="7.5" fill="url(#promo-2-t)"/>
+<rect x="30.5" y="164.62" width="60" height="5.5" rx="2.75" fill="#274e8a"/>
+</svg>
