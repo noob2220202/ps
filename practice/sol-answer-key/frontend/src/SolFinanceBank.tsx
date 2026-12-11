@@ -13,7 +13,10 @@ import './SolFinanceBank.css'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SolFinanceSubTabs from './SolFinanceSubTabs.tsx'
-import { SOL_AMOUNT, SOL_NAME, SOL_SRC_ACCOUNT, SOL_SRC_BANK } from './SolData.ts'
+import { SOL_NAME, SOL_SRC_BANK } from './SolData.ts'
+import { formatWon } from './SolSendDirectory.ts'
+import { useSolSrcBalance } from './SolSendState.ts'
+import { useSolMainAccount } from './SolBackend.ts'
 
 /** 최근 이체 바로가기 캐러셀 — 이름은 더미(본인=SOL_NAME, 법인=더미 상호), 금액도 실제 개인 이체 금액이라 더미로 치환 */
 const BANK_RECENT: readonly { name: string; amount: string; bank: 'kb' | 'k' }[] = [
@@ -69,6 +72,9 @@ const BANK_RECOMMEND: readonly { label: ReactNode; kind: RecKind }[] = [
 
 export default function SolFinanceBank() {
   const navigate = useNavigate()
+  // 풀 라이브: 계좌 이름·번호·잔액은 백엔드(🔔 관리 패널)에서 읽는다. 기본값은 영상 상수라 첫 화면은 그대로.
+  const account = useSolMainAccount()
+  const balance = useSolSrcBalance()
   // 계좌 상세(거래내역) — SolFinanceBankRoutes.ts 의 solPageRoutes 경로와 같은 값
   const openAccount = () => void navigate('/finance/bank/account')
 
@@ -113,15 +119,15 @@ export default function SolFinanceBank() {
             <span className="sol-fin-bank__account-row">
               <BankLogo />
               <span className="sol-fin-bank__account-info">
-                <span className="sol-fin-bank__account-name">입출금 [금융거래한도계좌1]SOL모임통장</span>
+                <span className="sol-fin-bank__account-name">입출금 {account.product}</span>
                 <span className="sol-fin-bank__account-no">
-                  {SOL_SRC_BANK} {SOL_SRC_ACCOUNT}
+                  {SOL_SRC_BANK} {account.number}
                   <CopyIcon />
                 </span>
               </span>
               <GearIcon />
             </span>
-            <span className="sol-fin-bank__balance">{SOL_AMOUNT}</span>
+            <span className="sol-fin-bank__balance">{formatWon(balance)}</span>
           </button>
 
           <span className="sol-fin-bank__transfer" role="button" onClick={() => void navigate('/send')}>

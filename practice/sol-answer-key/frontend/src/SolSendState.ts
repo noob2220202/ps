@@ -47,6 +47,8 @@
  */
 import { createContext, startTransition, useCallback, useContext, useSyncExternalStore, type Dispatch } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { notifySolDataChanged, solApi } from './SolApi.ts'
+import { SOL_DATETIME } from './SolData.ts'
 import {
   buildSendResult,
   findDirectoryEntry,
@@ -85,7 +87,17 @@ function debitSrcBalance(amount: number): void {
   srcBalanceListeners.forEach((l) => l())
 }
 
-/** 출금 계좌(SOL_SRC) 현재 잔액 — 송금 흐름 밖 화면(홈 자산 카드)이 읽는다. 처음 1, 보낸 뒤 0 */
+/**
+ * 출금 계좌 잔액을 백엔드 값으로 맞춘다 (woori 처럼 화면이 백엔드를 읽는 '풀 라이브' 모드 — SolBackend.useSolBackendBalanceSync 가 부른다).
+ * debitSrcBalance 와 달리 절대값을 그대로 쓴다 (🔔 관리 패널에서 잔액을 올릴 수도 있으니). 백엔드가 이 잔액의 진짜 출처다.
+ */
+export function setSrcBalanceFromBackend(next: number): void {
+  if (!Number.isSafeInteger(next) || next < 0 || next === srcBalance) return
+  srcBalance = next
+  srcBalanceListeners.forEach((l) => l())
+}
+
+/** 출금 계좌(SOL_SRC) 현재 잔액 — 송금 흐름 밖 화면(홈 자산 카드)이 읽는다. 백엔드 잔액을 따라간다 (처음 1, 보낸 뒤 0) */
 export function useSolSrcBalance(): number {
   return useSyncExternalStore(subscribeSrcBalance, getSrcBalance, getSrcBalance)
 }
@@ -158,6 +170,13 @@ export function useSolSend() {
     if (!check.ok) return { ok: false, message: check.message }
     const result = buildSendResult(lookup.entry, check.amount)
     debitSrcBalance(check.amount)
+    // 풀 라이브: 이 출금을 백엔드에도 기록한다 (woori 처럼 화면이 백엔드를 읽으니, 홈 자산카드·금융>계좌 거래내역이 '보낸 후'로 함께 바뀐다).
+    // 로컬 장부(srcBalance)는 이미 즉시 줄었고, 백엔드 기록이 끝나면 notify → useSolBackendBalanceSync 가 잔액을 다시 맞춘다.
+    // 시각은 영상 그대로(SOL_DATETIME). 실패해도 흐름은 그대로 진행한다 (화면 로컬 잔액은 이미 반영됨).
+    void solApi
+      .createTransaction(1, { merchant: lookup.entry.holderName, amount: -check.amount, code: '모바일', at: SOL_DATETIME.replace(/\./g, '-').replace(' ', 'T') })
+      .then(() => notifySolDataChanged())
+      .catch((e: unknown) => console.error('[sol] 송금 백엔드 기록 실패 (화면 로컬 잔액은 반영됨)', e))
     // 결과 저장과 이동을 한 transition 에 묶는다 — 사이 렌더에서 단계 가드가 '/send/confirm' 을 튕기지 않게
     startTransition(() => {
       dispatch({ type: 'commit', result })

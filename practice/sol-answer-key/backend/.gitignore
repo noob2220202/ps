@@ -1,0 +1,4 @@
+node_modules/
+sol.db
+sol.db-*
+data/statement.json

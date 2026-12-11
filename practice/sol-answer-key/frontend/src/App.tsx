@@ -10,6 +10,7 @@ import SolNavBar from './SolNavBar.tsx'
 import SolRouter from './SolRouter.tsx'
 import { SolShellContext } from './SolShell.ts'
 import { solBack } from './SolNav.ts'
+import { useSolBackendBalanceSync } from './SolBackend.ts'
 
 const LOGICAL_W = 360
 const LOGICAL_H = 800
@@ -42,6 +43,8 @@ export default function App() {
   const backRef = useRef<() => void>(() => {})
 
   useSolFit()
+  // 풀 라이브: 백엔드 잔액을 송금 흐름 장부(srcBalance)로 흘려 보낸다 (🔔 관리 패널의 잔액 수정·앱 송금이 홈 자산카드에 반영되게)
+  useSolBackendBalanceSync()
 
   // 리스너는 한 번만 달고, 매 렌더의 navigate·pathname 으로 부르게 ref 만 바꾼다
   useEffect(() => {

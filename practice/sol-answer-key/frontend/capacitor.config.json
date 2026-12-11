@@ -1,7 +1,7 @@
 {
   "appId": "dev.answerkey.sol",
   "appName": "슈퍼SOL 답지",
-  "webDir": "dist",
+  "webDir": "dist-apk",
   "android": {
     "path": "android"
   },

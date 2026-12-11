@@ -1,0 +1,20 @@
+{
+  "name": "sol-answer-key-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "신한 SOL 답지 — Express + node:sqlite 백엔드 (woori-answer-key/backend 를 옮긴 것)",
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "reset": "node --disable-warning=ExperimentalWarning seed.js start"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

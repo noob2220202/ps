@@ -11,10 +11,11 @@
 import { useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { SOL_NAME } from './SolData.ts'
 import { formatWon } from './SolSendDirectory.ts'
 import { useSolSrcBalance } from './SolSendState.ts'
+import { useSolMainAccount, useSolProfileName } from './SolBackend.ts'
 import { SolShellContext } from './SolShell.ts'
+import { SolDevPanel } from './SolDevPanel.tsx'
 import './SolHome.css'
 
 /** "12월 소비" 교통카드 사용금액 — 실제 영상은 특정일 개인 교통비 지출 금액, privacy banlist 의 더미값으로 치환 */
@@ -25,7 +26,13 @@ export default function SolHome() {
   const [recommendOpen, setRecommendOpen] = useState(false)
   // 홈 진입 이벤트 바텀시트 — 영상 4.0~5.5초: 열려서 잠깐 보이다가 6초 전에 스스로 닫힌다(세션당 1회만)
   const [eventSheetOpen, setEventSheetOpen] = useState(true)
-  // 자산 카드 잔액 = 송금 흐름이 실제로 차감하는 그 출금 계좌 잔액 장부(SolSendState) — 처음 1원(f_0003), 보낸 뒤 0원(f_0159)
+  // 🔔 관리 패널 (SolDevPanel) — 헤더 알림(벨) 아이콘으로 연다. woori-answer-key 의 🔔 패턴과 같다
+  const [panelOpen, setPanelOpen] = useState(false)
+  const shell = useContext(SolShellContext)
+  // 풀 라이브: 이름·계좌명은 백엔드(🔔 관리 패널)에서 읽는다. 기본값은 영상 상수라 첫 화면은 그대로 보인다.
+  const userName = useSolProfileName()
+  const mainAccount = useSolMainAccount()
+  // 자산 카드 잔액 = 송금 흐름이 실제로 차감하는 그 출금 계좌 잔액 장부(SolSendState, 백엔드 잔액을 따라간다) — 처음 1원(f_0003), 보낸 뒤 0원(f_0159)
   const srcBalance = useSolSrcBalance()
 
   useEffect(() => {
@@ -37,18 +44,19 @@ export default function SolHome() {
   return (
     <div className={bannersHidden ? 'sol-screen sol-home' : 'sol-screen sol-home sol-home--promos'}>
       {eventSheetOpen && <HomeEventSheet onClose={() => setEventSheetOpen(false)} />}
+      {shell && createPortal(<SolDevPanel open={panelOpen} onClose={() => setPanelOpen(false)} />, shell)}
 
       <header className="sol-home__header">
         <MBadge />
-        <span className="sol-home__greeting">{SOL_NAME}님</span>
-        <div className="sol-home__header-icons" aria-hidden="true">
-          <IconButton><SparkleIcon /></IconButton>
-          <IconButton><WalletIcon /></IconButton>
-          <IconButton>
+        <span className="sol-home__greeting">{userName}님</span>
+        <div className="sol-home__header-icons">
+          <IconButton decorative><SparkleIcon /></IconButton>
+          <IconButton decorative><WalletIcon /></IconButton>
+          <IconButton onClick={() => setPanelOpen(true)} label="알림 (관리 패널)">
             <BellIcon />
             <span className="sol-home__badge-dot" />
           </IconButton>
-          <IconButton><SearchMenuIcon /></IconButton>
+          <IconButton decorative><SearchMenuIcon /></IconButton>
         </div>
       </header>
 
@@ -83,7 +91,7 @@ export default function SolHome() {
           <div className="sol-home__asset-row">
             <AccountLogo />
             <div className="sol-home__asset-info">
-              <span className="sol-home__asset-name">[금융거래한도계좌1]SOL모임통장</span>
+              <span className="sol-home__asset-name">{mainAccount.product}</span>
               <span className="sol-home__asset-amount">{formatWon(srcBalance)}</span>
             </div>
             <button type="button" className="sol-home__btn-fill sol-home__asset-transfer">
@@ -351,8 +359,25 @@ function PromoBanner({ eyebrow, headline, cta }: { eyebrow: string; headline: st
   )
 }
 
-function IconButton({ children }: { children: ReactNode }) {
-  return <span className="sol-home__header-icon">{children}</span>
+function IconButton({ children, onClick, label, decorative }: { children: ReactNode; onClick?: () => void; label?: string; decorative?: boolean }) {
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className="sol-home__header-icon"
+        aria-label={label}
+        onClick={onClick}
+        style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: 'inherit', font: 'inherit' }}
+      >
+        {children}
+      </button>
+    )
+  }
+  return (
+    <span className="sol-home__header-icon" aria-hidden={decorative}>
+      {children}
+    </span>
+  )
 }
 
 function Chevron({ direction = 'right' }: { direction?: 'right' | 'up' | 'down' }) {

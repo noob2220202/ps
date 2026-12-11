@@ -1,0 +1,5 @@
+node_modules
+dist
+dist-apk
+*.local
+.DS_Store

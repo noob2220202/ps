@@ -1,23 +1,29 @@
 #!/usr/bin/env bash
-# 슈퍼SOL 답지 APK (연습용, 배포하지 않음) — woori-answer-key/tools/build-apk.sh 를 참고했지만
-# 서버·로컬 모드 플래그가 없다: 모든 데이터가 SolData.ts 의 고정 상수라 평범한 웹 빌드 하나로 충분하다.
+# 슈퍼SOL 답지 APK (연습용, 배포하지 않음) — 서버·PC·네트워크 없이 폰 혼자 도는 로컬 모드 빌드.
+# (관리 패널·화면이 백엔드(/api)를 읽으므로, APK 는 backend 순수 로직을 sql.js 위에서 앱 안에 품는다 — frontend/src/SolLocal.ts)
 #
 #   bash tools/build-apk.sh            # → tools/out/apk/SOL-answer-key-debug.apk
 #
-# 1) 웹 빌드        npm run build → frontend/dist
-# 2) npx cap sync android          (dist → android/app/src/main/assets/public, 플러그인 @capacitor/app)
+# 1) 웹 빌드  VITE_SOL_LOCAL=1 vite build → frontend/dist-apk  (backend 를 sql.js 위에서 앱 안에 품는다 — frontend/src/SolLocal.ts)
+# 2) npx cap sync android          (dist-apk → android/app/src/main/assets/public, 플러그인 @capacitor/app — capacitor.config webDir=dist-apk)
 # 3) gradle assembleDebug          (frontend/android, --max-workers=$SOL_GRADLE_WORKERS 기본 2,
 #                                   versionCode = 빌드 시각의 2025-01-01 00:00 UTC 부터 분 — woori 와 같은 방식)
 # 4) 복사 → tools/out/apk/SOL-answer-key-debug.apk (gitignore)
 #
 # 필요: Node 22, JDK 21, Android SDK (platforms;android-36 · build-tools;35.0.0, 라이선스 수락) — ANDROID_HOME (기본 /opt/android-sdk).
 # Gradle: PATH 의 gradle 이 래퍼와 같은 버전이면 그걸, 아니면 ./gradlew (처음 한 번 배포본을 받는다).
+# 웹 답지(dist/, Express 백엔드)는 건드리지 않는다.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FE="$ROOT/frontend"
 OUT_DIR="$ROOT/tools/out/apk"
 APK_NAME="SOL-answer-key-debug.apk"
+# SOL_APK_EMPTY=1 → 개인 거래 명세(backend/data/statement.json)를 빼고 통장 0원으로 시작하는 빈 APK (SOL-empty-debug.apk). 데이터는 🔔 관리 패널 '거래내역 붙여넣기'로
+EMPTY="${SOL_APK_EMPTY:-0}"
+if [ "$EMPTY" = "1" ]; then
+  APK_NAME="SOL-empty-debug.apk"
+fi
 WORKERS="${SOL_GRADLE_WORKERS:-2}"
 
 export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
@@ -28,13 +34,21 @@ if [ ! -d "$ANDROID_HOME/platforms" ] || [ ! -d "$ANDROID_HOME/build-tools" ]; t
 fi
 
 cd "$FE"
-if [ ! -d node_modules/@capacitor/cli ]; then
+if [ ! -d node_modules/@capacitor/cli ] || [ ! -d node_modules/sql.js ]; then
   echo "== npm install (frontend)"
   npm install
 fi
 
-echo "== 1/4 웹 빌드 (→ dist)"
-npx vite build
+echo "== 1/4 웹 빌드 (로컬 모드, VITE_SOL_LOCAL=1 → dist-apk)"
+if [ "$EMPTY" = "1" ]; then
+  # 명세 파일을 잠깐 치워 두고 빌드한다 (import.meta.glob 이 번들에 넣지 못하게). 끝나면 — 실패해도 — 제자리로
+  STMT="$ROOT/backend/data/statement.json"
+  STMT_HOLD="$STMT.apk-empty-hold"
+  if [ -f "$STMT" ]; then mv "$STMT" "$STMT_HOLD"; trap '[ -f "$STMT_HOLD" ] && mv "$STMT_HOLD" "$STMT"' EXIT; fi
+  VITE_SOL_EMPTY=1 VITE_SOL_LOCAL=1 npx vite build
+else
+  VITE_SOL_LOCAL=1 npx vite build
+fi
 
 echo "== 2/4 cap sync android"
 npx cap sync android

@@ -16,7 +16,8 @@ import { createPortal } from 'react-dom'
 import { Navigate, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { SolShellContext } from './SolShell.ts'
 import { useSolBack } from './SolNav.ts'
-import { SOL_DATETIME, SOL_DATE_TO, SOL_NAME, SOL_SRC_ACCOUNT } from './SolData.ts'
+import { useSolMainAccount, useSolMainAccountTxs } from './SolBackend.ts'
+import type { TxItem } from './SolApi.ts'
 
 interface BankTx {
   id: string
@@ -33,34 +34,34 @@ interface BankTx {
   lookup: boolean
 }
 
-/** 최종 잔액 — 마지막 거래(1원 출금) 후 */
-const ACCOUNT_BALANCE = '0원'
+const won = (n: number) => `${n.toLocaleString('ko-KR')}원`
+/** '2026-12-08T21:03:56' → '2026.12.08 21:03:56' */
+const fmtDateTime = (iso: string) => `${iso.slice(0, 10).replace(/-/g, '.')} ${iso.slice(11, 19)}`
+/** '2026.12.08 21:03:56' → '12월 8일' */
+function dateHeader(datetime: string): string {
+  const [, mm, dd] = datetime.slice(0, 10).split('.')
+  return `${Number(mm)}월 ${Number(dd)}일`
+}
 
-/** 12월 8일 거래 2건, 최신순. 출금 건은 기존 이체결과 조회(SolData)의 그 이체와 같은 일시 */
-const BANK_TXS: readonly BankTx[] = [
-  {
-    id: '1',
-    name: SOL_NAME,
-    amount: '-1원',
-    incoming: false,
-    time: SOL_DATETIME.slice(11),
-    channel: '모바일',
-    balance: '0원',
-    datetime: SOL_DATETIME,
-    lookup: true,
-  },
-  {
-    id: '2',
-    name: SOL_NAME,
-    amount: '+1원',
-    incoming: true,
-    time: '21:03:56',
-    channel: '타행인터넷뱅킹',
-    balance: '1원',
-    datetime: `${SOL_DATE_TO} 21:03:56`,
-    lookup: false,
-  },
-]
+/** 백엔드 거래 → 화면 행 (최신순). 채널 = 거래구분(code), 출금(type 'out')이면 이체결과 조회로 이어진다 */
+function toBankTx(tx: TxItem): BankTx {
+  return {
+    id: tx.id,
+    name: tx.displayName,
+    amount: tx.display.amount,
+    incoming: tx.type === 'in',
+    time: tx.occurredAt.slice(11, 19),
+    channel: tx.code,
+    balance: won(tx.balanceAfter),
+    datetime: fmtDateTime(tx.occurredAt),
+    lookup: tx.type === 'out',
+  }
+}
+
+/** 금융>계좌 거래내역 — 백엔드(🔔 관리 패널)에서 읽는다. 처음(보내기 전)엔 입금 1건, 앱에서 송금하면 2건(영상) */
+function useSolBankTxs(): BankTx[] {
+  return useSolMainAccountTxs().map(toBankTx)
+}
 
 const ACCOUNT_PATH = '/finance/bank/account'
 
@@ -68,6 +69,10 @@ export function SolFinanceBankAccountPage() {
   const navigate = useNavigate()
   const back = useSolBack()
   const [showBalance, setShowBalance] = useState(true)
+  const account = useSolMainAccount()
+  const txs = useSolBankTxs()
+  const accountBalance = won(account.balance)
+  const dateLabel = txs.length ? dateHeader(txs[0].datetime) : ''
 
   return (
     <>
@@ -95,9 +100,9 @@ export function SolFinanceBankAccountPage() {
             <div className="sol-fin-acct__name-row">
               <BankLogo className="sol-fin-acct__logo" />
               <div className="sol-fin-acct__name-col">
-                <span className="sol-fin-acct__name">[금융거래한도계좌1]SOL모임통장</span>
+                <span className="sol-fin-acct__name">{account.product}</span>
                 <span className="sol-fin-acct__no">
-                  {SOL_SRC_ACCOUNT}(모임계좌)
+                  {account.number}(모임계좌)
                   <CopyIcon />
                 </span>
               </div>
@@ -106,8 +111,8 @@ export function SolFinanceBankAccountPage() {
               모임계좌 보기 <Chevron />
             </span>
 
-            <span className="sol-fin-acct__balance">{ACCOUNT_BALANCE}</span>
-            <span className="sol-fin-acct__available">출금가능금액 {ACCOUNT_BALANCE}</span>
+            <span className="sol-fin-acct__balance">{accountBalance}</span>
+            <span className="sol-fin-acct__available">출금가능금액 {accountBalance}</span>
             <span className="sol-fin-acct__transfer" role="button" onClick={() => void navigate('/send')}>
               이체
             </span>
@@ -143,9 +148,9 @@ export function SolFinanceBankAccountPage() {
               </button>
             </div>
 
-            <h2 className="sol-fin-acct__date">12월 8일</h2>
+            {dateLabel && <h2 className="sol-fin-acct__date">{dateLabel}</h2>}
             <ul className="sol-fin-acct__list">
-              {BANK_TXS.map((tx) => {
+              {txs.map((tx) => {
                 const rowBody = (
                   <>
                     <span className="sol-fin-acct__tx-line">
@@ -164,10 +169,11 @@ export function SolFinanceBankAccountPage() {
                    318-400초 어느 프레임에도 없다(contact.png) — 내용을 추측해 보여주는 대신 행 자체를
                    누를 수 없게 둔다(이 데이터는 BANK_TXS 전용 상세 라우트 컴포넌트에 여전히 남아 있지만
                    일반 사용자 동선에서는 닿지 않는다). */
+                /* 출금(이체) 행만 상세 시트로 들어간다 — 입금 행 상세는 영상에 없어 누를 수 없게 둔다(원래 규칙과 같다). */
                 return (
                   <li key={tx.id}>
-                    {tx.id === '1' ? (
-                      <button type="button" className="sol-fin-acct__tx" onClick={() => void navigate(`${ACCOUNT_PATH}/tx/${tx.id}`)}>
+                    {tx.lookup ? (
+                      <button type="button" className="sol-fin-acct__tx" onClick={() => void navigate(`${ACCOUNT_PATH}/tx/${encodeURIComponent(tx.id)}`)}>
                         {rowBody}
                       </button>
                     ) : (
@@ -192,8 +198,11 @@ export function SolFinanceBankTxSheetPage() {
   const navigate = useNavigate()
   const back = useSolBack()
   const shell = useContext(SolShellContext)
-  const tx = BANK_TXS.find((t) => t.id === txId)
+  const txs = useSolBankTxs()
+  const tx = txs.find((t) => t.id === txId)
 
+  // 거래내역이 아직 안 읽혔으면(새로고침·딥링크) 잠깐 기다린다 — 없다고 바로 튕기면 상세가 안 열린다
+  if (!txs.length) return null
   if (!tx) return <Navigate to={ACCOUNT_PATH} replace />
   if (!shell) return null
 
