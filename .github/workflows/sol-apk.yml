@@ -31,6 +31,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # 기본값('tools platform-tools')의 deprecated 'tools' 패키지가 없어져 실패한다 → 빈 값으로 두고 아래에서 필요한 것만 설치
+          packages: ''
 
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
