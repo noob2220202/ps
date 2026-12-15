@@ -11,6 +11,7 @@
 //   2026-12-03 20:29:22 | 출금 | 이준영 | -1 | 1      ← 한 거래 한 줄, 최신이 맨 위
 // 금액은 입금 +, 출금 −. 시각(시:분:초)은 없어도 되고, 거래후잔액 칸도 없어도 된다(있으면 맞는지 검사).
 // 마크다운 표(| 로 둘러싼 줄)나 ``` 코드블록으로 와도 읽는다. 오래된 거래가 위로 오는 순서여도 알아서 뒤집는다.
+// 줄바꿈이 빠진 글(폰에서 복사하면 전체가 한 줄로 붙기도 한다)도 읽는다 — splitRunOn 이 거래 날짜·머리 항목 앞에서 줄을 나눈다.
 
 export type StatementRow = {
   /** 'YYYY-MM-DDTHH:mm:ss' (시각이 없으면 'YYYY-MM-DD') */
@@ -93,9 +94,20 @@ const HEADER_KEYS: Record<string, "name" | "accountNumber" | "product" | "balanc
   잔액: "balance",
 };
 
+/** 줄바꿈이 빠져 붙은 글을 줄로 나눈다: "… | 34338500 2026-09-15 | 지급 | …" 처럼 칸 글자 뒤에 공백을 두고 날짜가 오면
+ *  거기서 새 줄 (칸 첫머리 "| 2026-…" 는 내용 칸이라 그대로). 머리 항목("계좌번호:" 등) · 머리줄("일시 |") · "총 N건" 앞도 나눈다.
+ *  이미 줄이 나뉜 글은 바뀌지 않는다 (빈 줄이 더 생길 뿐 — 빈 줄은 건너뛴다). */
+export function splitRunOn(text: string): string {
+  return text
+    .replace(/([^|\s])[ \t]+(?=\d{4}[-./]\d{1,2}[-./]\d{1,2}(?:[ T\t|]|$))/g, "$1\n")
+    .replace(/(\S)[ \t]+(?=(?:이름|예금주|성명|계좌번호|상품명|계좌명|현재잔액)\s*[:：])/g, "$1\n")
+    .replace(/([^|\s])[ \t]+(?=일시\s*\|)/g, "$1\n")
+    .replace(/(\S)[ \t]+(?=총\s*[\d,]+\s*건\s*$)/gm, "$1\n");
+}
+
 export function parseStatementText(text: string, opts: { repair?: boolean } = {}): ParsedStatement {
   const out: ParsedStatement = { header: {}, rows: [], warnings: [], errors: [], repaired: [] };
-  const lines = text.replace(/\r/g, "").split("\n");
+  const lines = splitRunOn(text.replace(/\r/g, "")).split("\n");
   type Raw = Omit<StatementRow, "balance"> & { balance: number | null };
   const raw: Raw[] = [];
 
