@@ -1,19 +1,36 @@
 // SolFilter — "이체결과 조회" 필터 + 결과 리스트 화면.
 //   조회계좌 알약 · 월별/기간별 탭 · 기간 칩 · 날짜 범위 · [조회] 버튼까지는 늘 보인다.
 //   [조회] 를 누르기 전에는 그 아래가 전혀 없다 (로컬 state searched, 기본 false) — 서버에 실제로 묻는
-//   화면이 아니라 고정 시나리오 데모라, 계좌·탭·기간을 뭘 골라도 결과는 항상 SolData 의 그 한 건뿐이다
-//   (그래서 그 선택 UI들은 보여주기만 하고 탭 핸들러가 없다 — SolHeader 의 장식 아이콘과 같은 관례).
+//   화면이 아니라 고정 시나리오 데모라, 계좌·탭·기간을 뭘 골라도 결과는 항상 SolData 의 그 한 건뿐이다.
+//   기간 칩(1주일·1개월·3개월·6개월)은 영상(372~381초)처럼 눌린다: 누르면 칩 강조와 시작 날짜(끝 날짜에서 기간만큼 앞)가
+//   바뀌고, [조회] 를 눌러야 아래 결과(기간 표시 · 날짜 범위)가 그 기간으로 바뀐다. 계좌 알약·월별 탭·달력은 보여주기만 한다.
 //   결과 카드를 탭하면 onSelectResult() 호출 → App 이 상세 화면으로 넘어간다.
 //   "꼭! 알아두세요" 는 접고 펼치는 토글(로컬 state noticeOpen) — 펼치면 일반적인 안내문 한 줄만 보여준다.
 import { useState } from 'react'
 import './SolFilter.css'
 import SolHeader from './SolHeader.tsx'
-import { SOL_DST_BANK, SOL_DST_ACCOUNT, SOL_AMOUNT, SOL_DATETIME, SOL_DATE_FROM, SOL_DATE_TO, SOL_NAME } from './SolData.ts'
+import { SOL_DST_BANK, SOL_DST_ACCOUNT, SOL_AMOUNT, SOL_DATETIME, SOL_DATE_TO, SOL_NAME } from './SolData.ts'
 
-const PERIOD_CHIPS = ['1주일', '1개월', '3개월', '6개월']
+const PERIOD_CHIPS = ['1주일', '1개월', '3개월', '6개월'] as const
+type Period = (typeof PERIOD_CHIPS)[number]
+
+/** 끝 날짜(YYYY.MM.DD)에서 기간만큼 앞 날짜 — 영상: 끝 2026.12.08 → 1주일 12.01 · 3개월 09.08 · 6개월 06.08 */
+function periodStart(to: string, period: Period): string {
+  const [y, m, d] = to.split('.').map(Number)
+  const date = new Date(y, m - 1, d)
+  if (period === '1주일') date.setDate(date.getDate() - 7)
+  else date.setMonth(date.getMonth() - (period === '1개월' ? 1 : period === '3개월' ? 3 : 6))
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}.${p(date.getMonth() + 1)}.${p(date.getDate())}`
+}
 
 export default function SolFilter({ onSelectResult }: { onSelectResult: () => void }) {
   const [searched, setSearched] = useState(false)
+  const [period, setPeriod] = useState<Period>('1주일')
+  // [조회] 를 누른 때의 기간 — 결과 영역은 이 값을 보여준다
+  const [searchedPeriod, setSearchedPeriod] = useState<Period>('1주일')
+  const dateFrom = periodStart(SOL_DATE_TO, period)
+  const resultFrom = periodStart(SOL_DATE_TO, searchedPeriod)
   const [noticeOpen, setNoticeOpen] = useState(false)
 
   return (
@@ -40,7 +57,13 @@ export default function SolFilter({ onSelectResult }: { onSelectResult: () => vo
 
         <div className="sol-filter__chips">
           {PERIOD_CHIPS.map((label) => (
-            <div key={label} className={`sol-filter__chip${label === '1주일' ? ' sol-filter__chip--active' : ''}`}>
+            <div
+              key={label}
+              role="button"
+              aria-pressed={label === period}
+              className={`sol-filter__chip${label === period ? ' sol-filter__chip--active' : ''}`}
+              onClick={() => setPeriod(label)}
+            >
               {label}
             </div>
           ))}
@@ -48,7 +71,7 @@ export default function SolFilter({ onSelectResult }: { onSelectResult: () => vo
 
         <div className="sol-filter__date-range">
           <span className="sol-filter__date-field">
-            <span>{SOL_DATE_FROM}</span>
+            <span>{dateFrom}</span>
             <CalendarIcon className="sol-filter__date-icon" />
           </span>
           <span className="sol-filter__date-dash">-</span>
@@ -61,7 +84,10 @@ export default function SolFilter({ onSelectResult }: { onSelectResult: () => vo
         <button
           type="button"
           className={`sol-filter__search-btn${searched ? ' sol-filter__search-btn--done' : ''}`}
-          onClick={() => setSearched(true)}
+          onClick={() => {
+            setSearched(true)
+            setSearchedPeriod(period)
+          }}
         >
           조회
         </button>
@@ -72,12 +98,12 @@ export default function SolFilter({ onSelectResult }: { onSelectResult: () => vo
             <div className="sol-filter__section-divider" />
 
             <div className="sol-filter__meta-row">
-              <span>1주일 · 전체 · 전체</span>
+              <span>{searchedPeriod} · 전체 · 전체</span>
               <ChevronDown className="sol-filter__meta-chevron" />
             </div>
 
             <p className="sol-filter__range-count">
-              {SOL_DATE_FROM} ~ {SOL_DATE_TO} <span className="sol-filter__range-count-badge">(1건)</span>
+              {resultFrom} ~ {SOL_DATE_TO} <span className="sol-filter__range-count-badge">(1건)</span>
             </p>
 
             {/* 결과 항목 — 원본은 카드 배경 없이 평평한 리스트(배지·이름·라벨값 행)로 그린다 */}

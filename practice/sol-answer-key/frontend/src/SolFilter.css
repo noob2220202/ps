@@ -103,6 +103,7 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--sol-label);
+  cursor: pointer;
 }
 
 .sol-filter__chip--active {
