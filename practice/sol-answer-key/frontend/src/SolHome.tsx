@@ -5,14 +5,15 @@
 //   실제 개인 교통비 지출 금액만 더미로 치환했다(아래 HOME_CONSUMPTION_AMOUNT 주석 참고, privacy banlist
 //   resolved_by_home_batch_9 참고 — SolData.ts 는 "이체결과 조회" 시나리오 전용이라 건드리지 않는다).
 //   실제 상호작용이 영상으로 확인된 것: 프로모션 배너 "오늘 그만보기 ✕"(9~10초, 숨김, 세션 동안만),
-//   추천서비스 "더보기/접기" 아코디언(26초), 홈 진입 시 뜨는 신한은행 이벤트 바텀시트(4.0~5.5초, 짧게 떴다가
-//   스스로 닫힌다 — X/다시 보지 않기로도 닫힌다), 자산 카드 [이체] → 송금 '/send'(268.4초·275.0초 두 번 —
+//   추천서비스 "더보기/접기" 아코디언(26초), 자산 카드 [이체] → 송금 '/send'(268.4초·275.0초 두 번 —
 //   버튼이 눌림 색(42,69,127)으로 밝아진 다음 프레임이 '누구에게 보낼까요?').
-//   홈이 보이는 구간(0~34·252~275·316~325초)에서 홈을 벗어나는 장면은 위 넷과 '전체보기'(257초, 자산 전체 화면)·
-//   계좌 줄(325.4초, 계좌 상세)·하단 탭뿐이다 — 전체보기·계좌 줄은 버튼이 아니어서 이번엔 손대지 않고 장식 그대로. 그래서 한 번도 눌리지 않은 버튼(배너 시작·참여, 앱카드 등록,
+//   자산 카드 계좌 줄 → 계좌 상세(거래내역) '/finance/bank/account'(325.4초).
+//   홈 진입 이벤트 바텀시트(영상 4.0~5.5초)는 APK 에서 거슬려 뺐다.
+//   홈이 보이는 구간(0~34·252~275·316~325초)에서 홈을 벗어나는 장면은 위 것들과 '전체보기'(257초, 자산 전체 화면 —
+//   이 앱에 없는 화면이라 장식 그대로)·하단 탭뿐이다. 그래서 한 번도 눌리지 않은 버튼(배너 시작·참여, 앱카드 등록,
 //   슈퍼SOL결제 혜택, 쿠폰 바로받기, 분석 2개, 모으기)은 disabled — 눌러도 아무 일 없다는 걸 분명히 하되
 //   모양은 영상 그대로(흐리게 하지 않는다, SolHome.css 의 :disabled 규칙). 그 밖의 아이콘·핀·링크는 장식(onClick 없음).
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -30,8 +31,6 @@ const HOME_CONSUMPTION_AMOUNT = '17,800원'
 export default function SolHome() {
   const [bannersHidden, setBannersHidden] = useState(false)
   const [recommendOpen, setRecommendOpen] = useState(false)
-  // 홈 진입 이벤트 바텀시트 — 영상 4.0~5.5초: 열려서 잠깐 보이다가 6초 전에 스스로 닫힌다(세션당 1회만)
-  const [eventSheetOpen, setEventSheetOpen] = useState(true)
   // 🔔 관리 패널 (SolDevPanel) — 헤더 알림(벨) 아이콘으로 연다. woori-answer-key 의 🔔 패턴과 같다
   const [panelOpen, setPanelOpen] = useState(false)
   const shell = useContext(SolShellContext)
@@ -42,15 +41,8 @@ export default function SolHome() {
   // 자산 카드 잔액 = 송금 흐름이 실제로 차감하는 그 출금 계좌 잔액 장부(SolSendState, 백엔드 잔액을 따라간다) — 처음 1원(f_0003), 보낸 뒤 0원(f_0159)
   const srcBalance = useSolSrcBalance()
 
-  useEffect(() => {
-    if (!eventSheetOpen) return
-    const timer = window.setTimeout(() => setEventSheetOpen(false), 1500)
-    return () => window.clearTimeout(timer)
-  }, [eventSheetOpen])
-
   return (
     <div className={bannersHidden ? 'sol-screen sol-home' : 'sol-screen sol-home sol-home--promos'}>
-      {eventSheetOpen && <HomeEventSheet onClose={() => setEventSheetOpen(false)} />}
       {shell && createPortal(<SolDevPanel open={panelOpen} onClose={() => setPanelOpen(false)} />, shell)}
 
       <header className="sol-home__header">
@@ -95,7 +87,8 @@ export default function SolHome() {
               전체보기 <Chevron />
             </span>
           </div>
-          <div className="sol-home__asset-row">
+          {/* 계좌 줄을 누르면 계좌 상세(거래내역) — 영상 5:28(#6218→#6242) 홈 자산 카드 계좌 줄을 눌러 들어간다 */}
+          <div className="sol-home__asset-row" role="button" onClick={() => void navigate('/finance/bank/account')}>
             <AccountLogo />
             <div className="sol-home__asset-info">
               <span className="sol-home__asset-name">{mainAccount.product}</span>
@@ -104,7 +97,10 @@ export default function SolHome() {
             <button
               type="button"
               className="sol-home__btn-fill sol-home__asset-transfer"
-              onClick={() => void navigate('/send')}
+              onClick={(e) => {
+                e.stopPropagation()
+                void navigate('/send')
+              }}
             >
               이체
             </button>
@@ -271,42 +267,6 @@ export default function SolHome() {
       </div>
     </div>
   )
-}
-
-/** 홈 진입 이벤트 바텀시트 — 영상 4.0~5.5초, 화면 하단 약 55%를 덮는 짙은 남색 라운드 시트.
-    '신한은행' 이거빈(eyebrow) + X 닫기, 정장 입은 곰 마스코트가 휴대폰을 들고 있는 일러스트,
-    굵은 제목 'SOL트래블 체크카드로 응모하기', 부제 '연말선물 2,026개 추첨해요', 우측 하단 밑줄
-    '다시 보지 않기'. 뒤는 반투명 검정으로 홈 화면이 어둡게 깔린다.
-    .sol-shell 로 포털한다(SolOverlay 와 같은 이유 — SolHome 의 .sol-screen fade-in transform 이
-    position:fixed/absolute 를 가둬서, 화면 뷰포트가 아니라 '스크롤 가능한 콘텐츠 전체 높이'만큼 커져
-    맨 아래로 떠내려가 버린다. .sol-shell 에 직접 포털하면 이 문제를 피한다) */
-function HomeEventSheet({ onClose }: { onClose: () => void }) {
-  const shell = useContext(SolShellContext)
-  if (!shell) return null
-  return createPortal(
-    <div className="sol-home__sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sol-home__sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sol-home__sheet-head">
-          <span className="sol-home__sheet-eyebrow">신한은행</span>
-          <button type="button" className="sol-home__sheet-close" onClick={onClose} aria-label="닫기">
-            <CloseIcon />
-          </button>
-        </div>
-        <EventBearMascot className="sol-home__sheet-mascot" />
-        <h2 className="sol-home__sheet-title">SOL트래블 체크카드로 응모하기</h2>
-        <p className="sol-home__sheet-sub">연말선물 2,026개 추첨해요</p>
-        <button type="button" className="sol-home__sheet-skip" onClick={onClose}>
-          다시 보지 않기
-        </button>
-      </div>
-    </div>,
-    shell,
-  )
-}
-
-/** 이벤트 시트 곰 — 영상에서 잘라낸 그림(home.event-bear, #74–#84 시트 정지 중앙값). 슬롯 116x116 그대로 */
-function EventBearMascot({ className }: { className?: string }) {
-  return <HomeArt k="home.event-bear" className={className} slot={[116, 116]} at={[-1.5, -1.5]} />
 }
 
 /* ───────────────────────── 추천서비스 데이터 ───────────────────────── */

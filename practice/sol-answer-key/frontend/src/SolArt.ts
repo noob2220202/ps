@@ -72,7 +72,6 @@ export const SOL_ART = {
   'home.rec-baseball': { src: 'sol/home/rec-baseball.png', hq: 'sol/home/rec-baseball.hq.png', css: { x: 35.375, y: 417.15, w: 33, h: 33 }, mask: false, kind: 'crop' },
   'home.rec-cup': { src: 'sol/home/rec-cup.png', hq: 'sol/home/rec-cup.hq.png', css: { x: 36.5, y: 480.838, w: 31, h: 34 }, mask: false, kind: 'crop' },
   'home.rec-tip': { src: 'sol/home/rec-tip.png', hq: 'sol/home/rec-tip.hq.png', css: { x: 36.5, y: 480.972, w: 31, h: 33 }, mask: false, kind: 'crop' },
-  'home.event-bear': { src: 'sol/home/event-bear.png', hq: 'sol/home/event-bear.hq.png', css: { x: 119.75, y: 504.5, w: 119, h: 119 }, mask: false, kind: 'crop' },
   'product-card.tile-credit': { src: 'sol/product-card/tile-credit.png', hq: 'sol/product-card/tile-credit.hq.png', css: { x: 31, y: 162, w: 30, h: 30 }, mask: false, kind: 'crop' },
   'product-card.tile-check': { src: 'sol/product-card/tile-check.png', hq: 'sol/product-card/tile-check.hq.png', css: { x: 98, y: 162, w: 30, h: 30 }, mask: false, kind: 'crop' },
   'product-card.tile-premium': { src: 'sol/product-card/tile-premium.png', hq: 'sol/product-card/tile-premium.hq.png', css: { x: 165, y: 162, w: 30, h: 30 }, mask: false, kind: 'crop' },

@@ -424,6 +424,7 @@
 
 /* ───────────────────────── 자산 ───────────────────────── */
 .sol-home__asset-row {
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -919,105 +920,6 @@
   color: var(--sol-blue);
 }
 
-/* ───────────────────────── 홈 진입 이벤트 시트 (떠 있는 카드) ─────────────────────────
-   SolOverlay 와 같은 이유로 .sol-shell 에 포털(TSX 쪽 주석 참고). 원본 f_5.5 실측(논리 px):
-   - 바닥에 붙은 바텀시트가 아니라 좌 20 / 우 20.5 안쪽으로 떠 있는 카드, 위 y463 ~ 아래 y743(내비바 위 약 9px),
-     네 모서리 모두 둥글다(반경 약 30), 옅은 1px 테두리.
-   - 뒤 배경은 검게 어두워지는 게 아니라 '파랗게' 물든다: 같은 지점의 시트 전/후 프레임을 비교하면
-     rgb(4,52,136) 를 위→아래로 진해지는 알파(y110 ≈0.23, y290 ≈0.58, y450 ≈0.77, y690 ≈1.0)로 덮은 값과 일치.
-     내비바 아이콘도 그 파랑 너머로 비친다(내비바까지 덮는다).
-   - 카드 자체는 거의 불투명한 짙은 남색 그라데이션((2,10,24) → (11,27,55))이고, 아래 탭바 아이콘·카드 글자가
-     희미하게 비친다(약 8% 투과). */
-.sol-home__sheet-backdrop {
-  position: absolute;
-  top: var(--sol-statusbar-h);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 19.5px calc(8px + var(--sol-navbar-h)) 20px; /* 웹 56 = 내비바 48 + 8, APK 는 8 */
-  background: linear-gradient(
-    180deg,
-    rgba(4, 52, 136, 0.05) 0px,
-    rgba(4, 52, 136, 0.23) 86px,
-    rgba(4, 52, 136, 0.58) 266px,
-    rgba(4, 52, 136, 0.77) 426px,
-    rgba(4, 52, 136, 1) 666px,
-    rgba(10, 40, 125, 0.95) 776px
-  );
-  animation: sol-fade-in 150ms ease both;
-}
-
-.sol-home__sheet {
-  width: 100%;
-  overflow: hidden;
-  border-radius: 30px;
-  border: 1px solid rgba(150, 175, 225, 0.42);
-  background: linear-gradient(180deg, rgba(2, 9, 23, 0.93) 0%, rgba(9, 21, 45, 0.92) 60%, rgba(10, 26, 55, 0.92) 100%);
-  padding: 19px 22px 22px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.sol-home__sheet-head {
-  width: 100%;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.sol-home__sheet-eyebrow {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--sol-label);
-}
-
-.sol-home__sheet-close {
-  display: flex;
-  color: var(--sol-text);
-}
-
-.sol-home__sheet-close svg {
-  width: 20px;
-  height: 20px;
-}
-
-.sol-home__sheet-mascot {
-  flex: none;
-  width: 116px;
-  height: 116px;
-  margin: -2px 0 0;
-}
-
-.sol-home__sheet-title {
-  margin: 19px 0 0;
-  font-size: 19px;
-  font-weight: 700;
-  color: #fff;
-  text-align: center;
-}
-
-.sol-home__sheet-sub {
-  margin: 7.5px 0 0;
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--sol-text);
-  text-align: center;
-}
-
-.sol-home__sheet-skip {
-  align-self: flex-end;
-  margin-top: 16.5px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--sol-label);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
 
 /* ───────────── 영상에서 한 번도 눌리지 않은 버튼 (SolHome.tsx 머리 주석) ─────────────
    disabled 로 동작만 막고 모양은 그대로 둔다 — 흐리게 하지 않는다(브라우저 기본 :disabled 회색 글자·투명도를 쓰지 않음) */
