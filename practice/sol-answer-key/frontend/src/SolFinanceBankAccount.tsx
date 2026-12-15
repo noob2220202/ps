@@ -18,6 +18,7 @@ import { SolShellContext } from './SolShell.ts'
 import { useSolBack } from './SolNav.ts'
 import { useSolMainAccount, useSolMainAccountTxs } from './SolBackend.ts'
 import type { TxItem } from './SolApi.ts'
+import { SolCropSlot } from './SolCropArt.tsx'
 
 interface BankTx {
   id: string
@@ -308,15 +309,7 @@ function SearchIcon() {
  *  + 아래 두 몸통(왼쪽 진한 주황, 오른쪽 연한 주황). round2: 326초 프레임 7배 확대(z_people.png)를 2x px 그대로
  *  viewBox 52x48 좌표로 옮김 — 색은 원본 실측 머리 (254,226,217), 왼 몸통 (246,128,9), 오른 몸통 (255,183,109). */
 function PeopleIcon() {
-  return (
-    <svg className="sol-fin-acct__people" viewBox="0 0 52 48" aria-hidden="true">
-      <path d="M5 44C5 36.5 9 32.6 16 32.6C23 32.6 27 36.5 27 44Z" fill="#f68009" />
-      <path d="M25.6 44C25.6 36.5 29.6 32.6 38.2 32.6C46.7 32.6 50.7 36.5 50.7 44Z" fill="#ffb76d" />
-      <circle cx="27.4" cy="10.4" r="7.6" fill="#fee2d9" stroke="#0a0f1c" strokeWidth="1.4" />
-      <circle cx="17.1" cy="25.4" r="7.8" fill="#fee2d9" stroke="#0a0f1c" strokeWidth="1.4" />
-      <circle cx="37.9" cy="25.4" r="7.8" fill="#fee2d9" stroke="#0a0f1c" strokeWidth="1.4" />
-    </svg>
-  )
+  return <SolCropSlot k="fin-bank.acct-people" slot={[26, 24]} at={[-1, -1]} className="sol-fin-acct__people" />
 }
 
 /** 계좌 로고 — 원 안 세로로 선 굵은 흰 S(가운데가 굵고 양 끝이 가늘어지는 채운 곡선) + 오른쪽 위 톱니 난
@@ -324,17 +317,7 @@ function PeopleIcon() {
  *  round2: 이전 판은 S가 옆으로 누운 물결이었다 — 326초 프레임 6배 확대(z_logo.png)에서 각 꼭짓점을 직접 재서
  *  viewBox 32 좌표로 옮겼다. 원 색도 원본 실측 (1,68,253) 으로, 밝은 림은 원본에 없어 뺐다. */
 function BankLogo({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="16" fill="#0144fd" />
-      <path
-        d="M11.6 3.4L11.9 3.9C10.4 5.4 9.6 6.6 9.6 8C9.7 10 11 11.3 12.6 12.4C14.4 13.6 17.6 14.9 20.6 17.1C23.2 19 25.4 21.3 25 24C24.8 25.5 24 26.6 23 27.4C22.4 25.9 22.2 24.6 21.6 23.4C20.4 21.4 17.6 20.1 14.6 18.6C11.4 17 8.2 15.2 7.2 12.4C6.6 10.4 7 8.2 8.4 6.3C9.2 5.2 10.2 4.2 11.6 3.4Z"
-        fill="#fff"
-      />
-      <path d="M17 3.6L21.5 4.8L24.6 6.2L24.2 8.6L25.8 10.8L23 10.6L21.6 9.4L20.6 12.9L18.6 12.7L17.5 9.2L17.6 6.2Z" fill="#fff" />
-      <path d="M5.3 21L8 24L9.4 21.2L11.2 25L14.4 22.6L13.6 25.6L16 28.4L13.5 29.3L10 27.5L7.5 25.5Z" fill="#fff" />
-    </svg>
-  )
+  return <SolCropSlot k="fin-bank.bank-logo" slot={[32, 32]} at={[-1.375, -1.625]} className={className} />
 }
 
 /** 계좌번호 복사 아이콘 — 겹친 사각형 두 개(앞 사각형 왼쪽 아래, 뒤 사각형 오른쪽 위로 비켜 남; round2 실측 11px), 계좌번호 글자와 같은 밝기(currentColor 상속)로

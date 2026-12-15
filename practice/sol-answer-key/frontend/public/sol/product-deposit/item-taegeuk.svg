@@ -1,2 +1,0 @@
-<!-- product-deposit.item-taegeuk: 중립 대체(mask) — SolProductDepositNeutral.tsx 에서 renderToStaticMarkup 으로 뽑음. 실측 근거는 SolProductDepositNeutralData.ts -->
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12.013" cy="11.894" r="9.823" fill="#1f69ff"></circle><path d="M21.72129842333738 10.397246605674479 A9.823 9.823 0 0 0 2.1900018927633162 11.900097968890336 Z" fill="#f9605d"></path></svg>

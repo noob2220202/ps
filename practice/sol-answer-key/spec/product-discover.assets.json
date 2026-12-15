@@ -59,21 +59,22 @@
     },
     {
       "name": "zone-welcome",
-      "kind": "neutral",
-      "category": "logo",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [
         31.76,
         461.67,
         48,
         48
       ],
-      "file": "sol/product-discover/zone-welcome.svg",
       "usedIn": [
         "SolProductSection look='discover' '특화 ZONE' items[1] '슈퍼SOL 웰컴 정기예금' icon — tile 48 칸",
         "SolProductDiscoverNeutral.tsx DiscoverNeutralArt name='zone-welcome' — 화면이 쓰는 React SVG(이 파일은 같은 데이터로 만든 정적 사본, 화소 같음)"
       ],
-      "notes": "파란 통장 판 위 흰 동전 안에 은행 로고('S' 마크) → 로고라 중립 대체(투명 바탕 위 판·연파랑 띠·흰 원, 로고 모양 없음; 색 면적은 SolProductDiscoverNeutralData.ts ZONE_WELCOME). 근거 #1259–#1268: 타일 중심 (55.777, 485.670) → 48 칸. 잉크 bbox(타일 바탕과 차 > 40) 칸 기준 x 9.49–38.24 · y 12.70–35.83, 넓이 660.2 CSS px²"
+      "notes": "파란 통장 판 위 흰 동전 안에 은행 로고('S' 마크) → 로고라 중립 대체(투명 바탕 위 판·연파랑 띠·흰 원, 로고 모양 없음; 색 면적은 SolProductDiscoverNeutralData.ts ZONE_WELCOME). 근거 #1259–#1268: 타일 중심 (55.777, 485.670) → 48 칸. 잉크 bbox(타일 바탕과 차 > 40) 칸 기준 x 9.49–38.24 · y 12.70–35.83, 넓이 660.2 CSS px² | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1259–#1268 에서 그대로 자른다.",
+      "ref": {
+        "i0": 1259,
+        "i1": 1268
+      }
     },
     {
       "name": "zone-switch",
@@ -185,21 +186,22 @@
     },
     {
       "name": "chip-retire",
-      "kind": "neutral",
-      "category": "character",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [
         144.28,
         392.67,
         20,
         20
       ],
-      "file": "sol/product-discover/chip-retire.svg",
       "usedIn": [
         "SolProductChipRow variant='wrap' chips[4] '은퇴' icon 20x20 — 비활성 칩",
         "SolProductDiscoverNeutral.tsx DiscoverNeutralArt name='chip-retire' — 화면이 쓰는 React SVG(이 파일은 같은 데이터로 만든 정적 사본, 화소 같음)"
       ],
-      "notes": "안경 쓴 어르신 얼굴 + 보라 몸 + 지팡이 → 얼굴 있는 사람 그림이라 캐릭터로 보고 중립 대체(원·둥근 사각·막대, 얼굴·안경 없음; 면적 SolProductDiscoverNeutralData.ts CHIP_RETIRE). 근거 #1308–#1312: 칩 테두리 131.87 · 211.11 → 가운데 171.49 − 39.508 = 131.98 → x 144.28, 세로 2줄 가운데 402.67. 잉크 bbox 칸 기준 x 1.97–16.97 · y 2.33–17.33, 넓이 125.0"
+      "notes": "안경 쓴 어르신 얼굴 + 보라 몸 + 지팡이 → 얼굴 있는 사람 그림이라 캐릭터로 보고 중립 대체(원·둥근 사각·막대, 얼굴·안경 없음; 면적 SolProductDiscoverNeutralData.ts CHIP_RETIRE). 근거 #1308–#1312: 칩 테두리 131.87 · 211.11 → 가운데 171.49 − 39.508 = 131.98 → x 144.28, 세로 2줄 가운데 402.67. 잉크 bbox 칸 기준 x 1.97–16.97 · y 2.33–17.33, 넓이 125.0 | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1308–#1312 에서 그대로 자른다.",
+      "ref": {
+        "i0": 1308,
+        "i1": 1312
+      }
     },
     {
       "name": "panel-soltravel",
@@ -275,21 +277,22 @@
     },
     {
       "name": "with-airone",
-      "kind": "neutral",
-      "category": "card",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [
         31.76,
         482.81,
         24,
         24
       ],
-      "file": "sol/product-discover/with-airone.svg",
       "usedIn": [
         "SolProductSection look='discover' groups[1] 'bare' items[0] '신한카드 Air One 신한카드' icon 24x24",
         "SolProductDiscoverNeutral.tsx DiscoverNeutralArt name='with-airone' — 화면이 쓰는 React SVG(이 파일은 같은 데이터로 만든 정적 사본, 화소 같음)"
       ],
-      "notes": "세로 카드 썸네일 = 카드 앞면 → 중립 대체(카드 탭 중립 판 plate-credit-13 과 같은 색 띠의 둥근 사각, 글자·로고 없음; SolProductDiscoverNeutralData.ts WITH_AIRONE). 근거 #1328–#1332: 맨 아이콘 칸 = 섹션 v2 bare 24(이름 줄 25 세로 가운데 = 이름 줄 상자 윗변 + 0.5). 영상에서 칸 자리를 정하려고 하네스(360x800@2, 판 밑변 421.761 에 맞춤)에서 이름 첫 글자 '신' 잉크(반값 교차) 가운데와 칸 가운데 차를 재서 영상 '신' 잉크 가운데에 더함: 영상 '신' 487.455–502.322 → 494.889, 하네스 칸 − '신' = −0.078 → 칸 가운데 494.811 → y 482.81. 잉크 bbox 칸 기준 x 3.86–18.86 · y −0.31–24.06 (카드 판이 칸 위로 0.31 넘침 — 중립은 칸 안 0–24 로 그림). 검증 1라운드 뒤 띠를 이 썸네일의 열 프로파일로 다시 잡음(#1328–#1333 카드 가운데 줄 y 486–504: 왼변 반값 35.95 · 하늘→남 45.6 · 남→연보라 48.75 · 연보라→짙은 가장자리 49.6 · 끝 50.6 → 칸 기준 x 4.15–18.8, 경계 0.659 · 0.874 · 0.932; 예전 카드 탭 큰 판 프로파일은 보이는 잉크가 오른쪽에서 0.6–1.0 좁았다 — SolProductDiscoverNeutralData.ts WITH_AIRONE)"
+      "notes": "세로 카드 썸네일 = 카드 앞면 → 중립 대체(카드 탭 중립 판 plate-credit-13 과 같은 색 띠의 둥근 사각, 글자·로고 없음; SolProductDiscoverNeutralData.ts WITH_AIRONE). 근거 #1328–#1332: 맨 아이콘 칸 = 섹션 v2 bare 24(이름 줄 25 세로 가운데 = 이름 줄 상자 윗변 + 0.5). 영상에서 칸 자리를 정하려고 하네스(360x800@2, 판 밑변 421.761 에 맞춤)에서 이름 첫 글자 '신' 잉크(반값 교차) 가운데와 칸 가운데 차를 재서 영상 '신' 잉크 가운데에 더함: 영상 '신' 487.455–502.322 → 494.889, 하네스 칸 − '신' = −0.078 → 칸 가운데 494.811 → y 482.81. 잉크 bbox 칸 기준 x 3.86–18.86 · y −0.31–24.06 (카드 판이 칸 위로 0.31 넘침 — 중립은 칸 안 0–24 로 그림). 검증 1라운드 뒤 띠를 이 썸네일의 열 프로파일로 다시 잡음(#1328–#1333 카드 가운데 줄 y 486–504: 왼변 반값 35.95 · 하늘→남 45.6 · 남→연보라 48.75 · 연보라→짙은 가장자리 49.6 · 끝 50.6 → 칸 기준 x 4.15–18.8, 경계 0.659 · 0.874 · 0.932; 예전 카드 탭 큰 판 프로파일은 보이는 잉크가 오른쪽에서 0.6–1.0 좁았다 — SolProductDiscoverNeutralData.ts WITH_AIRONE) | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1328–#1332 에서 그대로 자른다.",
+      "ref": {
+        "i0": 1328,
+        "i1": 1332
+      }
     },
     {
       "name": "peer-more",
@@ -419,21 +422,22 @@
     },
     {
       "name": "cmp-card",
-      "kind": "neutral",
-      "category": "logo",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [
         31.76,
         556.505,
         48,
         48
       ],
-      "file": "sol/product-discover/cmp-card.svg",
       "usedIn": [
         "SolProductSection look='discover' '상품 비교하기' items[2] '카드' icon — tile 48 칸",
         "SolProductDiscoverNeutral.tsx DiscoverNeutralArt name='cmp-card' — 화면이 쓰는 React SVG(이 파일은 같은 데이터로 만든 정적 사본, 화소 같음)"
       ],
-      "notes": "뒤 은색 카드 + 앞 파란 카드 위 은행 로고('S' 마크) → 로고가 든 그림이라 중립 대체(로고 없는 사각 두 장; 면적 SolProductDiscoverNeutralData.ts CMP_CARD). 근거 정지 #1417–#1418 (79.951–79.985초, 2장 — 끝 늘어남(79.55–79.68 #1405–#1408, 세로 약 2%)이 풀린 뒤 멈춘 유일한 구간, 다음 #1419 80.052 맨 위로 되돌림): 타일 행 간격 76.17–76.35 = 79.0초와 같아 늘어남 없음 — 79.55–79.68초 끝 늘어남 프레임은 세로 약 2% 늘어나 쓰지 않음. 타일 중심 (55.809, 580.505) → 48 칸. 잉크 bbox 칸 기준 x 9.49–36.99 · y 11.00–34.75, 넓이 505.5"
+      "notes": "뒤 은색 카드 + 앞 파란 카드 위 은행 로고('S' 마크) → 로고가 든 그림이라 중립 대체(로고 없는 사각 두 장; 면적 SolProductDiscoverNeutralData.ts CMP_CARD). 근거 정지 #1417–#1418 (79.951–79.985초, 2장 — 끝 늘어남(79.55–79.68 #1405–#1408, 세로 약 2%)이 풀린 뒤 멈춘 유일한 구간, 다음 #1419 80.052 맨 위로 되돌림): 타일 행 간격 76.17–76.35 = 79.0초와 같아 늘어남 없음 — 79.55–79.68초 끝 늘어남 프레임은 세로 약 2% 늘어나 쓰지 않음. 타일 중심 (55.809, 580.505) → 48 칸. 잉크 bbox 칸 기준 x 9.49–36.99 · y 11.00–34.75, 넓이 505.5 | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1417–#1418 에서 그대로 자른다.",
+      "ref": {
+        "i0": 1417,
+        "i1": 1418
+      }
     }
   ]
 }

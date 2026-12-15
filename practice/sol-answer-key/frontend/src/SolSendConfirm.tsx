@@ -25,6 +25,7 @@ import { useSolBack } from './SolNav.ts'
 import { useSolSend } from './SolSendState.ts'
 import { formatWon, type SolSendBankCode } from './SolSendDirectory.ts'
 import { SOL_SRC_ACCOUNT, SOL_SRC_BANK } from './SolData.ts'
+import { SolCropSlot } from './SolCropArt.tsx'
 
 const MEMO_MAX = 20
 // 영상의 보안 블랙아웃 대역 재현이 아니라 그 "자리를 채우는" 짧은 스탠드인 — 길이를 그대로 베끼지 않는다.
@@ -228,6 +229,8 @@ const BANK_MARK: Record<SolSendBankCode, { bg: string; fg: string; letter?: stri
 }
 
 function BankMarkIcon({ bankCode }: { bankCode: SolSendBankCode }) {
+  // 국민은행 표시는 영상(이체 확인 화면)에서 잘라낸 그림, 나머지 은행은 영상에 없어 아래 SVG 그대로
+  if (bankCode === '004') return <SolCropSlot k="send.mark-kb" slot={[48, 48]} at={[-1.5, -1.5]} className="sol-send-confirm__mark" />
   const a = BANK_MARK[bankCode]
   return (
     <svg className="sol-send-confirm__mark" viewBox="0 0 48 48" aria-hidden="true">

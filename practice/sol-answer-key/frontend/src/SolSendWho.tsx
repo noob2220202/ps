@@ -14,6 +14,8 @@ import './SolSendWho.css'
 import { useSolBack } from './SolNav.ts'
 import { useSolSend } from './SolSendState.ts'
 import { findDirectoryEntry, SOL_SEND_DIRECTORY, type SolSendBankCode, type SolSendLookup } from './SolSendDirectory.ts'
+import type { SolArtKey } from './SolArt.ts'
+import { SolCropSlot } from './SolCropArt.tsx'
 
 export default function SolSendWho() {
   const back = useSolBack()
@@ -142,7 +144,19 @@ const BANK_AVATAR: Record<SolSendBankCode, { bg: string; fg: string; letter?: st
   '020': { bg: '#0097d6', fg: '#ffffff', letter: 'W' }, // 우리 — 하늘색 + 흰 글자
 }
 
+/** 영상에서 잘라낸 은행 표시(모든 은행이 영상에 있다 — 아래 SVG 는 표에 없는 은행용 예비) */
+const AVATAR_CROP: Partial<Record<SolSendBankCode, [SolArtKey, [number, number]]>> = {
+  '004': ['send.avatar-kb', [-1.813, -1.547]],
+  '089': ['send.avatar-kbank', [-1.063, -1.859]],
+  '023': ['send.avatar-sc', [-1.688, -1.164]],
+  '088': ['send.avatar-shinhan', [-1.375, -2.836]],
+  '020': ['send.avatar-woori', [-1.688, -1.297]],
+  '090': ['send.avatar-kakao', [-1.375, -1.071]],
+}
+
 function BankAvatar({ bankCode }: { bankCode: SolSendBankCode }) {
+  const crop = AVATAR_CROP[bankCode]
+  if (crop) return <SolCropSlot k={crop[0]} slot={[36, 36]} at={crop[1]} className="sol-send-who__avatar" />
   const a = BANK_AVATAR[bankCode]
   return (
     <svg className="sol-send-who__avatar" viewBox="0 0 24 24" aria-hidden="true">

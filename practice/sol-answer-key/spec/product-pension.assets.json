@@ -7,130 +7,161 @@
       "name": "tile-dc",
       "kind": "crop",
       "cssBox": [98.5, 162.7, 28, 28],
-      "ref": [{ "i0": 3776, "i1": 3778 }, { "i0": 3842, "i1": 3843 }],
-      "usedIn": ["SolProductPension (v2) SolProductTileGrid tiles[1] 'DC' icon — 44 타일 가운데 28x28"],
+      "ref": [
+        {"i0": 3776, "i1": 3778},
+        {"i0": 3842, "i1": 3843}
+      ],
+      "usedIn": [
+        "SolProductPension (v2) SolProductTileGrid tiles[1] 'DC' icon — 44 타일 가운데 28x28"
+      ],
       "notes": "회색 회사 건물(일반 개념 아이콘 '건물'). 타일 가장자리(파랑 채널 반값 교차, refA = #3776–#3778 중앙값): 가로 143.77–216.22 frame px → CSS 89.86–135.14 (중심 112.50), 세로 247.47–317.95 → 154.67–198.72 (중심 176.70) → 타일 중심에 28x28. 잉크 bbox(타일 채움 (16,18,23) 과 채널 최대차 > 30) x 163–198 · y 264–302 frame = CSS 101.88–123.75 · 165.00–188.75 (21.9x23.75, 칸 안 여백 ≥ 2.3). 구간: 아이콘이 #3767(187.242초)에 뜬 뒤 #3767–#3775 는 같은 프레임 반복(인코더 갱신 없음, 선명도 6.99)이고 #3776–#3778 에서 화질이 올라감(7.21–7.40) → #3775 이하 제외. #3842–#3843 은 190.394초 빠른 스크롤 끝 + 0.35초 뒤, #3777 대비 정합 dx/dy 0.00 (0.02 단계), rms 1.13–1.15. 5프레임."
     },
     {
       "name": "tile-irp",
-      "kind": "neutral",
-      "category": "character",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [31.33, 162.7, 28, 28],
-      "file": "sol/product-pension/tile-irp.svg",
-      "usedIn": ["SolProductPension (v2) SolProductTileGrid tiles[0] '개인형 IRP' icon — 44 타일 가운데 28x28", "SolProductPensionNeutral.tsx PensionNeutralPerson"],
-      "notes": "안경 낀 어르신(얼굴 있는 사람 그림) + 지팡이 → 캐릭터라 중립 대체(같은 자리·크기·주요 색·색 면적비, 모양은 기하 도형). 근거 refA(#3776–#3778): 타일 1 가장자리 x 36.71–108.35 frame → 중심 CSS 45.33, 세로 중심 176.70 → 28x28. 잉크 bbox x 54–92 · y 264–302 frame = CSS 33.75–57.50 · 165.00–188.75. 색 면적비 실측값과 칸 안 자리(PERSON_PLACEMENT tile: translate(2.42 2.3) scale(0.9896))는 SolProductPensionNeutralData.ts PENSION_NEUTRAL_PERSON · PERSON_PLACEMENT 주석."
+      "usedIn": [
+        "SolProductPension (v2) SolProductTileGrid tiles[0] '개인형 IRP' icon — 44 타일 가운데 28x28",
+        "SolProductPensionNeutral.tsx PensionNeutralPerson"
+      ],
+      "notes": "안경 낀 어르신(얼굴 있는 사람 그림) + 지팡이 → 캐릭터라 중립 대체(같은 자리·크기·주요 색·색 면적비, 모양은 기하 도형). 근거 refA(#3776–#3778): 타일 1 가장자리 x 36.71–108.35 frame → 중심 CSS 45.33, 세로 중심 176.70 → 28x28. 잉크 bbox x 54–92 · y 264–302 frame = CSS 33.75–57.50 · 165.00–188.75. 색 면적비 실측값과 칸 안 자리(PERSON_PLACEMENT tile: translate(2.42 2.3) scale(0.9896))는 SolProductPensionNeutralData.ts PENSION_NEUTRAL_PERSON · PERSON_PLACEMENT 주석. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #3776–#3778 에서 그대로 자른다.",
+      "ref": {"i0": 3776, "i1": 3778}
     },
     {
       "name": "cta-irp",
       "kind": "crop",
       "cssBox": [38.42, 562.94, 44, 44],
-      "ref": [{ "i0": 3776, "i1": 3778 }, { "i0": 3842, "i1": 3843 }],
-      "usedIn": ["SolProductPension (v2) 개인형 IRP 섹션 ctas[0].rows[0].icon '퇴직연금 개인형 IRP 알아보기' — CTA 행 아이콘 칸 44x44"],
+      "ref": [
+        {"i0": 3776, "i1": 3778},
+        {"i0": 3842, "i1": 3843}
+      ],
+      "usedIn": [
+        "SolProductPension (v2) 개인형 IRP 섹션 ctas[0].rows[0].icon '퇴직연금 개인형 IRP 알아보기' — CTA 행 아이콘 칸 44x44"
+      ],
       "notes": "파란 문서(‘IRP’ — 상품 종류 일반 명칭, 브랜드 표식 아님) + 돋보기(일반 개념 아이콘: 돋보기·문서). CTA 박스 가장자리 refA: 위 859.82 · 아래 1006.88 · 왼 25.32 · 오른 550.82 frame → CSS 537.39–629.30 · 15.83–344.26 (높이 91.91 = 섹션 v2 6.3+80.1+5.5). 섹션 v2 하네스에서 아이콘 칸 = 박스 왼쪽 +22.593 · 위 +25.547 → (38.42, 562.94). 잉크 bbox(박스 채움 (26,31,51) 과 차 > 30) x 64–125 · y 907–960 frame = CSS 40.00–78.12 · 566.88–600.00 (칸 안). 칸 왼쪽 밖 x 59.5 frame(CSS 37.2)의 옅은 세로선은 상자 밖. 구간: 그림이 #3772(187.408초)에 뜬 뒤 화질이 오르는 #3776–#3778 + #3842–#3843(정합 0.00/0.00, rms 1.13–1.22). 5프레임."
     },
     {
       "name": "lead-irp",
-      "kind": "neutral",
-      "category": "character",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [19.19, 491.59, 26, 26],
-      "file": "sol/product-pension/lead-irp.svg",
-      "usedIn": ["SolProductPension (v2) 개인형 IRP 섹션 leading — 헤더 글리프 칸 26x26", "SolProductPensionNeutral.tsx PensionNeutralPerson"],
-      "notes": "타일과 같은 어르신 그림(캐릭터) → 중립 대체. 근거 refA: 잉크 bbox x 32–70 · y 789–828 frame = CSS 20.00–43.75 · 493.12–517.50. 칸 x 19.19 = 섹션 v2 head 왼쪽 패딩(19.2). 세로: 하네스 제목 '개인형 IRP 2' 대비 영상 제목 세로 정합 −1.00 → 491.19, 잉크 아랫변(517.5)이 칸 밖으로 0.31 나가 +0.40 내림 → 491.59. 칸 안 자리 PERSON_PLACEMENT lead: translate(0.81 1.84) scale(0.9896)."
+      "usedIn": [
+        "SolProductPension (v2) 개인형 IRP 섹션 leading — 헤더 글리프 칸 26x26",
+        "SolProductPensionNeutral.tsx PensionNeutralPerson"
+      ],
+      "notes": "타일과 같은 어르신 그림(캐릭터) → 중립 대체. 근거 refA: 잉크 bbox x 32–70 · y 789–828 frame = CSS 20.00–43.75 · 493.12–517.50. 칸 x 19.19 = 섹션 v2 head 왼쪽 패딩(19.2). 세로: 하네스 제목 '개인형 IRP 2' 대비 영상 제목 세로 정합 −1.00 → 491.19, 잉크 아랫변(517.5)이 칸 밖으로 0.31 나가 +0.40 내림 → 491.59. 칸 안 자리 PERSON_PLACEMENT lead: translate(0.81 1.84) scale(0.9896). | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #3776–#3778 에서 그대로 자른다.",
+      "ref": {"i0": 3776, "i1": 3778}
     },
     {
       "name": "banner-art",
-      "kind": "neutral",
-      "category": "promo",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [230, 290, 128, 116],
-      "file": "sol/product-pension/banner-art.svg",
-      "usedIn": ["SolProductPension (v2) SolProductCarousel slides[0].image — 그림 칸(패널 x224, 136x186.8) 안 절대 배치 128x116", "SolProductPensionNeutral.tsx PensionNeutralBannerArt"],
-      "notes": "탭 맨 위 배너의 3D 일러스트(펼친 책 + 전구) → 배너·프로모 그림이라 중립 대체. 근거 refA: 하네스(그림 없는 같은 패널 그라데이션) 대비 채널 최대차 > 30 잉크 bbox x 371–572 · y 469–645 frame = CSS 231.88–357.50 · 293.12–403.12 (Carousel 머리 주석의 퇴직연금 잉크 x231.9-357.5 · 패널 y55.3-166.6 과 같음). 패널 윗변 380.2 frame = CSS 237.63. 상자 128x116 은 잉크를 모두 담는 자리(예전 초안과 같은 자리). 색 면적비 실측값은 SolProductPensionNeutralData.ts PENSION_NEUTRAL_BANNER 주석."
+      "usedIn": [
+        "SolProductPension (v2) SolProductCarousel slides[0].image — 그림 칸(패널 x224, 136x186.8) 안 절대 배치 128x116",
+        "SolProductPensionNeutral.tsx PensionNeutralBannerArt"
+      ],
+      "notes": "탭 맨 위 배너의 3D 일러스트(펼친 책 + 전구) → 배너·프로모 그림이라 중립 대체. 근거 refA: 하네스(그림 없는 같은 패널 그라데이션) 대비 채널 최대차 > 30 잉크 bbox x 371–572 · y 469–645 frame = CSS 231.88–357.50 · 293.12–403.12 (Carousel 머리 주석의 퇴직연금 잉크 x231.9-357.5 · 패널 y55.3-166.6 과 같음). 패널 윗변 380.2 frame = CSS 237.63. 상자 128x116 은 잉크를 모두 담는 자리(예전 초안과 같은 자리). 색 면적비 실측값은 SolProductPensionNeutralData.ts PENSION_NEUTRAL_BANNER 주석. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #3776–#3778 에서 그대로 자른다.",
+      "ref": {"i0": 3776, "i1": 3778}
     },
     {
       "name": "chip-dc-off",
       "kind": "crop",
       "cssBox": [157.5, 102.67, 20, 20],
-      "ref": { "i0": 3791, "i1": 3796 },
-      "usedIn": ["SolProductPension (v2) sticky SolProductChipRow chips[1] 'DC' icon — 비활성 칩(#171c29) 아이콘 칸 20x20 (활성 칩이 '개인형 IRP' 일 때)"],
+      "ref": {"i0": 3791, "i1": 3796},
+      "usedIn": [
+        "SolProductPension (v2) sticky SolProductChipRow chips[1] 'DC' icon — 비활성 칩(#171c29) 아이콘 칸 20x20 (활성 칩이 '개인형 IRP' 일 때)"
+      ],
       "notes": "회색 회사 건물(일반 아이콘) — 비활성 칩 바탕 (23,28,41) 이 구워짐. 칩 줄은 sticky 라 #3782(188.592초 등장)~#3796 같은 자리(정합 0.0, 오차 0.10 이하). 구간 #3791–#3796 (188.893–189.193초, 등장 + 0.30초부터; 6프레임). 칩 가장자리 refB(#3789–#3794): DC 칩 테두리 바깥 반값 x 232.3 frame → CSS 145.2, 칩 위 151.39 → 94.62 · 아래 209.04 → 130.65 (칩 36.03). ChipRow v2: 아이콘 칸 = 칩 왼쪽 +12.297 · 위 +8.0 → (157.50, 102.67; 위는 B·C 칩 위 94.62·94.71 평균). 잉크 bbox(칩 채움과 차 > 30) x 257–279 · y 168–192 frame = CSS 160.62–174.38 · 105.00–120.00 → 중심 (167.50, 112.50) = 칸 중심 (167.50, 112.67). 주의: 지금 ChipRow 하네스의 DC 칩 왼쪽은 143.61 (영상보다 1.6 왼쪽 — '개인형 IRP' 칩 폭 차, ChipRow 몫)."
     },
     {
       "name": "chip-dc-on",
       "kind": "crop",
       "cssBox": [157.29, 102.67, 20, 20],
-      "ref": { "i0": 3808, "i1": 3827 },
-      "usedIn": ["SolProductPension (v2) sticky SolProductChipRow chips[1] 'DC' icon — 활성 칩(#eff3f9) 아이콘 칸 20x20 (활성 칩이 'DC' 일 때)"],
+      "ref": {"i0": 3808, "i1": 3827},
+      "usedIn": [
+        "SolProductPension (v2) sticky SolProductChipRow chips[1] 'DC' icon — 활성 칩(#eff3f9) 아이콘 칸 20x20 (활성 칩이 'DC' 일 때)"
+      ],
       "notes": "같은 건물 아이콘, 활성 칩 바탕 (239,243,249) 이 구워짐. DC 활성 칩 줄은 #3797(189.226초 바뀜)~#3827 같은 자리(끝 늘어남 stretch 동안에도 sticky 줄은 정합 0.0, 오차 ≤ 0.31) → 바뀐 뒤 +0.35초부터 #3808–#3827 (189.593–190.294초, 20프레임). 칩 가장자리 refC: DC 칩 왼쪽 반값 231.98 frame → CSS 144.99, 칩 위 151.54 → 94.71 → 칸 (144.99 + 12.297, 102.67). 잉크 bbox(채움과 차 > 30) x 256–278 · y 169–192 frame = CSS 160.00–173.75 · 105.62–120.00."
     },
     {
       "name": "chip-irp",
-      "kind": "neutral",
-      "category": "character",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [32.05, 102.67, 20, 20],
-      "file": "sol/product-pension/chip-irp.svg",
-      "usedIn": ["SolProductPension (v2) sticky SolProductChipRow chips[0] '개인형 IRP' icon — 아이콘 칸 20x20 (활성·비활성 공용, 투명 바탕)", "SolProductPensionNeutral.tsx PensionNeutralPerson"],
-      "notes": "어르신 캐릭터 → 중립 대체(투명 바탕이라 칩 상태와 상관없이 한 파일). 근거: IRP 칩 왼쪽 31.59 frame = CSS 19.75 (refB 반값), 칩 위 94.62 → 칸 (19.75 + 12.297, 102.67). 잉크 bbox refB(활성 칩, 채움과 차 > 30) x 55–79 · y 170–192 frame = CSS 34.38–49.38 · 106.25–120.00, refC(비활성) x 55–80 · y 168–192 = CSS 34.38–50.00 · 105.00–120.00. 칸 안 자리 PERSON_PLACEMENT chip: translate(2.33 2.46) scale(0.64)."
+      "usedIn": [
+        "SolProductPension (v2) sticky SolProductChipRow chips[0] '개인형 IRP' icon — 아이콘 칸 20x20 (활성·비활성 공용, 투명 바탕)",
+        "SolProductPensionNeutral.tsx PensionNeutralPerson"
+      ],
+      "notes": "어르신 캐릭터 → 중립 대체(투명 바탕이라 칩 상태와 상관없이 한 파일). 근거: IRP 칩 왼쪽 31.59 frame = CSS 19.75 (refB 반값), 칩 위 94.62 → 칸 (19.75 + 12.297, 102.67). 잉크 bbox refB(활성 칩, 채움과 차 > 30) x 55–79 · y 170–192 frame = CSS 34.38–49.38 · 106.25–120.00, refC(비활성) x 55–80 · y 168–192 = CSS 34.38–50.00 · 105.00–120.00. 칸 안 자리 PERSON_PLACEMENT chip: translate(2.33 2.46) scale(0.64). | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #3789–#3794 에서 그대로 자른다.",
+      "ref": {"i0": 3789, "i1": 3794}
     },
     {
       "name": "item-bank",
       "kind": "crop",
       "cssBox": [20, 401.07, 24, 24],
-      "ref": { "i0": 3790, "i1": 3794 },
-      "usedIn": ["SolProductPension (v2) 개인형 IRP 섹션 groups['신한은행'].items[0].icon '퇴직연금 개인형 IRP' — bare 24x24"],
+      "ref": {"i0": 3790, "i1": 3794},
+      "usedIn": [
+        "SolProductPension (v2) 개인형 IRP 섹션 groups['신한은행'].items[0].icon '퇴직연금 개인형 IRP' — bare 24x24"
+      ],
       "notes": "파란 지붕·회색 기둥 은행 건물(일반 개념 아이콘). 장면 B: 스크롤이 #3787(188.760초)에 멈추고 #3794(189.110초)까지 0.35초 — 영상에서 이 행이 정지한 유일한 구간. 정지 뒤 프레임 간 차가 줄어드는(#3787 0.60 → #3791 0.24 → #3793 0.07) 뒤쪽 5프레임 #3790–#3794 (188.859–189.110초). 칸: 섹션 v2 bare x 20, 세로는 하네스 대비 같은 행 이름·부제 세로 정합 −1.11·−0.88(평균 −0.99) → 402.063 − 0.99 = 401.07. 잉크 bbox(바탕 (10,15,28) 과 차 > 30) x 36–66 · y 644–673 frame = CSS 22.50–41.25 · 402.50–420.62 (칸 안)."
     },
     {
       "name": "item-candle",
       "kind": "crop",
       "cssBox": [20, 545.79, 24, 24],
-      "ref": { "i0": 3789, "i1": 3793 },
-      "usedIn": ["SolProductPension (v2) 개인형 IRP 섹션 groups['신한투자증권'].items[0].icon '퇴직연금 개인형 IRP' — bare 24x24"],
+      "ref": {"i0": 3789, "i1": 3793},
+      "usedIn": [
+        "SolProductPension (v2) 개인형 IRP 섹션 groups['신한투자증권'].items[0].icon '퇴직연금 개인형 IRP' — bare 24x24"
+      ],
       "notes": "빨강·파랑 캔들 차트(일반 개념 아이콘 '차트'). 장면 B, #3794 에서 이 칸 아래쪽이 다음 스크롤로 바뀌어(오차 2.45) 제외 → #3789–#3793 (188.826–188.959초, 5프레임, #3792 대비 오차 0.37 → 0.06). 칸: bare x 20, 세로 = 하네스 547.125 + 같은 행 글자 정합(이름 −1.11 · 부제 −1.56, 평균 −1.33) = 545.79. 잉크 bbox x 36–66 · y 877–906 frame = CSS 22.50–41.25 · 548.12–566.25."
     },
     {
       "name": "row-chev",
       "kind": "crop",
       "cssBox": [316, 411.26, 24, 24],
-      "ref": { "i0": 3790, "i1": 3794 },
-      "usedIn": ["SolProductSection v2 행 '>' 자리 24x24 — 개인형 IRP '신한은행' 행 · DC '퇴직연금 DC' 행 (같은 회색 꺾쇠·같은 바탕). 지금 스테이징 섹션은 자체 SVG 를 그리고, 크롭을 넣을 슬롯(chevronIcon)은 섹션 수정본(v2section-fix-r4)에 있다"],
+      "ref": {"i0": 3790, "i1": 3794},
+      "usedIn": [
+        "SolProductSection v2 행 '>' 자리 24x24 — 개인형 IRP '신한은행' 행 · DC '퇴직연금 DC' 행 (같은 회색 꺾쇠·같은 바탕). 지금 스테이징 섹션은 자체 SVG 를 그리고, 크롭을 넣을 슬롯(chevronIcon)은 섹션 수정본(v2section-fix-r4)에 있다"
+      ],
       "notes": "행 오른쪽 회색 '>' 꺾쇠(일반 UI 기호). 장면 B '신한은행' 행, item-bank 와 같은 구간 #3790–#3794. 칸: 섹션 v2 x 316–340, 세로 = 하네스 412.25 + 같은 행 글자 정합 −0.99 = 411.26. 잉크 bbox(바탕과 차 > 30) x 519–532 · y 667–689 frame = CSS 324.38–332.50 · 416.88–430.62 (중심 328.44, 423.75 — 칸 중심과 +0.44 · +0.49). DC 행(refC) 꺾쇠 잉크 x 519–532 · y 931–954 frame 도 같은 모양."
     },
     {
       "name": "band-mall",
-      "kind": "neutral",
-      "category": "promo",
-      "mask": true,
+      "kind": "crop",
       "cssBox": [261.41, 377.52, 64, 64],
-      "file": "sol/product-pension/band-mall.svg",
-      "usedIn": ["SolProductPension (v2) 개인형 IRP 섹션 ctasAfter[0] band art '퇴직연금 운용상품몰' — 띠 그림 칸 64x64", "SolProductPensionNeutral.tsx PensionNeutralBandArt"],
-      "notes": "인터스티셜 띠 배너('IRP · DC 계좌로 매수 가능한 모든 상품 / 퇴직연금 운용상품몰 >')의 3D 일러스트(파란 장바구니 + 금빛 동전·알 + 흰 종이). 장바구니·코인 자체는 일반 개념이지만 배너·프로모 그림이라 애매 → 중립(이유: 띠 CTA 는 배너, 그림은 3D 프로모 일러스트). 근거 refC(#3808–#3810): 띠 가장자리 557.81–749.95 frame = CSS 348.63–468.72 (높이 120.09); 하네스 띠 348.516 → 칸 (261.406, 377.406 + 0.11). 잉크 bbox(띠 (15,23,39) 과 차 > 30) x 430–506 · y 618–684 frame = CSS 268.75–316.25 · 386.25–427.50. 색 면적비 실측값은 SolProductPensionNeutralData.ts PENSION_NEUTRAL_BAND 주석."
+      "usedIn": [
+        "SolProductPension (v2) 개인형 IRP 섹션 ctasAfter[0] band art '퇴직연금 운용상품몰' — 띠 그림 칸 64x64",
+        "SolProductPensionNeutral.tsx PensionNeutralBandArt"
+      ],
+      "notes": "인터스티셜 띠 배너('IRP · DC 계좌로 매수 가능한 모든 상품 / 퇴직연금 운용상품몰 >')의 3D 일러스트(파란 장바구니 + 금빛 동전·알 + 흰 종이). 장바구니·코인 자체는 일반 개념이지만 배너·프로모 그림이라 애매 → 중립(이유: 띠 CTA 는 배너, 그림은 3D 프로모 일러스트). 근거 refC(#3808–#3810): 띠 가장자리 557.81–749.95 frame = CSS 348.63–468.72 (높이 120.09); 하네스 띠 348.516 → 칸 (261.406, 377.406 + 0.11). 잉크 bbox(띠 (15,23,39) 과 차 > 30) x 430–506 · y 618–684 frame = CSS 268.75–316.25 · 386.25–427.50. 색 면적비 실측값은 SolProductPensionNeutralData.ts PENSION_NEUTRAL_BAND 주석. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #3808–#3810 에서 그대로 자른다.",
+      "ref": {"i0": 3808, "i1": 3810}
     },
     {
       "name": "lead-dc",
       "kind": "crop",
       "cssBox": [19.19, 506.52, 26, 26],
-      "ref": { "i0": 3808, "i1": 3810 },
-      "usedIn": ["SolProductPension (v2) DC 섹션 leading — 헤더 글리프 칸 26x26"],
+      "ref": {"i0": 3808, "i1": 3810},
+      "usedIn": [
+        "SolProductPension (v2) DC 섹션 leading — 헤더 글리프 칸 26x26"
+      ],
       "notes": "회색 회사 건물(일반 아이콘). 장면 C 는 끝 늘어남(stretch) 이 #3797–#3810 동안 풀리며 움직여(띠 윗변 547.81 → 557.83 frame), 제자리 정지는 #3809–#3810 (정합 0.0) 과 #3808(−0.3 frame) 뿐 → 3프레임(영상 전체에서 이 헤더가 멈춘 유일한 프레임; 5프레임 기준 미달은 영상 한계). 칸: x 19.19(섹션 head 패딩), 세로 = 하네스 507.016 + 제목 'DC 1' 세로 정합 −0.90 = 506.12 → 건물 아랫변(반값 851.73 frame = CSS 532.33)이 칸 밖 0.21 이라 +0.40 → 506.52 (아래 여백 0.19). 잉크 행별: 위 814.38 · 아래 851.73 frame = CSS 508.99–532.33, x 33–68 frame = 20.62–42.50."
     },
     {
       "name": "item-dc",
       "kind": "crop",
       "cssBox": [20, 566.55, 24, 24],
-      "ref": { "i0": 3808, "i1": 3810 },
-      "usedIn": ["SolProductPension (v2) DC 섹션 items[0].icon '퇴직연금 DC' — bare 24x24"],
+      "ref": {"i0": 3808, "i1": 3810},
+      "usedIn": [
+        "SolProductPension (v2) DC 섹션 items[0].icon '퇴직연금 DC' — bare 24x24"
+      ],
       "notes": "분홍→파랑 그라데이션 계기판 고리 + 회색 체크(일반 개념 아이콘 '게이지·체크'; JSON 의 'grey institution building' 설명은 틀림 — 프레임이 근거). 장면 C #3808–#3810 (3프레임, lead-dc 와 같은 이유). #3812–#3821 은 이 행이 눌린 상태(오차 14.6)라 못 씀. 칸: bare x 20, 세로 = 하네스 568.313 + 같은 행 글자 정합(이름 −1.99 · 부제 −1.53, 평균 −1.76) = 566.55. 잉크 bbox x 38–64 · y 909–936 frame = CSS 23.75–40.00 · 568.12–585.00."
     },
     {
       "name": "link-chev",
       "kind": "crop",
       "cssBox": [133.48, 431.79, 5, 9],
-      "ref": { "i0": 3808, "i1": 3810 },
-      "usedIn": ["SolProductSection v2 띠 링크 '퇴직연금 운용상품몰' 뒤 '>' 칸 5x9 (스테이징 섹션은 자체 SVG; 크롭 슬롯 linkIcon 은 섹션 수정본 v2section-fix-r4)"],
+      "ref": {"i0": 3808, "i1": 3810},
+      "usedIn": [
+        "SolProductSection v2 띠 링크 '퇴직연금 운용상품몰' 뒤 '>' 칸 5x9 (스테이징 섹션은 자체 SVG; 크롭 슬롯 linkIcon 은 섹션 수정본 v2section-fix-r4)"
+      ],
       "notes": "띠 링크 끝 파란 '>' 꺾쇠(일반 UI 기호). 장면 C #3808–#3810. 칸 5x9 = 섹션 v2 band-link-chev 크기, 영상 잉크 가운데에 둠: 잉크 bbox(띠 (15,23,39) 과 차 > 30) x 213–222 · y 690–706 frame = CSS 133.12–138.75 · 431.25–441.25, 가중 중심 (135.98, 436.29) → (133.48, 431.79). 잉크(AA 포함 5.6x10)가 칸보다 조금 커서 가장자리 흐린 화소는 잘린다(섹션 SVG 칸도 같은 5x9). 하네스 대비 링크 글자 정합은 세로 −0.84 · 글자 끝 −0.75 → 글자 기준 칸이면 (133.02, 431.05) — 0.46 · 0.74 차."
     }
   ]

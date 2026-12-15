@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom'
 import SolOverlay from './SolOverlay.tsx'
 import { skipEventPopupToday } from './SolSendEventSkip.ts'
 import './SolSendEventPopup.css'
+import { SolCropSlot } from './SolCropArt.tsx'
 
 export default function SolSendEventPopup() {
   const navigate = useNavigate()
@@ -61,44 +62,5 @@ export default function SolSendEventPopup() {
 
 /** 산타모자 쓴 흰 곰 마스코트 + 현금 부채 + 금화 — 실제 일러스트를 그대로 베끼지 않은 단순 도형(recon 묘사만 참고) */
 function BearIllust() {
-  return (
-    <svg className="sol-send-event__bear" viewBox="0 0 200 180" aria-hidden="true">
-      <circle cx="30" cy="70" r="12" fill="#f3c23c" stroke="#d99f1f" strokeWidth="1.6" />
-      <circle cx="172" cy="54" r="9" fill="#f3c23c" stroke="#d99f1f" strokeWidth="1.4" />
-      <circle cx="168" cy="92" r="7" fill="#f3c23c" stroke="#d99f1f" strokeWidth="1.2" />
-
-      <path d="M44 58 q-7 -5 -11 2 M156 58 q7 -5 11 2" fill="none" stroke="#9fb6dc" strokeWidth="2.4" strokeLinecap="round" />
-
-      <ellipse cx="100" cy="138" rx="54" ry="38" fill="#f6f1e4" />
-
-      <circle cx="65" cy="76" r="16" fill="#f6f1e4" />
-      <circle cx="135" cy="76" r="16" fill="#f6f1e4" />
-      <circle cx="65" cy="78" r="7.5" fill="#e7d2c2" />
-      <circle cx="135" cy="78" r="7.5" fill="#e7d2c2" />
-
-      <circle cx="100" cy="92" r="46" fill="#f6f1e4" />
-
-      <path d="M58 72 C64 40 136 40 142 72 C122 62 78 62 58 72 Z" fill="#cc3b3f" />
-      <rect x="55" y="66" width="90" height="12" rx="6" fill="#fdfbf6" />
-      <circle cx="140" cy="50" r="10" fill="#fdfbf6" />
-
-      <ellipse cx="78" cy="98" rx="9" ry="7" fill="#c9dcef" opacity="0.65" />
-      <ellipse cx="122" cy="98" rx="9" ry="7" fill="#c9dcef" opacity="0.65" />
-
-      <path d="M72 84 q5 -5 10 0" fill="none" stroke="#3a2a22" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="128" cy="83" r="2.6" fill="#3a2a22" />
-      <circle cx="100" cy="100" r="4.5" fill="#d9453f" />
-
-      <g transform="translate(138 100) rotate(-20)">
-        <rect x="0" y="0" width="38" height="24" rx="2.5" fill="#dff3df" stroke="#bfe3bf" strokeWidth="1" />
-        <rect x="7" y="-7" width="38" height="24" rx="2.5" fill="#eafaea" stroke="#cdeccd" strokeWidth="1" />
-        <rect x="14" y="-14" width="38" height="24" rx="2.5" fill="#dff3df" stroke="#bfe3bf" strokeWidth="1" />
-        <circle cx="33" cy="-2" r="6" fill="#2fa45a" />
-        <circle cx="33" cy="-2" r="3" fill="#eafaea" />
-      </g>
-      <ellipse cx="118" cy="128" rx="16" ry="10" fill="#f6f1e4" />
-
-      <ellipse cx="100" cy="172" rx="50" ry="6" fill="#000000" opacity="0.18" />
-    </svg>
-  )
+  return <SolCropSlot k="send.event-bear" slot={[236, 212]} at={[-1.188, -1.125]} className="sol-send-event__bear" />
 }

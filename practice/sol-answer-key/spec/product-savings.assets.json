@@ -869,173 +869,183 @@
   },
   {
    "name": "item-youth-future",
-   "kind": "neutral",
-   "category": "character",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     20.0,
     501.261,
     24,
     24
    ],
-   "file": "sol/product-savings/item-youth-future.svg",
    "usedIn": [
     "SolProductSection(look=list) 행 '신한 청년미래적금' bare 24x24 칸 — SolProductSavingsNeutral <SavingsNeutralArt name='item-youth-future'/> 또는 <img src={artSrc('product-savings.item-youth-future')}/>"
    ],
-   "notes": "눈·입이 있는 사람 얼굴 캐릭터 + 정부 상징(태극) 원형 배지 → 캐릭터(배지는 상징 문양) — 중립 대체. 근거 #1765–#1767 (99.621–100.274초, 3장) 중앙값: 잉크 bbox x 36–66 · y 806–835 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #3c78f3 0.30 · #444961 0.30 · #e6dbe4 0.28 · #9d93aa 0.12, 평균 #7989ba. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "눈·입이 있는 사람 얼굴 캐릭터 + 정부 상징(태극) 원형 배지 → 캐릭터(배지는 상징 문양) — 중립 대체. 근거 #1765–#1767 (99.621–100.274초, 3장) 중앙값: 잉크 bbox x 36–66 · y 806–835 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #3c78f3 0.30 · #444961 0.30 · #e6dbe4 0.28 · #9d93aa 0.12, 평균 #7989ba. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1765–#1767 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1765,
+    "i1": 1767
+   }
   },
   {
    "name": "item-multichild",
-   "kind": "neutral",
-   "category": "character",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     20.0,
     272.585,
     24,
     24
    ],
-   "file": "sol/product-savings/item-multichild.svg",
    "usedIn": [
     "SolProductSection(look=list) 행 '신한 다둥이 상생 적금' bare 24x24 칸 — SolProductSavingsNeutral <SavingsNeutralArt name='item-multichild'/> 또는 <img src={artSrc('product-savings.item-multichild')}/>"
    ],
-   "notes": "보호자·아이 인물, 보호자 얼굴에 눈 점 보임 → 캐릭터 — 중립 대체. 근거 #1794–#1796 (101.608–101.791초, 3장) 중앙값: 잉크 bbox x 36–65 · y 443–470 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #564c4d 0.36 · #dc7a12 0.32 · #e3d1c5 0.17 · #fbd963 0.15, 평균 #b18652. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "보호자·아이 인물, 보호자 얼굴에 눈 점 보임 → 캐릭터 — 중립 대체. 근거 #1794–#1796 (101.608–101.791초, 3장) 중앙값: 잉크 bbox x 36–65 · y 443–470 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #564c4d 0.36 · #dc7a12 0.32 · #e3d1c5 0.17 · #fbd963 0.15, 평균 #b18652. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1794–#1796 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1794,
+    "i1": 1796
+   }
   },
   {
    "name": "item-youth-first",
-   "kind": "neutral",
-   "category": "character",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     20.0,
     248.386,
     24,
     24
    ],
-   "file": "sol/product-savings/item-youth-first.svg",
    "usedIn": [
     "SolProductSection(look=list) 행 '청년 처음적금' bare 24x24 칸 — SolProductSavingsNeutral <SavingsNeutralArt name='item-youth-first'/> 또는 <img src={artSrc('product-savings.item-youth-first')}/>"
    ],
-   "notes": "눈·입이 있는 사람 얼굴 캐릭터 + 파란 배지 → 캐릭터 — 중립 대체. 근거 #1811–#1829 (102.791–103.525초, 19장) 중앙값: 잉크 bbox x 36–66 · y 401–430 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #3471ec 0.41 · #374160 0.33 · #ebdcdf 0.16 · #a19aa6 0.10, 평균 #5c76b5. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "눈·입이 있는 사람 얼굴 캐릭터 + 파란 배지 → 캐릭터 — 중립 대체. 근거 #1811–#1829 (102.791–103.525초, 19장) 중앙값: 잉크 bbox x 36–66 · y 401–430 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #3471ec 0.41 · #374160 0.33 · #ebdcdf 0.16 · #a19aa6 0.10, 평균 #5c76b5. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1811–#1829 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1811,
+    "i1": 1829
+   }
   },
   {
    "name": "item-youth-house",
-   "kind": "neutral",
-   "category": "character",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     20.0,
     220.507,
     24,
     24
    ],
-   "file": "sol/product-savings/item-youth-house.svg",
    "usedIn": [
     "SolProductSection(look=list) 행 '청년 주택드림 청약통장' bare 24x24 칸 — SolProductSavingsNeutral <SavingsNeutralArt name='item-youth-house'/> 또는 <img src={artSrc('product-savings.item-youth-house')}/>"
    ],
-   "notes": "청년 처음적금과 같은 캐릭터 그림(눈·입) → 중립 대체. 근거 #1982–#1985 (110.216–110.451초, 4장) 중앙값: 잉크 bbox x 36–66 · y 357–384 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #3974ec 0.39 · #535669 0.23 · #d8ccd0 0.21 · #142961 0.17, 평균 #5a73b0. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "청년 처음적금과 같은 캐릭터 그림(눈·입) → 중립 대체. 근거 #1982–#1985 (110.216–110.451초, 4장) 중앙값: 잉크 bbox x 36–66 · y 357–384 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #3974ec 0.39 · #535669 0.23 · #d8ccd0 0.21 · #142961 0.17, 평균 #5a73b0. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1982–#1985 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1982,
+    "i1": 1985
+   }
   },
   {
    "name": "item-sdream",
-   "kind": "neutral",
-   "category": "brand-other",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     20.0,
     478.461,
     24,
     24
    ],
-   "file": "sol/product-savings/item-sdream.svg",
    "usedIn": [
     "SolProductSection(look=list) 행 '신한 S드림(DREAM)적금' bare 24x24 칸 — SolProductSavingsNeutral <SavingsNeutralArt name='item-sdream'/> 또는 <img src={artSrc('product-savings.item-sdream')}/>"
    ],
-   "notes": "파란 카드 위 흰 'S' — 상품·은행 표식일 수 있는 글자(README: 브랜드 표식일 수 있는 글자는 brand-other) → 중립 대체(글자 없음). 근거 #1856–#1858 (104.660–104.794초, 3장) 중앙값: 잉크 bbox x 34–68 · y 772–798 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #6599f8 0.58 · #2a65dd 0.23 · #062678 0.12 · #bcd8f8 0.06, 평균 #5183e2. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "파란 카드 위 흰 'S' — 상품·은행 표식일 수 있는 글자(README: 브랜드 표식일 수 있는 글자는 brand-other) → 중립 대체(글자 없음). 근거 #1856–#1858 (104.660–104.794초, 3장) 중앙값: 잉크 bbox x 34–68 · y 772–798 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #6599f8 0.58 · #2a65dd 0.23 · #062678 0.12 · #bcd8f8 0.06, 평균 #5183e2. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1856–#1858 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1856,
+    "i1": 1858
+   }
   },
   {
    "name": "item-welcome",
-   "kind": "neutral",
-   "category": "logo",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     20.0,
     604.731,
     24,
     24
    ],
-   "file": "sol/product-savings/item-welcome.svg",
    "usedIn": [
     "SolProductSection(look=list) 행 '슈퍼SOL 웰컴 정기예금' bare 24x24 칸 — SolProductSavingsNeutral <SavingsNeutralArt name='item-welcome'/> 또는 <img src={artSrc('product-savings.item-welcome')}/>"
    ],
-   "notes": "파란 카드 위 흰 물결 'S' 심볼(은행 로고) → 중립 대체. 근거 #1884–#1887 (105.962–106.296초, 4장) 중앙값: 잉크 bbox x 35–66 · y 974–998 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #6a9cf9 0.55 · #2a65df 0.30 · #cbe0f7 0.12 · #2c354c 0.03, 평균 #6091ec. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "파란 카드 위 흰 물결 'S' 심볼(은행 로고) → 중립 대체. 근거 #1884–#1887 (105.962–106.296초, 4장) 중앙값: 잉크 bbox x 35–66 · y 974–998 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #6a9cf9 0.55 · #2a65df 0.30 · #cbe0f7 0.12 · #2c354c 0.03, 평균 #6091ec. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1884–#1887 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1884,
+    "i1": 1887
+   }
   },
   {
    "name": "item-myplus",
-   "kind": "neutral",
-   "category": "brand-other",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     20.0,
     148.492,
     24,
     24
    ],
-   "file": "sol/product-savings/item-myplus.svg",
    "usedIn": [
     "SolProductSection(look=list) 행 '신한 My플러스 정기예금' bare 24x24 칸 — SolProductSavingsNeutral <SavingsNeutralArt name='item-myplus'/> 또는 <img src={artSrc('product-savings.item-myplus')}/>"
    ],
-   "notes": "달력 위 'MY+' 글자(상품 브랜드 표기) — 애매해서 중립(글자 대신 막대). 근거 #1918–#1920 (107.447–107.631초, 3장) 중앙값: 잉크 bbox x 36–66 · y 242–271 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #e1e4f2 0.53 · #6894eb 0.17 · #4a546f 0.15 · #a8adc1 0.14, 평균 #adb8d6. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "달력 위 'MY+' 글자(상품 브랜드 표기) — 애매해서 중립(글자 대신 막대). 근거 #1918–#1920 (107.447–107.631초, 3장) 중앙값: 잉크 bbox x 36–66 · y 242–271 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #e1e4f2 0.53 · #6894eb 0.17 · #4a546f 0.15 · #a8adc1 0.14, 평균 #adb8d6. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1918–#1920 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1918,
+    "i1": 1920
+   }
   },
   {
    "name": "item-solpyeon",
-   "kind": "neutral",
-   "category": "logo",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     20.0,
     263.953,
     24,
     24
    ],
-   "file": "sol/product-savings/item-solpyeon.svg",
    "usedIn": [
     "SolProductSection(look=list) 행 '쏠편한 정기예금' bare 24x24 칸 — SolProductSavingsNeutral <SavingsNeutralArt name='item-solpyeon'/> 또는 <img src={artSrc('product-savings.item-solpyeon')}/>"
    ],
-   "notes": "파란 카드 위 'super sol' 워드마크(은행 앱 로고) → 중립 대체. 근거 #1918–#1920 (107.447–107.631초, 3장) 중앙값: 잉크 bbox x 34–68 · y 426–453 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #507bf8 0.52 · #0444f8 0.22 · #1a2a66 0.15 · #adc5f5 0.11, 평균 #426be2. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "파란 카드 위 'super sol' 워드마크(은행 앱 로고) → 중립 대체. 근거 #1918–#1920 (107.447–107.631초, 3장) 중앙값: 잉크 bbox x 34–68 · y 426–453 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #507bf8 0.52 · #0444f8 0.22 · #1a2a66 0.15 · #adc5f5 0.11, 평균 #426be2. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1918–#1920 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1918,
+    "i1": 1920
+   }
   },
   {
    "name": "promo-1",
-   "kind": "neutral",
-   "category": "promo",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     224,
     237.38,
     136,
     186.8
    ],
-   "file": "sol/product-savings/promo-1.svg",
    "usedIn": [
     "SolProductCarousel 슬라이드 1/2 '꼬박꼬박 입금만하면 우대금리' image 칸(패널 x224–360 · 위 0–186.8)"
    ],
-   "notes": "3D 프로모션 일러스트(은색 ₩ 동전 + 빨간 상승 화살표 + 파란 % 원) → 배너·프로모 그림이라 중립 대체(추상 원·둥근 판, 색 덩어리 비율만 맞춤). 근거 #1711–#1721 (95.251–97.504초, 11장) 중앙값: 잉크 bbox x 396–535 · y 521–679 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #999aa5 0.43 · #f96073 0.29 · #d1c9e0 0.17 · #62515c 0.10, 평균 #b98999. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "3D 프로모션 일러스트(은색 ₩ 동전 + 빨간 상승 화살표 + 파란 % 원) → 배너·프로모 그림이라 중립 대체(추상 원·둥근 판, 색 덩어리 비율만 맞춤). 근거 #1711–#1721 (95.251–97.504초, 11장) 중앙값: 잉크 bbox x 396–535 · y 521–679 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #999aa5 0.43 · #f96073 0.29 · #d1c9e0 0.17 · #62515c 0.10, 평균 #b98999. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1711–#1721 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1711,
+    "i1": 1721
+   }
   },
   {
    "name": "promo-2",
-   "kind": "neutral",
-   "category": "promo",
-   "mask": true,
+   "kind": "crop",
    "cssBox": [
     224,
     237.38,
     136,
     186.8
    ],
-   "file": "sol/product-savings/promo-2.svg",
    "usedIn": [
     "SolProductCarousel 슬라이드 2/2 '첫 급여이체 하고 우대금리까지' image 칸"
    ],
-   "notes": "3D 프로모션 일러스트(펼친 통장 + 분홍 하트 + 민트 지폐 + ₩ 동전) → 중립 대체(옅은 판·분홍 원·청록/남색 막대). 근거 #1743–#1748 (98.371–98.789초, 6장) + #2052–#2057 (112.853–113.487초, 6장) 중앙값: 잉크 bbox x 381–550 · y 538–679 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #dee7ee 0.47 · #f199bb 0.25 · #89bdc1 0.16 · #274e8a 0.12, 평균 #bfbace. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts."
+   "notes": "3D 프로모션 일러스트(펼친 통장 + 분홍 하트 + 민트 지폐 + ₩ 동전) → 중립 대체(옅은 판·분홍 원·청록/남색 막대). 근거 #1743–#1748 (98.371–98.789초, 6장) + #2052–#2057 (112.853–113.487초, 6장) 중앙값: 잉크 bbox x 381–550 · y 538–679 frame px, 색 덩어리(k-means 4, 잉크 화소 비율) #dee7ee 0.47 · #f199bb 0.25 · #89bdc1 0.16 · #274e8a 0.12, 평균 #bfbace. 대체 그림은 같은 상자·주요 색·면적 비율만 맞춘 추상 도형(영상 그림을 따라 그리지 않음) — 데이터 src/SolProductSavingsNeutralData.ts. | 영상 크롭으로 바꿈(2026-12-15): 중립 대체 대신 같은 상자를 근거 프레임 #1743–#1748 에서 그대로 자른다.",
+   "ref": {
+    "i0": 1743,
+    "i1": 1748
+   }
   }
  ]
 }

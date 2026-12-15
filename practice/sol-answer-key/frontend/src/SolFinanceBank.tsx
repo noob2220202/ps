@@ -17,6 +17,8 @@ import { SOL_NAME, SOL_SRC_BANK } from './SolData.ts'
 import { formatWon } from './SolSendDirectory.ts'
 import { useSolSrcBalance } from './SolSendState.ts'
 import { useSolMainAccount } from './SolBackend.ts'
+import type { SolArtKey } from './SolArt.ts'
+import { SolCropSlot } from './SolCropArt.tsx'
 
 /** 최근 이체 바로가기 캐러셀 — 이름은 더미(본인=SOL_NAME, 법인=더미 상호), 금액도 실제 개인 이체 금액이라 더미로 치환 */
 const BANK_RECENT: readonly { name: string; amount: string; bank: 'kb' | 'k' }[] = [
@@ -239,13 +241,7 @@ function SearchMenuIcon() {
 
 /** 계좌 로고 — 원 안 추상 S자 소용돌이(SolHome 의 AccountLogo 와 같은 원칙, 실제 은행 로고를 베끼지 않음) */
 export function BankLogo({ className = 'sol-fin-bank__logo' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="16" fill="#1f6bff" />
-      <path d="M21 9.3c3 1.5 3 5.9-0.4 7.6-3.9 1.9-8.5 0.2-9.1-3.2" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M11 22.7c-3-1.5-3-5.9 0.4-7.6 3.9-1.9 8.5-0.2 9.1 3.2" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
-    </svg>
-  )
+  return <SolCropSlot k="fin-bank.bank-logo" slot={[32, 32]} at={[-1.375, -1.625]} className={className} />
 }
 
 export function CopyIcon() {
@@ -268,26 +264,10 @@ function GearIcon() {
 
 /** 최근 이체 바로가기의 은행 표시 — 금색 원(국민은행 자리) / 남색 원 + K(케이뱅크 자리), 로고 대신 단순 도형 */
 function RecentBankIcon({ bank }: { bank: 'kb' | 'k' }) {
-  if (bank === 'k') {
-    return (
-      <svg className="sol-fin-bank__recent-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="12" fill="#1c2fa8" />
-        <text x="12" y="16.4" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">
-          K
-        </text>
-      </svg>
-    )
-  }
-  return (
-    <svg className="sol-fin-bank__recent-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="12" fill="#6b5e4c" />
-      <path
-        d="M12 5.3 V18.7 M6.2 8.3 L17.8 15.7 M17.8 8.3 L6.2 15.7"
-        stroke="#e7b531"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-      />
-    </svg>
+  return bank === 'k' ? (
+    <SolCropSlot k="fin-bank.recent-k" slot={[24, 24]} at={[-1.156, -0.985]} className="sol-fin-bank__recent-icon" />
+  ) : (
+    <SolCropSlot k="fin-bank.recent-kb" slot={[24, 24]} at={[-1.39, -1.172]} className="sol-fin-bank__recent-icon" />
   )
 }
 
@@ -295,81 +275,41 @@ function RecentBankIcon({ bank }: { bank: 'kb' | 'k' }) {
  *  2차 겹쳐보기(37.0s) 실측: 원본 일러스트 외곽 720 스케일 x 480-656, y 1194-1310 → viewBox 한 칸 = 720 스케일 1px.
  *  지붕 간판은 실제 로고 대신 흰 원 + 흰 막대로만 둔다. */
 function PensionIllust() {
-  const band = 'url(#sol-fin-bank-pen-band)'
-  return (
-    <svg className="sol-fin-bank__pension-illust" viewBox="0 0 176 116" aria-hidden="true">
-      <defs>
-        <linearGradient id="sol-fin-bank-pen-band" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f4f7ff" />
-          <stop offset="1" stopColor="#b8cbf6" />
-        </linearGradient>
-        <linearGradient id="sol-fin-bank-pen-glass" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8fb2ff" />
-          <stop offset="1" stopColor="#4f82f2" />
-        </linearGradient>
-      </defs>
-      {/* 화살표 띠(세로로 선 원통 벽 모양 리본) — 뒤쪽 반: 안쪽 면이 보이며 건물 뒤로 지나감 */}
-      <path d="M2 60 A86 26 0 0 1 174 60 L174 78 A86 26 0 0 0 2 78 Z" fill="#c3d2f2" opacity="0.92" />
-      {/* 받침 */}
-      <path d="M33 86 L92 108 L147 88 L140 83 L92 101 L40 82 Z" fill="#e9eef8" />
-      {/* 벽: 왼쪽(정면) 흰 벽 / 오른쪽 옆벽 */}
-      <path d="M40 37 L91 48 L91 102 L40 86 Z" fill="#eef2fa" />
-      <path d="M91 48 L139 36 L140 86 L91 102 Z" fill="#d7e0f0" />
-      {/* 정면 유리문 / 옆벽 큰 유리창 / 옆 단말기 */}
-      <path d="M52 47 L75 52 L75 86 L52 80 Z" fill="#b9d0ff" />
-      <path d="M63 49.5 V83" stroke="#8fb0f0" strokeWidth="1.2" />
-      <path d="M93 51 L120 45 L120 88 L93 96 Z" fill="url(#sol-fin-bank-pen-glass)" />
-      <path d="M126 50 L138 47 L138 82 L126 85 Z" fill="#9aa1ae" />
-      <path d="M128 53 L136 51 L136 57 L128 59 Z" fill="#cdd3dc" />
-      {/* 지붕 슬래브: 윗면 / 정면 / 옆면 */}
-      <path d="M37 16 L85 2 Q88 1 91 2 L139 11 Q142 12 139 14 L94 26 Q92 27 89 26 L39 18 Q35 17 37 16 Z" fill="#4a73f0" />
-      <path d="M37 17 L91 27 L91 47 L38 34 Z" fill="#2d5be3" />
-      <path d="M91 27 L140 13 L140 35 L91 47 Z" fill="#2350d2" />
-      <circle cx="46" cy="25" r="4.2" fill="#fff" opacity="0.95" />
-      <path d="M53 25.5 L74 29.5" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
-      {/* 화살표 띠 — 앞쪽 반: 왼쪽은 화살촉으로 끝나고, 오른쪽은 비스듬히 잘린다 */}
-      <path d="M2 60 A86 26 0 0 0 56 84 L56 102 A86 26 0 0 1 2 78 Z" fill={band} />
-      <path d="M55 70 L86 93 L55 115 Z" fill="#d3e0fb" />
-      <path d="M174 60 A86 26 0 0 1 150 78 L150 96 A86 26 0 0 0 174 78 Z" fill={band} />
-    </svg>
-  )
+  return <SolCropSlot k="fin-bank.pension-illust" slot={[88, 58]} at={[-1, -1.922]} className="sol-fin-bank__pension-illust" />
 }
 
 /** 자산관리 — 끈으로 묶은 돈주머니(파우치) + 톱니바퀴(설정) 배지 */
 function JarIcon() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M13.3 5.2 q-2.3 0 -2.3 2.3 q0 1.7 1.6 2.3 h3.4 q1.6 -0.6 1.6 -2.3 q0 -2.3 -2.3 -2.3z" fill="#6d8cc9" />
-      <path
-        d="M8.5 10.8 q7.5 -2.6 15 0 q3 1.4 3 5.6 v5.2 a7.4 7.4 0 0 1 -7.4 7.4 h-6.2 a7.4 7.4 0 0 1 -7.4-7.4 v-5.2 q0 -4.2 3-5.6z"
-        fill="#4c7ae0"
-      />
-      <circle cx="23" cy="23.5" r="6.4" fill="#c9d6f1" />
-      <circle cx="23" cy="23.5" r="2.3" fill="none" stroke="#3f69c9" strokeWidth="1.3" />
-      <path
-        d="M23 19.3v1.3M23 26.4v1.3M18.8 23.5h1.3M25.9 23.5h1.3M19.9 20.4l.9.9M25.2 25.7l.9.9M19.9 26.6l.9-.9M25.2 21.3l.9-.9"
-        stroke="#3f69c9"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
+  return <SolCropSlot k="fin-bank.tile-jar" slot={[29, 29]} at={[-1.187, -1.469]} />
 }
 
 /** SOL메이트 포트폴리오 파이 — 노랑(우상단) / 파랑(우하단~하단, 최대) / 초록(좌측) 세 영역이 고르게 나뉜 원그래프 */
 function PieIcon() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M16 16 L16 5 A11 11 0 0 1 26.63 18.85 Z" fill="#f2c94c" />
-      <path d="M16 16 L26.63 18.85 A11 11 0 0 1 6.47 21.5 Z" fill="#3fb4f2" />
-      <path d="M16 16 L6.47 21.5 A11 11 0 0 1 16 5 Z" fill="#7ad36b" />
-    </svg>
-  )
+  return <SolCropSlot k="fin-bank.tile-pie" slot={[29, 29]} at={[-3.75, -1.36]} />
 }
 
 /** 은행 추천 서비스 아이콘 15종 — 영상 아이콘 색·모양만 참고한 단순 도형.
  *  2차 겹쳐보기(42.8s) 실측: 원본 아이콘 잉크는 약 21-23 논리 크기 → 24 칸 viewBox 를 거의 꽉 채워(1-23) 그린다. */
+/** 영상에서 잘라낸 추천 아이콘(급여클럽+ · 자동이체는 영상에 멈춘 장면이 없어 아래 SVG 그대로) */
+const REC_CROP: Partial<Record<RecKind, [SolArtKey, [number, number]]>> = {
+  pizza: ['fin-bank.rec-pizza', [-1, -1.907]],
+  book: ['fin-bank.rec-book', [-1, -1]],
+  baseball: ['fin-bank.rec-baseball', [-1.375, -1.594]],
+  loan: ['fin-bank.rec-loan', [-1, -1.406]],
+  bulb: ['fin-bank.rec-bulb', [-1, -1.594]],
+  plane: ['fin-bank.rec-plane', [-1, -1.593]],
+  shield: ['fin-bank.rec-shield', [-1, -1]],
+  shoe: ['fin-bank.rec-shoe', [-1, -1]],
+  people: ['fin-bank.rec-people', [-1.375, -1]],
+  exchange: ['fin-bank.rec-exchange', [-1, -1.656]],
+  otp: ['fin-bank.rec-otp', [-1, -1.032]],
+  coupon: ['fin-bank.rec-coupon', [-1.625, -1]],
+  phone: ['fin-bank.rec-phone', [-1.375, -1.907]],
+}
+
 function RecIcon({ kind }: { kind: RecKind }) {
+  const crop = REC_CROP[kind]
+  if (crop) return <SolCropSlot k={crop[0]} slot={[24, 24]} at={crop[1]} className="sol-fin-bank__grid-icon" />
   const body = (() => {
     switch (kind) {
       case 'pizza':

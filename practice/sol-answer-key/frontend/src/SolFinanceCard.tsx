@@ -11,6 +11,7 @@
 import type { ReactNode } from 'react'
 import SolFinanceSubTabs from './SolFinanceSubTabs.tsx'
 import './SolFinanceCard.css'
+import { SolCropSlot } from './SolCropArt.tsx'
 
 /** '12월 결제금액' — 실제 영상은 특정 개인의 이번달 카드 청구 합계 금액이라 privacy banlist
     (added_by_finance_batch_10 · amount_fin_card_tab_payment) 권고대로 더미값으로 치환 (SolHome.tsx 의
@@ -222,70 +223,19 @@ function AmountToggle() {
 }
 
 function BottleIcon() {
-  // f_48 확대: 폭 ~15.2 x 높이 ~18.8, 위가 살짝 벌어진 매듭 + 둥근 몸통, 안에 흰 ₩.
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M6.4 0.6h7.2l-1.3 2.4c3 0.9 5 3.6 5 6.9v7.2a2.4 2.4 0 0 1-2.4 2.4H4.1a2.4 2.4 0 0 1-2.4-2.4V9.9c0-3.3 2-6 5-6.9z" fill="#659bfd" />
-      <text x="10" y="15.4" textAnchor="middle" fontSize="8.2" fontWeight="800" fill="#fff">
-        ₩
-      </text>
-    </svg>
-  )
+  return <SolCropSlot k="fin-card.tile-won" slot={[20, 20]} at={[-1, -1]} />
 }
 
 function CheckTileIcon() {
-  // f_48 확대: 18.75 x 14.4 의 거의 각진 사각형, 위쪽 ~2px 진한 파랑 띠, 가운데 작은 흰 체크.
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <rect x="0.6" y="2.8" width="18.8" height="14.4" rx="1" fill="#659bfd" />
-      <path d="M0.6 4.8v-1a1 1 0 0 1 1-1h16.8a1 1 0 0 1 1 1v1z" fill="#2469f6" />
-      <polyline points="7.3 10.8 9.2 12.6 12.9 9" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
+  return <SolCropSlot k="fin-card.tile-check" slot={[20, 20]} at={[-0.937, -1]} />
 }
 
 function FantasticCardIcon() {
-  // f_48 확대: 카드 25x40(30폭 박스 가운데), 바탕 #684892 계열, 칩은 가운데-오른쪽 위(카드 x12~17,y4.4~10),
-  // 오른쪽 가장자리에 아주 작은 세로 글자 띠(옅은 선으로 단순화).
-  return (
-    <svg viewBox="0 0 30 40" aria-hidden="true">
-      <defs>
-        <linearGradient id="solFinCardPurpleGrad" x1="15%" y1="0%" x2="85%" y2="100%">
-          <stop offset="0%" stopColor="#7d5fa8" />
-          <stop offset="60%" stopColor="#684892" />
-          <stop offset="100%" stopColor="#5a3d82" />
-        </linearGradient>
-      </defs>
-      <rect x="2.5" y="0" width="25" height="40" rx="1.6" fill="url(#solFinCardPurpleGrad)" />
-      <rect x="14.5" y="4.4" width="5" height="5.6" rx="0.8" fill="#d9d4cf" />
-      <path d="M25.2 2.5v8M25.2 29v6" stroke="#cfc6e0" strokeWidth="0.6" opacity="0.7" />
-    </svg>
-  )
+  return <SolCropSlot k="fin-card.mycard-fantastic" slot={[30, 40]} at={[-1, -1.546]} />
 }
 
 function TravelCardIcon() {
-  // f_52.5 확대: 카드 25x40, 연하늘 바탕 + 왼쪽 금색 대각 띠 + 알록달록 작은 색점들(단순화).
-  return (
-    <svg viewBox="0 0 30 40" aria-hidden="true">
-      <defs>
-        <clipPath id="solFinCardTravelClip">
-          <rect x="2.5" y="0" width="25" height="40" rx="1.6" />
-        </clipPath>
-      </defs>
-      <rect x="2.5" y="0" width="25" height="40" rx="1.6" fill="#a9d8f5" />
-      <g clipPath="url(#solFinCardTravelClip)">
-        <path d="M2.5 0h6L4 40H2.5z" fill="#f2c94c" />
-        <path d="M9 2 L5.5 38" stroke="#ffffff" strokeWidth="1.2" />
-        <circle cx="18" cy="6" r="1.8" fill="#c9c9c9" />
-        <circle cx="12" cy="13" r="1.5" fill="#e84a5f" />
-        <circle cx="21" cy="17" r="2" fill="#2d6fd1" />
-        <circle cx="15" cy="23" r="1.6" fill="#f2c94c" />
-        <circle cx="22" cy="28" r="1.4" fill="#6b4a93" />
-        <circle cx="13" cy="33" r="1.7" fill="#e84a5f" />
-        <circle cx="22" cy="35" r="1.5" fill="#f2c94c" />
-      </g>
-    </svg>
-  )
+  return <SolCropSlot k="fin-card.mycard-travel" slot={[30, 40]} at={[-1, -1.313]} />
 }
 
 /** 포인트자동투자 마스코트 — 53.5초 프레임(스크롤 570과 일치) 2x 실측으로 다시 그림. 영상 속 마스코트는
@@ -473,11 +423,5 @@ function CardReissueIcon() {
 }
 
 function SwanMarkIcon() {
-  // f_56 확대: 회색으로 채운 원(지름 ~21) 안에 바탕색으로 뚫린 S자 — 실제 로고를 베끼지 않은 단순 심볼.
-  return (
-    <svg className="sol-finance-card__footer-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11.5" fill="currentColor" />
-      <path d="M15.5 6.6c-2.8-1.7-7-0.6-7 2.6 0 3.6 7 2.4 7 5.8 0 3.2-4.4 4.2-7.2 2.4" fill="none" stroke="#000" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  )
+  return <SolCropSlot k="fin-card.footer-mark" slot={[21, 21]} at={[-1.406, -1.149]} className="sol-finance-card__footer-mark" />
 }
