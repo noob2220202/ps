@@ -1,0 +1,56 @@
+name: Build NH allone APK
+
+# NH올원뱅크 APK (연습용) — 우분투 러너에서 로컬 모드(서버 없는) APK 를 빌드해 산출물로 올린다.
+# practice/bank-app-clone/apk-allone/build-apk.sh 를 그대로 돌린다 (JDK 21 + Android SDK + Node 22).
+# 개인 거래내역(server/allone-statement.json)은 저장소에 없어서 예시 데이터로 시작한다 — 데이터는 관리 패널에서.
+on:
+  push:
+    paths:
+      - 'practice/bank-app-clone/**'
+      - '.github/workflows/allone-apk.yml'
+  workflow_dispatch:
+    inputs:
+      empty:
+        description: '빈 APK (통장 0원, 거래내역 없음 — 데이터는 관리 패널에서)'
+        type: boolean
+        default: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # 기본값('tools platform-tools')의 deprecated 'tools' 패키지가 없어져 실패한다 → 빈 값으로 두고 아래에서 필요한 것만 설치
+          packages: ''
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+
+      - name: Make gradlew executable
+        run: chmod +x practice/bank-app-clone/apk-allone/android/gradlew
+
+      - name: Build APK (local mode, sql.js)
+        working-directory: practice/bank-app-clone
+        env:
+          ALLONE_APK_EMPTY: ${{ (github.event_name == 'workflow_dispatch' && inputs.empty) && '1' || '0' }}
+        run: bash apk-allone/build-apk.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NH-allone-apk
+          path: practice/bank-app-clone/apk-allone/out/*.apk
+          if-no-files-found: error
