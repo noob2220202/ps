@@ -19,6 +19,7 @@ import {
   type TxItem,
 } from './SolApi.ts'
 import { SolStatementPaste } from './SolStatementPaste.tsx'
+import { setSolLimitBadge, useSolLimitBadge } from './SolPrefs.ts'
 import './SolDevPanel.css'
 
 type Tab = 'basic' | 'accounts' | 'payees' | 'tx'
@@ -269,6 +270,7 @@ function AccountEditor({ account, run }: { account: Account; run: Run }) {
   const [label, setLabel] = useState(account.product)
   const [openEdit, setOpenEdit] = useState(false)
   const external = account.id !== MAIN_ACCOUNT_ID // 대표계좌는 지울 수 없음
+  const limitBadge = useSolLimitBadge()
 
   return (
     <div className="acct-edit">
@@ -283,6 +285,11 @@ function AccountEditor({ account, run }: { account: Account; run: Run }) {
       </button>
       {openEdit && (
         <div className="acct-edit__body">
+          {!external && (
+            <Field label="'한도계좌' 글씨 (계좌 상세 위쪽)">
+              <Segmented value={limitBadge ? 'on' : 'off'} options={[['on', '켜기'], ['off', '끄기']]} onChange={(v) => setSolLimitBadge(v === 'on')} />
+            </Field>
+          )}
           <Field label="잔액">
             <MoneyInput value={balance} onChange={setDraft} quick={[10000, 100000, 1000000]} />
           </Field>

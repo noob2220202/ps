@@ -21,6 +21,7 @@ import { useSolBack } from './SolNav.ts'
 import { useSolMainAccount, useSolMainAccountTxs } from './SolBackend.ts'
 import type { TxItem } from './SolApi.ts'
 import { SolCropSlot } from './SolCropArt.tsx'
+import { useSolLimitBadge } from './SolPrefs.ts'
 
 interface BankTx {
   id: string
@@ -106,6 +107,7 @@ export function SolFinanceBankAccountPage() {
   const [filterOpen, setFilterOpen] = useState(false)
   const shell = useContext(SolShellContext)
   const account = useSolMainAccount()
+  const limitBadge = useSolLimitBadge()
   const txs = applyTxFilter(useSolBankTxs(), filter)
   const accountBalance = won(account.balance)
   // 날짜별로 묶는다 — 날짜가 바뀔 때마다 구분선 + '12월 8일' 머리글 (영상은 거래가 모두 같은 날이라 머리글 하나뿐)
@@ -137,7 +139,9 @@ export function SolFinanceBankAccountPage() {
         <div className="sol-fin-acct__scroll">
           <section className="sol-fin-acct__summary">
             <div className="sol-fin-acct__badge-row">
-              <span className="sol-fin-acct__badge">한도계좌</span>
+              <span className="sol-fin-acct__badge" style={limitBadge ? undefined : { visibility: 'hidden' }}>
+                한도계좌
+              </span>
               <ScanIcon />
             </div>
             <div className="sol-fin-acct__name-row">
