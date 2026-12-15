@@ -105,13 +105,19 @@ button {
   transform: scale(var(--sol-scale));
 }
 
-/* APK(Capacitor 네이티브, App.tsx 의 NATIVE): 진짜 시스템 상태바·내비 바가 웹뷰 밖에 있으므로 가짜 바를 그리지 않는다.
-   캔버스 높이는 두 바를 뺀 728, 바 높이 변수는 0 → 상태바 밑/내비바 위에 맞춘 오버레이·시트·하단 여백(var(--sol-statusbar-h)
-   · var(--sol-navbar-h))이 저절로 화면 끝에 붙는다. 웹 화면은 :root 값(800 · 24 · 48) 그대로 */
+/* APK(Capacitor 네이티브, App.tsx 의 NATIVE · SolNativeChrome.ts): 웹뷰가 진짜 시스템 바 밑까지 그린다.
+   셸 = 화면 전체(높이는 폰에 맞춰 늘어남), 상태바·내비바 칸 = 진짜 바 높이. 그 칸은 아이콘 없이 바탕만 칠하는 띠이고
+   색은 SolNativeChrome 이 화면 맨 위·맨 아래 색으로 자동으로 칠한다(인라인 background). 바 높이 변수도 진짜 바 높이라
+   상태바 밑/내비바 위에 맞춘 오버레이·시트·하단 여백이 그대로 맞는다. 웹 화면은 :root 값(800 · 24 · 48) 그대로 */
 .sol-shell--native {
-  --sol-col-h: 728px;
-  --sol-statusbar-h: 0px;
-  --sol-navbar-h: 0px;
+  --sol-col-h: var(--sol-native-col-h, 800px);
+  --sol-statusbar-h: var(--sol-native-statusbar-h, 0px);
+  --sol-navbar-h: var(--sol-native-navbar-h, 0px);
+}
+
+.sol-shell--native > .sol-statusbar > *,
+.sol-shell--native > .sol-navbar > * {
+  display: none;
 }
 
 /* 상태바·내비바 사이 — 라우트 화면(SolRouter)이 이 안을 채운다 */

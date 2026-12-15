@@ -13,6 +13,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- 진짜 시스템 바 뒤 바탕. 보통은 웹뷰가 바 밑까지 그려 앱이 화면 색으로 칠하지만(SolNativeChrome.ts),
+             가장자리 그리기를 못 하는 오래된 웹뷰에선 이 색이 보인다 — 앱 바탕(검정)과 같게 -->
+        <item name="android:windowBackground">@android:color/black</item>
     </style>
 
 

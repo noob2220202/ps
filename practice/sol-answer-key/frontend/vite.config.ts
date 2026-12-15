@@ -9,7 +9,8 @@ const proxy = { '/api': { target: `http://localhost:${apiPort}`, changeOrigin: t
 
 // 로컬 빌드 (VITE_SOL_LOCAL=1 — 서버 없는 APK, tools/build-apk.sh · src/SolLocal.ts):
 //   'sol-backend/…' = ../backend 의 순수 로직 모듈 (CommonJS 그대로 번들), 그 안의 require('express'|'cors') 는 브라우저용 작은 껍데기로.
-//   index.html 의 viewport-fit=cover 를 뺀다 → Capacitor SystemBars(insetsHandling 'native')가 웹뷰를 진짜 상태바·내비 바 사이에 둔다.
+//   index.html 의 viewport-fit=cover 는 그대로 둔다 → Capacitor SystemBars(insetsHandling 'css')가 웹뷰를 진짜 상태바·내비 바 밑까지
+//   그리게 하고(바 높이는 --safe-area-inset-*), 바 뒤는 앱이 화면 색으로 칠한다 (src/SolNativeChrome.ts).
 //   웹/개발 빌드(플래그 없음)는 별칭 'sol-backend' 하나만 (src/SolLocal.ts 를 타입·의존성 검사기가 따라가도 풀리게) — 실제 번들엔 SolLocal 이 안 들어간다.
 const LOCAL = process.env.VITE_SOL_LOCAL === '1'
 const BACKEND_DIR = fileURLToPath(new URL('../backend', import.meta.url))
@@ -28,7 +29,6 @@ export default defineConfig({
     LOCAL && {
       name: 'sol-local',
       enforce: 'pre' as const,
-      transformIndexHtml: (html: string) => html.replace(/,\s*viewport-fit=cover/, ''),
       // backend/seed.js 끝의 CLI(`node seed.js …`, require.main 일 때만)가 부르는 ./db(node:sqlite)는 브라우저에서 돌지 않는다 → 빈 자리
       resolveId: (source: string, importer?: string) =>
         source === './db' && importer?.replace(/\\/g, '/').startsWith(BACKEND_DIR_POSIX) ? '\0sol-local-no-db' : null,
