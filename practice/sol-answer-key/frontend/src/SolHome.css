@@ -1018,3 +1018,10 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ───────────── 영상에서 한 번도 눌리지 않은 버튼 (SolHome.tsx 머리 주석) ─────────────
+   disabled 로 동작만 막고 모양은 그대로 둔다 — 흐리게 하지 않는다(브라우저 기본 :disabled 회색 글자·투명도를 쓰지 않음) */
+.sol-home button:disabled {
+  opacity: 1;
+  cursor: default;
+}

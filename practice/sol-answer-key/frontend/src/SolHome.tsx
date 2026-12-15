@@ -4,13 +4,18 @@
 //   모든 수치는 영상 그대로(금액·날짜·포인트 등은 개인 식별 정보가 아님), 단 사람 이름과 "12월 소비"의
 //   실제 개인 교통비 지출 금액만 더미로 치환했다(아래 HOME_CONSUMPTION_AMOUNT 주석 참고, privacy banlist
 //   resolved_by_home_batch_9 참고 — SolData.ts 는 "이체결과 조회" 시나리오 전용이라 건드리지 않는다).
-//   실제 상호작용이 영상으로 확인된 건 넷: 프로모션 배너 "오늘 그만보기 ✕"(숨김, 세션 동안만),
-//   추천서비스 "더보기/접기" 아코디언, 홈 진입 시 뜨는 신한은행 이벤트 바텀시트(4.0~5.5초, 짧게 떴다가
-//   스스로 닫힌다 — X/다시 보지 않기로도 닫힌다), 그 외 모든 버튼·아이콘·핀·링크는 장식용(onClick 없음 —
-//   SolNavBar/SolHeader의 '조용히 무시' 관례와 같다, 대상 화면이 이번 배치 범위 밖).
+//   실제 상호작용이 영상으로 확인된 것: 프로모션 배너 "오늘 그만보기 ✕"(9~10초, 숨김, 세션 동안만),
+//   추천서비스 "더보기/접기" 아코디언(26초), 홈 진입 시 뜨는 신한은행 이벤트 바텀시트(4.0~5.5초, 짧게 떴다가
+//   스스로 닫힌다 — X/다시 보지 않기로도 닫힌다), 자산 카드 [이체] → 송금 '/send'(268.4초·275.0초 두 번 —
+//   버튼이 눌림 색(42,69,127)으로 밝아진 다음 프레임이 '누구에게 보낼까요?').
+//   홈이 보이는 구간(0~34·252~275·316~325초)에서 홈을 벗어나는 장면은 위 넷과 '전체보기'(257초, 자산 전체 화면)·
+//   계좌 줄(325.4초, 계좌 상세)·하단 탭뿐이다 — 전체보기·계좌 줄은 버튼이 아니어서 이번엔 손대지 않고 장식 그대로. 그래서 한 번도 눌리지 않은 버튼(배너 시작·참여, 앱카드 등록,
+//   슈퍼SOL결제 혜택, 쿠폰 바로받기, 분석 2개, 모으기)은 disabled — 눌러도 아무 일 없다는 걸 분명히 하되
+//   모양은 영상 그대로(흐리게 하지 않는다, SolHome.css 의 :disabled 규칙). 그 밖의 아이콘·핀·링크는 장식(onClick 없음).
 import { useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import { formatWon } from './SolSendDirectory.ts'
 import { useSolSrcBalance } from './SolSendState.ts'
 import { useSolMainAccount, useSolProfileName } from './SolBackend.ts'
@@ -29,6 +34,7 @@ export default function SolHome() {
   // 🔔 관리 패널 (SolDevPanel) — 헤더 알림(벨) 아이콘으로 연다. woori-answer-key 의 🔔 패턴과 같다
   const [panelOpen, setPanelOpen] = useState(false)
   const shell = useContext(SolShellContext)
+  const navigate = useNavigate()
   // 풀 라이브: 이름·계좌명은 백엔드(🔔 관리 패널)에서 읽는다. 기본값은 영상 상수라 첫 화면은 그대로 보인다.
   const userName = useSolProfileName()
   const mainAccount = useSolMainAccount()
@@ -94,7 +100,11 @@ export default function SolHome() {
               <span className="sol-home__asset-name">{mainAccount.product}</span>
               <span className="sol-home__asset-amount">{formatWon(srcBalance)}</span>
             </div>
-            <button type="button" className="sol-home__btn-fill sol-home__asset-transfer">
+            <button
+              type="button"
+              className="sol-home__btn-fill sol-home__asset-transfer"
+              onClick={() => void navigate('/send')}
+            >
               이체
             </button>
           </div>
@@ -110,10 +120,10 @@ export default function SolHome() {
               <span className="sol-home__kbcard-sub">12월 이용금액 0원</span>
             </div>
           </div>
-          <button type="button" className="sol-home__btn-wide sol-home__btn-wide--accent">
+          <button type="button" className="sol-home__btn-wide sol-home__btn-wide--accent" disabled>
             <PlusIcon /> 앱카드 등록 후 결제하기
           </button>
-          <button type="button" className="sol-home__btn-wide sol-home__btn-wide--neutral">
+          <button type="button" className="sol-home__btn-wide sol-home__btn-wide--neutral" disabled>
             슈퍼SOL결제 12월 혜택 확인하기
           </button>
         </section>
@@ -131,7 +141,7 @@ export default function SolHome() {
               <span className="sol-home__ddygeyo-headline">핫딜</span>
               <span className="sol-home__ddygeyo-body">[100% 당첨] 48,000원 쿠폰팩</span>
             </div>
-            <button type="button" className="sol-home__btn-fill sol-home__ddygeyo-cta">
+            <button type="button" className="sol-home__btn-fill sol-home__ddygeyo-cta" disabled>
               쿠폰 바로받기
             </button>
           </div>
@@ -194,7 +204,7 @@ export default function SolHome() {
               <span className="sol-home__insurance-title">내 건강 분석하기</span>
               <span className="sol-home__label">내 건강 적신호 미리 확인하기</span>
             </div>
-            <button type="button" className="sol-home__btn-outline">
+            <button type="button" className="sol-home__btn-outline" disabled>
               분석
             </button>
           </div>
@@ -204,7 +214,7 @@ export default function SolHome() {
               <span className="sol-home__insurance-title">AI 영양 분석하기</span>
               <span className="sol-home__label">내몸에 필요한 영양소 확인하기</span>
             </div>
-            <button type="button" className="sol-home__btn-outline">
+            <button type="button" className="sol-home__btn-outline" disabled>
               분석
             </button>
           </div>
@@ -223,7 +233,7 @@ export default function SolHome() {
             <span className="sol-home__point-label">마이신한포인트</span>
             <span className="sol-home__point-amount">0P</span>
           </div>
-          <button type="button" className="sol-home__btn-point">
+          <button type="button" className="sol-home__btn-point" disabled>
             모으기
           </button>
         </section>
@@ -352,7 +362,7 @@ function PromoBanner({ eyebrow, headline, cta }: { eyebrow: string; headline: st
         <span className="sol-home__label">{eyebrow}</span>
         <span className="sol-home__promo-headline">{headline}</span>
       </div>
-      <button type="button" className="sol-home__btn-fill">
+      <button type="button" className="sol-home__btn-fill" disabled>
         {cta}
       </button>
     </div>
