@@ -8,7 +8,7 @@
 //   css = 기준 프레임에서 그 그림이 놓인 화면 절대 상자 (CSS px, 360x800 = frame px / 1.6). 그리는 크기는 css.w × css.h.
 //   비교 하네스(Playwright 360x800 DSF 2)에서 <img> 의 left/top/width/height 는 정수 CSS px 로 반올림되어 그려진다(실측) —
 //   소수 상자는 solArtImg(exact, 기본)로 놓는다: 정수 상자 + transform(translate·scale) 보정.
-// 원본 표: spec/product-card.assets.json, spec/product-deposit.assets.json, spec/product-discover.assets.json, spec/product-forex.assets.json, spec/product-insurance.assets.json, spec/product-invest.assets.json, spec/product-loan.assets.json, spec/product-pension.assets.json, spec/product-savings.assets.json, spec/product-shared.assets.json
+// 원본 표: spec/home.assets.json, spec/product-card.assets.json, spec/product-deposit.assets.json, spec/product-discover.assets.json, spec/product-forex.assets.json, spec/product-insurance.assets.json, spec/product-invest.assets.json, spec/product-loan.assets.json, spec/product-pension.assets.json, spec/product-savings.assets.json, spec/product-shared.assets.json
 import type { CSSProperties, ImgHTMLAttributes } from 'react'
 
 export type SolArtKind = 'crop' | 'neutral' | 'svg'
@@ -33,6 +33,21 @@ export interface SolArtEntry {
 }
 
 export const SOL_ART = {
+  'home.m-badge': { src: 'sol/home/m-badge.png', hq: 'sol/home/m-badge.hq.png', css: { x: 19.625, y: 42.062, w: 25, h: 25 }, mask: false, kind: 'crop' },
+  'home.account-logo': { src: 'sol/home/account-logo.png', hq: 'sol/home/account-logo.hq.png', css: { x: 29.062, y: 164.875, w: 34, h: 34 }, mask: false, kind: 'crop' },
+  'home.check-card': { src: 'sol/home/check-card.png', hq: 'sol/home/check-card.hq.png', css: { x: 32, y: 317.156, w: 27, h: 41 }, mask: false, kind: 'crop' },
+  'home.santa-cake': { src: 'sol/home/santa-cake.png', hq: 'sol/home/santa-cake.hq.png', css: { x: 30, y: 279.862, w: 39, h: 40 }, mask: false, kind: 'crop' },
+  'home.calendar': { src: 'sol/home/calendar.png', hq: 'sol/home/calendar.hq.png', css: { x: 30, y: 504.381, w: 37, h: 37 }, mask: false, kind: 'crop' },
+  'home.trip-card': { src: 'sol/home/trip-card.png', hq: 'sol/home/trip-card.hq.png', css: { x: 46, y: 588.069, w: 23, h: 33 }, mask: false, kind: 'crop' },
+  'home.loan-chars': { src: 'sol/home/loan-chars.png', hq: 'sol/home/loan-chars.hq.png', css: { x: 233.5, y: 363.2, w: 117, h: 95 }, mask: false, kind: 'crop' },
+  'home.heart': { src: 'sol/home/heart.png', hq: 'sol/home/heart.hq.png', css: { x: 26.5, y: 567.712, w: 35, h: 33 }, mask: false, kind: 'crop' },
+  'home.pill': { src: 'sol/home/pill.png', hq: 'sol/home/pill.hq.png', css: { x: 26.5, y: 623.606, w: 31, h: 31 }, mask: false, kind: 'crop' },
+  'home.point-badge': { src: 'sol/home/point-badge.png', hq: 'sol/home/point-badge.hq.png', css: { x: 29.312, y: 214.75, w: 38, h: 38 }, mask: false, kind: 'crop' },
+  'home.rec-salary': { src: 'sol/home/rec-salary.png', hq: 'sol/home/rec-salary.hq.png', css: { x: 36.5, y: 353.05, w: 31, h: 31 }, mask: false, kind: 'crop' },
+  'home.rec-baseball': { src: 'sol/home/rec-baseball.png', hq: 'sol/home/rec-baseball.hq.png', css: { x: 35.375, y: 417.15, w: 33, h: 33 }, mask: false, kind: 'crop' },
+  'home.rec-cup': { src: 'sol/home/rec-cup.png', hq: 'sol/home/rec-cup.hq.png', css: { x: 36.5, y: 480.838, w: 31, h: 34 }, mask: false, kind: 'crop' },
+  'home.rec-tip': { src: 'sol/home/rec-tip.png', hq: 'sol/home/rec-tip.hq.png', css: { x: 36.5, y: 480.972, w: 31, h: 33 }, mask: false, kind: 'crop' },
+  'home.event-bear': { src: 'sol/home/event-bear.png', hq: 'sol/home/event-bear.hq.png', css: { x: 119.75, y: 504.5, w: 119, h: 119 }, mask: false, kind: 'crop' },
   'product-card.tile-credit': { src: 'sol/product-card/tile-credit.png', hq: 'sol/product-card/tile-credit.hq.png', css: { x: 31, y: 162, w: 30, h: 30 }, mask: false, kind: 'crop' },
   'product-card.tile-check': { src: 'sol/product-card/tile-check.png', hq: 'sol/product-card/tile-check.hq.png', css: { x: 98, y: 162, w: 30, h: 30 }, mask: false, kind: 'crop' },
   'product-card.tile-premium': { src: 'sol/product-card/tile-premium.png', hq: 'sol/product-card/tile-premium.hq.png', css: { x: 165, y: 162, w: 30, h: 30 }, mask: false, kind: 'crop' },
