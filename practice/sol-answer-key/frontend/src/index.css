@@ -105,6 +105,15 @@ button {
   transform: scale(var(--sol-scale));
 }
 
+/* APK(Capacitor 네이티브, App.tsx 의 NATIVE): 진짜 시스템 상태바·내비 바가 웹뷰 밖에 있으므로 가짜 바를 그리지 않는다.
+   캔버스 높이는 두 바를 뺀 728, 바 높이 변수는 0 → 상태바 밑/내비바 위에 맞춘 오버레이·시트·하단 여백(var(--sol-statusbar-h)
+   · var(--sol-navbar-h))이 저절로 화면 끝에 붙는다. 웹 화면은 :root 값(800 · 24 · 48) 그대로 */
+.sol-shell--native {
+  --sol-col-h: 728px;
+  --sol-statusbar-h: 0px;
+  --sol-navbar-h: 0px;
+}
+
 /* 상태바·내비바 사이 — 라우트 화면(SolRouter)이 이 안을 채운다 */
 .sol-shell__content {
   position: relative;

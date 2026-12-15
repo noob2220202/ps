@@ -1,9 +1,12 @@
 // App — 앱 셸: 상태바 / 라우트 화면(SolRouter) / 장식용 시스템 내비바. 화면 구성·이동 규칙은 SolRouter.tsx 맨 위 주석.
 //   폰 뒤로가기(@capacitor/app backButton): 화면 안 뒤로 버튼과 같은 solBack(SolNav.ts) — 기록 pop → 홈이면 앱 종료 → 탭 루트면 홈 → 아니면 부모 경로.
 //   화면 맞춤: 논리 360x800 캔버스(.sol-shell)를 실제 창 크기에 맞춰 --sol-scale 로 확대·축소 (index.css).
+//   APK(Capacitor.isNativePlatform()): 진짜 상태바·내비 바가 웹뷰 위아래에 이미 있으므로(SystemBars insetsHandling 'native')
+//     가짜 SolStatusBar·SolNavBar 를 그리지 않고, 캔버스를 그 둘을 뺀 360x728 로 줄인다(.sol-shell--native, index.css).
+//     웹 화면은 그대로 360x800 + 가짜 바.
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import type { PluginListenerHandle } from '@capacitor/core'
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import SolStatusBar from './SolStatusBar.tsx'
 import SolNavBar from './SolNavBar.tsx'
@@ -12,8 +15,11 @@ import { SolShellContext } from './SolShell.ts'
 import { solBack } from './SolNav.ts'
 import { useSolBackendBalanceSync } from './SolBackend.ts'
 
+/** APK 안이면 진짜 시스템 바가 있으니 가짜 바를 그리지 않는다 (앱 실행 중 바뀌지 않는 값) */
+const NATIVE = Capacitor.isNativePlatform()
 const LOGICAL_W = 360
-const LOGICAL_H = 800
+/** 웹 800 = 상태바 24 + 화면 728 + 내비바 48. APK 는 가짜 바 둘을 빼서 728 */
+const LOGICAL_H = NATIVE ? 728 : 800
 
 /** 화면 맞춤: 논리 360x800 캔버스를 실제 창 폭·높이에 맞춰(비율 유지) 꽉 채우는 배율을 구해 --sol-scale 에 적는다 */
 function useSolFit() {
@@ -69,13 +75,13 @@ export default function App() {
 
   return (
     <div className="sol-viewport">
-      <div className="sol-shell" ref={setShell}>
+      <div className={NATIVE ? 'sol-shell sol-shell--native' : 'sol-shell'} ref={setShell}>
         <SolShellContext.Provider value={shell}>
-          <SolStatusBar />
+          {!NATIVE && <SolStatusBar />}
           <div className="sol-shell__content">
             <SolRouter />
           </div>
-          <SolNavBar />
+          {!NATIVE && <SolNavBar />}
         </SolShellContext.Provider>
       </div>
     </div>
