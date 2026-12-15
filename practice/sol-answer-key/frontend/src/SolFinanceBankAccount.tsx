@@ -8,7 +8,9 @@
 //   SolFilter 는 늘 '조회 전' 상태로 열린다(그 컴포넌트에 미리 조회된 상태로 여는 props 가 없고 수정 금지라서) —
 //   영상에선 이미 조회된 결과가 보이지만, 사용자가 [조회]를 한 번 눌러야 하는 작은 차이가 남는다.
 //   입력 칸 없음(절대 규칙 1): 시트의 메모 칸은 자리표시 글자만 있는 정적 상자다. 공유·계좌관리·홈·[이체]·
-//   모임가기·검색·필터는 대상 화면이 이 배치 범위 밖이라 장식용. 잔액 토글만 실제로 거래 후 잔액 표시를 켜고 끈다.
+//   모임가기·검색은 대상 화면이 이 배치 범위 밖이라 장식용. 잔액 토글은 거래 후 잔액 표시를 켜고 끈다.
+//   '3개월 · 전체 · 최신순' 필터는 누르면 조회 조건 시트(기간 · 거래유형 · 정렬)가 열리고 [확인] 으로 목록에 적용한다 —
+//   영상에선 이 필터를 누르지 않아 시트 모양은 이 화면의 거래내역 상세 시트와 같은 틀로 만들었다(영상 근거 없음).
 //   개인정보: 이름·계좌번호는 SolData.ts 더미값, 금액은 이 데모 시나리오의 1원/0원 고정값뿐.
 import './SolFinanceBankAccount.css'
 import { useContext, useState } from 'react'
@@ -66,12 +68,45 @@ function useSolBankTxs(): BankTx[] {
 
 const ACCOUNT_PATH = '/finance/bank/account'
 
+const FILTER_PERIODS = ['1주일', '1개월', '3개월', '6개월'] as const
+const FILTER_KINDS = ['전체', '입금', '출금'] as const
+const FILTER_ORDERS = ['최신순', '과거순'] as const
+interface TxFilter {
+  period: (typeof FILTER_PERIODS)[number]
+  kind: (typeof FILTER_KINDS)[number]
+  order: (typeof FILTER_ORDERS)[number]
+}
+const DEFAULT_FILTER: TxFilter = { period: '3개월', kind: '전체', order: '최신순' }
+
+/** 기간 시작 'YYYY.MM.DD' — 기준일(가장 최근 거래일, 없으면 오늘)에서 기간만큼 앞 */
+function periodStart(ref: string, period: TxFilter['period']): string {
+  const [y, m, d] = ref.split('.').map(Number)
+  const date = new Date(y, m - 1, d)
+  if (period === '1주일') date.setDate(date.getDate() - 7)
+  else date.setMonth(date.getMonth() - (period === '1개월' ? 1 : period === '3개월' ? 3 : 6))
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}.${p(date.getMonth() + 1)}.${p(date.getDate())}`
+}
+
+/** 조회 조건을 목록에 적용 — 기간(날짜 문자열 비교) · 입금/출금 · 정렬(백엔드 목록은 최신순) */
+function applyTxFilter(txs: BankTx[], f: TxFilter): BankTx[] {
+  const today = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  const ref = txs.length ? txs[0].datetime.slice(0, 10) : `${today.getFullYear()}.${p(today.getMonth() + 1)}.${p(today.getDate())}`
+  const from = periodStart(ref, f.period)
+  const out = txs.filter((t) => t.datetime.slice(0, 10) >= from && (f.kind === '전체' || (f.kind === '입금') === t.incoming))
+  return f.order === '최신순' ? out : [...out].reverse()
+}
+
 export function SolFinanceBankAccountPage() {
   const navigate = useNavigate()
   const back = useSolBack()
   const [showBalance, setShowBalance] = useState(true)
+  const [filter, setFilter] = useState<TxFilter>(DEFAULT_FILTER)
+  const [filterOpen, setFilterOpen] = useState(false)
+  const shell = useContext(SolShellContext)
   const account = useSolMainAccount()
-  const txs = useSolBankTxs()
+  const txs = applyTxFilter(useSolBankTxs(), filter)
   const accountBalance = won(account.balance)
   const dateLabel = txs.length ? dateHeader(txs[0].datetime) : ''
 
@@ -130,8 +165,8 @@ export function SolFinanceBankAccountPage() {
           <section className="sol-fin-acct__history">
             <div className="sol-fin-acct__tools">
               <SearchIcon />
-              <span className="sol-fin-acct__filter">
-                3개월 · 전체 · 최신순
+              <span className="sol-fin-acct__filter" role="button" onClick={() => setFilterOpen(true)}>
+                {filter.period} · {filter.kind} · {filter.order}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
@@ -189,6 +224,19 @@ export function SolFinanceBankAccountPage() {
         </div>
       </div>
       <Outlet />
+      {filterOpen &&
+        shell &&
+        createPortal(
+          <TxFilterSheet
+            value={filter}
+            onClose={() => setFilterOpen(false)}
+            onApply={(f) => {
+              setFilter(f)
+              setFilterOpen(false)
+            }}
+          />,
+          shell,
+        )}
     </>
   )
 }
@@ -271,6 +319,55 @@ export function SolFinanceBankTxSheetPage() {
       </section>
     </div>,
     shell,
+  )
+}
+
+/** 조회 조건 시트 — 거래내역 상세 시트와 같은 틀(어둡게 덮고 아래에서 올라온다). 고른 값은 [확인] 을 눌러야 적용된다 */
+function TxFilterSheet({ value, onClose, onApply }: { value: TxFilter; onClose: () => void; onApply: (f: TxFilter) => void }) {
+  const [draft, setDraft] = useState<TxFilter>(value)
+  const group = <K extends keyof TxFilter>(key: K, label: string, options: readonly TxFilter[K][]) => (
+    <div className="sol-fin-filter__group">
+      <p className="sol-fin-filter__label">{label}</p>
+      <div className="sol-fin-filter__options">
+        {options.map((o) => (
+          <button
+            key={o}
+            type="button"
+            aria-pressed={draft[key] === o}
+            className={draft[key] === o ? 'sol-fin-filter__option sol-fin-filter__option--on' : 'sol-fin-filter__option'}
+            onClick={() => setDraft({ ...draft, [key]: o })}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+  return (
+    <div className="sol-fin-sheet">
+      <button type="button" className="sol-fin-sheet__dim" aria-label="닫기" onClick={onClose} />
+      <section className="sol-fin-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sol-fin-filter-title">
+        <header className="sol-fin-sheet__head">
+          <h1 id="sol-fin-filter-title" className="sol-fin-sheet__title">
+            조회 조건
+          </h1>
+          <button type="button" className="sol-fin-sheet__close" aria-label="닫기" onClick={onClose}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+              <line x1="5" y1="5" x2="19" y2="19" />
+              <line x1="19" y1="5" x2="5" y2="19" />
+            </svg>
+          </button>
+        </header>
+        {group('period', '조회기간', FILTER_PERIODS)}
+        {group('kind', '거래유형', FILTER_KINDS)}
+        {group('order', '정렬', FILTER_ORDERS)}
+        <div className="sol-fin-sheet__footer">
+          <button type="button" className="sol-fin-sheet__confirm" onClick={() => onApply(draft)}>
+            확인
+          </button>
+        </div>
+      </section>
+    </div>
   )
 }
 

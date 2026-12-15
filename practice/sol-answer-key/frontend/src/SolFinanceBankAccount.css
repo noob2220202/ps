@@ -241,6 +241,7 @@
 }
 
 .sol-fin-acct__filter {
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -560,4 +561,41 @@
 
 .sol-fin-sheet__confirm:active {
   opacity: 0.85;
+}
+
+/* ───────────── 조회 조건 시트 (3개월 · 전체 · 최신순 을 누르면) — 이체결과 조회 기간 칩과 같은 모양 ───────────── */
+.sol-fin-filter__group {
+  margin-top: 22px;
+}
+
+.sol-fin-filter__label {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #cfd3dd; /* = --sol-fin-acct-light (시트는 셸로 포털돼 .sol-fin-acct 변수를 못 받는다) */
+}
+
+.sol-fin-filter__options {
+  display: flex;
+  gap: 8px;
+}
+
+.sol-fin-filter__option {
+  flex: 1 1 0;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sol-label);
+}
+
+.sol-fin-filter__option--on {
+  border-color: var(--sol-accent);
+  color: var(--sol-accent);
+  font-weight: 600;
+}
+
+.sol-fin-filter__group + .sol-fin-sheet__footer {
+  margin-top: 28px;
 }
