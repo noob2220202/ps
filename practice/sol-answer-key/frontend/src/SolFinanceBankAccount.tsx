@@ -13,7 +13,7 @@
 //   영상에선 이 필터를 누르지 않아 시트 모양은 이 화면의 거래내역 상세 시트와 같은 틀로 만들었다(영상 근거 없음).
 //   개인정보: 이름·계좌번호는 SolData.ts 더미값, 금액은 이 데모 시나리오의 1원/0원 고정값뿐.
 import './SolFinanceBankAccount.css'
-import { useContext, useState } from 'react'
+import { Fragment, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Navigate, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { SolShellContext } from './SolShell.ts'
@@ -108,7 +108,14 @@ export function SolFinanceBankAccountPage() {
   const account = useSolMainAccount()
   const txs = applyTxFilter(useSolBankTxs(), filter)
   const accountBalance = won(account.balance)
-  const dateLabel = txs.length ? dateHeader(txs[0].datetime) : ''
+  // 날짜별로 묶는다 — 날짜가 바뀔 때마다 구분선 + '12월 8일' 머리글 (영상은 거래가 모두 같은 날이라 머리글 하나뿐)
+  const groups: { label: string; txs: BankTx[] }[] = []
+  for (const tx of txs) {
+    const label = dateHeader(tx.datetime)
+    const last = groups[groups.length - 1]
+    if (last && last.label === label) last.txs.push(tx)
+    else groups.push({ label, txs: [tx] })
+  }
 
   return (
     <>
@@ -184,41 +191,46 @@ export function SolFinanceBankAccountPage() {
               </button>
             </div>
 
-            {dateLabel && <h2 className="sol-fin-acct__date">{dateLabel}</h2>}
-            <ul className="sol-fin-acct__list">
-              {txs.map((tx) => {
-                const rowBody = (
-                  <>
-                    <span className="sol-fin-acct__tx-line">
-                      <span className="sol-fin-acct__tx-name">{tx.name}</span>
-                      <span className={tx.incoming ? 'sol-fin-acct__tx-amount sol-fin-acct__tx-amount--in' : 'sol-fin-acct__tx-amount'}>{tx.amount}</span>
-                    </span>
-                    <span className="sol-fin-acct__tx-line sol-fin-acct__tx-sub">
-                      <span>
-                        {tx.time} · {tx.channel}
-                      </span>
-                      {showBalance && <span>{tx.balance}</span>}
-                    </span>
-                  </>
-                )
-                /* tx1(-1원)의 상세 시트는 326·330초 프레임으로 확인됐지만, tx2(+1원)의 상세 시트는
-                   318-400초 어느 프레임에도 없다(contact.png) — 내용을 추측해 보여주는 대신 행 자체를
-                   누를 수 없게 둔다(이 데이터는 BANK_TXS 전용 상세 라우트 컴포넌트에 여전히 남아 있지만
-                   일반 사용자 동선에서는 닿지 않는다). */
-                /* 출금(이체) 행만 상세 시트로 들어간다 — 입금 행 상세는 영상에 없어 누를 수 없게 둔다(원래 규칙과 같다). */
-                return (
-                  <li key={tx.id}>
-                    {tx.lookup ? (
-                      <button type="button" className="sol-fin-acct__tx" onClick={() => void navigate(`${ACCOUNT_PATH}/tx/${encodeURIComponent(tx.id)}`)}>
-                        {rowBody}
-                      </button>
-                    ) : (
-                      <div className="sol-fin-acct__tx">{rowBody}</div>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
+            {groups.map((group, gi) => (
+              <Fragment key={`${gi}-${group.label}`}>
+                {gi > 0 && <div className="sol-fin-acct__day-sep" />}
+                <h2 className="sol-fin-acct__date">{group.label}</h2>
+    <ul className="sol-fin-acct__list">
+                  {group.txs.map((tx) => {
+                    const rowBody = (
+                      <>
+                        <span className="sol-fin-acct__tx-line">
+                          <span className="sol-fin-acct__tx-name">{tx.name}</span>
+                          <span className={tx.incoming ? 'sol-fin-acct__tx-amount sol-fin-acct__tx-amount--in' : 'sol-fin-acct__tx-amount'}>{tx.amount}</span>
+                        </span>
+                        <span className="sol-fin-acct__tx-line sol-fin-acct__tx-sub">
+                          <span>
+                            {tx.time} · {tx.channel}
+                          </span>
+                          {showBalance && <span>{tx.balance}</span>}
+                        </span>
+                      </>
+                    )
+                    /* tx1(-1원)의 상세 시트는 326·330초 프레임으로 확인됐지만, tx2(+1원)의 상세 시트는
+                       318-400초 어느 프레임에도 없다(contact.png) — 내용을 추측해 보여주는 대신 행 자체를
+                       누를 수 없게 둔다(이 데이터는 BANK_TXS 전용 상세 라우트 컴포넌트에 여전히 남아 있지만
+                       일반 사용자 동선에서는 닿지 않는다). */
+                    /* 출금(이체) 행만 상세 시트로 들어간다 — 입금 행 상세는 영상에 없어 누를 수 없게 둔다(원래 규칙과 같다). */
+                    return (
+                      <li key={tx.id}>
+                        {tx.lookup ? (
+                          <button type="button" className="sol-fin-acct__tx" onClick={() => void navigate(`${ACCOUNT_PATH}/tx/${encodeURIComponent(tx.id)}`)}>
+                            {rowBody}
+                          </button>
+                        ) : (
+                          <div className="sol-fin-acct__tx">{rowBody}</div>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </Fragment>
+            ))}
             <div className="sol-fin-acct__list-end" />
           </section>
         </div>

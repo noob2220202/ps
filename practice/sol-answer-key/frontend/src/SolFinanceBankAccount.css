@@ -309,6 +309,13 @@
   color: var(--sol-fin-acct-gray);
 }
 
+/* 날짜가 바뀌는 곳의 구분선 — 목록 끝 선(.sol-fin-acct__list-end)과 같은 선 */
+.sol-fin-acct__day-sep {
+  height: 1px;
+  margin-top: 17px;
+  background: #171d2b;
+}
+
 .sol-fin-acct__list {
   margin: 0;
   padding: 0;
