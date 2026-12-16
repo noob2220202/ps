@@ -77,10 +77,25 @@ export function useSolMainAccount(): SolMainAccount {
 /** 대표 계좌 거래내역 (최신순). 금융>계좌 상세 목록이 읽는다. 기본 [] */
 export function useSolMainAccountTxs(): TxItem[] {
   return useBackend(
-    () =>
-      solApi
-        .getTransactions(MAIN_ACCOUNT_ID, { period: 'custom', from: '2000-01-01', to: '2099-12-31', order: 'desc', limit: 200 })
-        .then((p) => p.items),
+    async () => {
+      // 한 번에 200건까지라 nextCursor 로 끝까지 읽는다 (붙여넣은 내역이 200건을 넘으면 오래된 쪽이 잘리지 않게)
+      const out: TxItem[] = []
+      let cursor: string | null = null
+      for (let guard = 0; guard < 100; guard++) {
+        const page = await solApi.getTransactions(MAIN_ACCOUNT_ID, {
+          period: 'custom',
+          from: '2000-01-01',
+          to: '2099-12-31',
+          order: 'desc',
+          limit: 200,
+          cursor,
+        })
+        out.push(...page.items)
+        if (!page.nextCursor) break
+        cursor = page.nextCursor
+      }
+      return out
+    },
     [],
     'main-account-txs',
   )
