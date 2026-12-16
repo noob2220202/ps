@@ -1,4 +1,4 @@
-/* SolLogin — 신한인증서 비밀번호 화면. 위치는 실제 앱 캡처(2배) 실측을 본문(상태바 밑) 좌표로 옮긴 값. 키패드는 추측. */
+/* SolLogin — 신한인증서 비밀번호 화면. 위치는 실제 앱 캡처(2배) 실측을 본문(상태바 밑) 좌표로 옮긴 값. 키패드는 사용자 설명대로. */
 .sol-login {
   position: absolute;
   inset: 0;
@@ -103,8 +103,8 @@
   gap: 3px;
   padding-bottom: 6px;
   box-sizing: border-box;
-  background: #1c5fe8;
-  color: #fff;
+  background: #fff;
+  color: #8b909a;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.3px;
@@ -115,93 +115,38 @@
   height: 15px;
 }
 
-/* ── 보안 키패드 (추측) ── */
-.sol-login__pad {
+/* ── 키패드: 흰 바탕, 칸마다 숫자만 (선 없음), 아래 줄 바로 위 ── */
+.sol-login__keys {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  background: #f2f4f7;
-  border-top: 1px solid #dde1e8;
-  transform: translateY(101%);
-  transition: transform 0.22s ease-out;
-}
-
-.sol-login__pad--open {
-  transform: none;
-}
-
-.sol-login__pad-head {
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  border-bottom: 1px solid #e2e6ec;
-  background: #fff;
-}
-
-.sol-login__pad-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #4a5160;
-}
-
-.sol-login__pad-label svg {
-  width: 15px;
-  height: 15px;
-  color: #1c5fe8;
-}
-
-.sol-login__pad-close {
-  padding: 6px 0 6px 12px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  color: #1c5fe8;
-  cursor: pointer;
-}
-
-.sol-login__keys {
+  bottom: 42px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 56px;
-  gap: 1px;
-  background: #e2e6ec;
+  grid-auto-rows: 62px;
+  padding: 0 6px 6px;
+  background: #fff;
 }
 
 .sol-login__key {
   border: 0;
   padding: 0;
-  background: #f7f8fa;
-  color: #1a1d24;
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
   font: inherit;
-  font-size: 25px;
+  font-size: 26px;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.08s;
 }
 
 .sol-login__key:active {
-  background: #dfe3ea;
+  background: #eef1f5;
 }
 
 .sol-login__key--fn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #eceff3;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
-  color: #4a5160;
-}
-
-.sol-login__key--fn svg {
-  width: 26px;
-  height: 26px;
+  color: #1c5fe8;
 }
