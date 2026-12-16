@@ -5,13 +5,16 @@
 //     SolStatusBar·SolNavBar 는 아이콘 없이 '바 뒤를 칠하는 띠'로만 남고(높이 = 진짜 바 높이), 색은 화면 맨 위·맨 아래 색을
 //     읽어 자동으로 맞춘다. 화면은 폭에 맞춰 확대하고 세로는 폰 높이만큼 늘린다 — SolNativeChrome.ts 머리 주석.
 //     웹 화면은 그대로 360x800 + 가짜 바.
+//   로그인(SolLogin): APK 를 켤 때마다 '신한인증서 비밀번호' 화면이 라우트 화면 위를 덮는다. 아무 6자리면 풀린다.
+//     웹은 그대로 바로 홈 — 주소에 ?login 을 붙이면 미리 볼 수 있다. 잠긴 동안 상태바·내비 바 아이콘은 어둡게(흰 화면용).
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
+import { Capacitor, SystemBars, SystemBarsStyle, type PluginListenerHandle } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import SolStatusBar from './SolStatusBar.tsx'
 import SolNavBar from './SolNavBar.tsx'
 import SolRouter from './SolRouter.tsx'
+import SolLogin from './SolLogin.tsx'
 import { SolShellContext } from './SolShell.ts'
 import { solBack } from './SolNav.ts'
 import { useSolBackendBalanceSync } from './SolBackend.ts'
@@ -49,6 +52,13 @@ export default function App() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const backRef = useRef<() => void>(() => {})
+  const [locked, setLocked] = useState(() => NATIVE || new URLSearchParams(window.location.search).has('login'))
+
+  // 흰 로그인 화면 동안은 바 아이콘을 어둡게, 풀리면 원래(밝은 아이콘, capacitor.config 'DARK')로
+  useEffect(() => {
+    if (!NATIVE) return
+    void SystemBars.setStyle({ style: locked ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => {})
+  }, [locked])
 
   useSolFit(!NATIVE)
   useSolNativeFit(NATIVE)
@@ -58,7 +68,7 @@ export default function App() {
 
   // 리스너는 한 번만 달고, 매 렌더의 navigate·pathname 으로 부르게 ref 만 바꾼다
   useEffect(() => {
-    backRef.current = () => solBack(navigate, pathname)
+    backRef.current = locked ? () => void CapacitorApp.exitApp() : () => solBack(navigate, pathname)
   })
 
   useEffect(() => {
@@ -84,6 +94,7 @@ export default function App() {
           <SolStatusBar />
           <div className="sol-shell__content">
             <SolRouter />
+            {locked && <SolLogin onDone={() => setLocked(false)} />}
           </div>
           <SolNavBar />
         </SolShellContext.Provider>
