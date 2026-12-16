@@ -2,7 +2,7 @@
 //   모양: 사용자가 준 실제 앱 캡처(720x1600 = 논리 360x800 의 2배) 실측 — 흰 바탕, 왼쪽 위 '<',
 //     제목 두 줄(20px 굵게, 가운데), 비밀번호 동그라미 6개(지름 18, 간격 26.3, 지금 칸은 파란 테두리),
 //     맨 아래 '로그인 방법 다시 선택 ⌄' (키패드가 떠 있을 땐 흰 바탕에 회색 글씨).
-//   키패드(사용자 설명): 흰 바탕에 칸마다 숫자만 — 1 2 3 / 4 5 6 / 7 8 9 / 되돌리기 0 지우기(둘은 파란 글씨), 그 아래 회색 '로그인 방법 다시 선택 ⌄'.
+//   키패드(사용자 설명): 흰 바탕에 칸마다 숫자만 — 1 2 3 / 4 5 6 / 7 8 9 / 되돌리기(↺ 반시계 화살표) 0 지우기(← 화살표), 둘은 파란색, 그 아래 회색 '로그인 방법 다시 선택 ⌄'.
 //     되돌리기 = 입력 전부 지우기, 지우기 = 한 자리 지우기. 숫자를 누르면 칸이 잠깐 어두워진다.
 //   아무 숫자 6자리면 통과(연습용 — 실제 비밀번호를 받거나 저장하지 않는다).
 //   '<' 는 APK 에서 앱 종료, '로그인 방법 다시 선택' 은 눌러도 아무 일 없음.
@@ -68,12 +68,18 @@ export default function SolLogin({ onDone }: { onDone: () => void }) {
       <div className="sol-login__keys">
         {GRID.map((k) =>
           k === 'reset' ? (
-            <button key={k} type="button" className="sol-login__key sol-login__key--fn" onClick={() => !busy && setPin('')}>
-              되돌리기
+            <button key={k} type="button" className="sol-login__key sol-login__key--fn" aria-label="되돌리기" onClick={() => !busy && setPin('')}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+                <polyline points="4.5 3.5 4.5 7.5 8.5 7.5" />
+              </svg>
             </button>
           ) : k === 'erase' ? (
-            <button key={k} type="button" className="sol-login__key sol-login__key--fn" onClick={erase}>
-              지우기
+            <button key={k} type="button" className="sol-login__key sol-login__key--fn" aria-label="지우기" onClick={erase}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="19.5" y1="12" x2="4.5" y2="12" />
+                <polyline points="10.5 6 4.5 12 10.5 18" />
+              </svg>
             </button>
           ) : (
             <button key={k} type="button" className="sol-login__key" onClick={() => press(k)}>

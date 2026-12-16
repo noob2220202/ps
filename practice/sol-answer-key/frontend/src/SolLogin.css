@@ -150,3 +150,9 @@
   font-weight: 500;
   color: #1c5fe8;
 }
+
+.sol-login__key--fn svg {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+}
