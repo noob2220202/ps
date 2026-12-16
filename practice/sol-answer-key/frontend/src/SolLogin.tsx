@@ -2,8 +2,8 @@
 //   모양: 사용자가 준 실제 앱 캡처(720x1600 = 논리 360x800 의 2배) 실측 — 흰 바탕, 왼쪽 위 '<',
 //     제목 두 줄(20px 굵게, 가운데), 비밀번호 동그라미 6개(지름 18, 간격 26.3, 지금 칸은 파란 테두리),
 //     맨 아래 '로그인 방법 다시 선택 ⌄' (키패드가 떠 있을 땐 흰 바탕에 회색 글씨).
-//   키패드(사용자 설명): 흰 바탕에 칸마다 숫자만 — 숫자 10개는 앱을 켤 때마다 자리를 섞는다, 맨 아래 줄 양 끝은 고정 — 되돌리기(↻ 시계방향 화살표) · 숫자 · 지우기(← 화살표), 둘은 파란색, 그 아래 회색 '로그인 방법 다시 선택 ⌄'.
-//     되돌리기 = 입력 전부 지우기, 지우기 = 한 자리 지우기. 숫자를 누르면 칸이 잠깐 어두워진다.
+//   키패드(사용자 설명): 흰 바탕에 칸마다 숫자만 — 숫자 10개는 앱을 켤 때마다 자리를 섞는다, 맨 아래 줄 양 끝은 고정 — 재배열(↻ 시계방향 화살표, 누르면 숫자 자리를 다시 섞는다) · 숫자 · 지우기(← 화살표), 둘은 파란색, 그 아래 회색 '로그인 방법 다시 선택 ⌄'.
+//     지우기 = 한 자리 지우기. 숫자를 누르면 칸이 잠깐 어두워진다.
 //   아무 숫자 6자리면 통과(연습용 — 실제 비밀번호를 받거나 저장하지 않는다).
 //   '<' 는 APK 에서 앱 종료, '로그인 방법 다시 선택' 은 눌러도 아무 일 없음.
 import { useState } from 'react'
@@ -13,20 +13,20 @@ import './SolLogin.css'
 
 const PIN_LEN = 6
 
-/** 숫자 0–9 를 섞어 3열 4줄로: 숫자 9개 → 마지막 줄 [되돌리기, 남은 숫자, 지우기]. 앱을 켤 때(이 화면이 뜰 때)마다 새로 섞는다 */
+/** 숫자 0–9 를 섞어 3열 4줄로: 숫자 9개 → 마지막 줄 [재배열(↻), 남은 숫자, 지우기]. 앱을 켤 때(이 화면이 뜰 때)마다 새로 섞는다 */
 function shuffledGrid(): string[] {
   const d = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
   for (let i = d.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[d[i], d[j]] = [d[j], d[i]]
   }
-  return [...d.slice(0, 9), 'reset', d[9], 'erase']
+  return [...d.slice(0, 9), 'shuffle', d[9], 'erase']
 }
 
 export default function SolLogin({ onDone }: { onDone: () => void }) {
   const [pin, setPin] = useState('')
   const [busy, setBusy] = useState(false)
-  const [grid] = useState(shuffledGrid)
+  const [grid, setGrid] = useState(shuffledGrid)
 
   const press = (k: string) => {
     if (busy || pin.length >= PIN_LEN) return
@@ -77,8 +77,8 @@ export default function SolLogin({ onDone }: { onDone: () => void }) {
 
       <div className="sol-login__keys">
         {grid.map((k) =>
-          k === 'reset' ? (
-            <button key={k} type="button" className="sol-login__key sol-login__key--fn" aria-label="되돌리기" onClick={() => !busy && setPin('')}>
+          k === 'shuffle' ? (
+            <button key={k} type="button" className="sol-login__key sol-login__key--fn" aria-label="재배열" onClick={() => setGrid(shuffledGrid())}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
                 <polyline points="19.5 3.5 19.5 7.5 15.5 7.5" />
