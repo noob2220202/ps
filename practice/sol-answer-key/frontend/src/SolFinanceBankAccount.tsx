@@ -129,7 +129,7 @@ export function SolFinanceBankAccountPage() {
             </svg>
           </button>
           <span className="sol-fin-acct__manage">계좌관리</span>
-          <span className="sol-fin-acct__home" aria-hidden="true">
+          <span className="sol-fin-acct__home" role="button" aria-label="홈" onClick={() => void navigate('/home')}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 3.8 L4.3 9.6 L4.3 20 L10 20 L10 13.5 L14 13.5 L14 20 L19.7 20 L19.7 9.6 Z" />
             </svg>

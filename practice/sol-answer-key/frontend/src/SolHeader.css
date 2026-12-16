@@ -51,6 +51,10 @@
   color: var(--sol-text);
 }
 
+.sol-header__icon--home {
+  cursor: pointer;
+}
+
 .sol-header__icon svg {
   width: 20px;
   height: 20px;
