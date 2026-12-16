@@ -42,7 +42,13 @@ export function useSolNativeFit(enabled: boolean) {
       const w = window.innerWidth
       const h = window.innerHeight
       if (!w || !h) return
-      const { top, bottom } = readInsets(probe)
+      let { top, bottom } = readInsets(probe)
+      // 웹뷰가 바 밑이 아니라 바 사이에 놓였는데(가장자리 그리기 꺼짐 — MainActivity 가 켜지만 혹시 몰라) 바 높이가 들어온 경우:
+      // 창 높이 + 바 높이 ≈ 화면 높이면 바는 이미 창 밖이다 → 빼지 않는다 (빼면 화면이 작아지고 둘레에 검은 띠가 생긴다)
+      if (top + bottom > 0 && h + top + bottom <= window.screen.height + 4) {
+        top = 0
+        bottom = 0
+      }
       const avail = Math.max(1, h - top - bottom)
       let scale = w / LOGICAL_W
       if (avail / scale < MIN_CONTENT_H) scale = avail / MIN_CONTENT_H
