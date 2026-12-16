@@ -96,23 +96,27 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 42px;
+  /* 캡처 실측: 파란 띠는 화면 y≈712 부터 맨 아래까지(내비 바 포함) — 본문 안 몫 65px, 그 밑 내비 바도 파랗게 칠해진다.
+     글자는 띠 위쪽(띠 윗변에서 글자 가운데까지 13px), 색 #005cfb */
+  height: 65px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: 3px;
-  padding-bottom: 6px;
+  padding-top: 3px;
   box-sizing: border-box;
-  background: #1c5fe8;
+  background: #005cfb;
   color: #fff;
-  font-size: 15px;
+  font-size: 14.5px;
+  line-height: 20px;
   font-weight: 500;
   letter-spacing: -0.3px;
 }
 
 .sol-login__method svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
 }
 
 /* ── 키패드: 흰 바탕, 칸마다 숫자만 (선 없음), 아래 줄 바로 위 ── */
@@ -120,7 +124,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 42px;
+  bottom: 65px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-auto-rows: 62px;
