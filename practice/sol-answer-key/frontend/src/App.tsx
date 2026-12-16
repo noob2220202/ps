@@ -6,10 +6,10 @@
 //     읽어 자동으로 맞춘다. 화면은 폭에 맞춰 확대하고 세로는 폰 높이만큼 늘린다 — SolNativeChrome.ts 머리 주석.
 //     웹 화면은 그대로 360x800 + 가짜 바.
 //   로그인(SolLogin): APK 를 켤 때마다 '신한인증서 비밀번호' 화면이 라우트 화면 위를 덮는다. 아무 6자리면 풀린다.
-//     웹은 그대로 바로 홈 — 주소에 ?login 을 붙이면 미리 볼 수 있다. 잠긴 동안 상태바·내비 바 아이콘은 어둡게(흰 화면용).
+//     웹은 그대로 바로 홈 — 주소에 ?login 을 붙이면 미리 볼 수 있다. 잠긴 동안 상태바 아이콘은 어둡게(흰 화면용).
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Capacitor, SystemBars, SystemBarsStyle, type PluginListenerHandle } from '@capacitor/core'
+import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType, type PluginListenerHandle } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import SolStatusBar from './SolStatusBar.tsx'
 import SolNavBar from './SolNavBar.tsx'
@@ -57,7 +57,8 @@ export default function App() {
   // 흰 로그인 화면 동안은 바 아이콘을 어둡게, 풀리면 원래(밝은 아이콘, capacitor.config 'DARK')로
   useEffect(() => {
     if (!NATIVE) return
-    void SystemBars.setStyle({ style: locked ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => {})
+    // 로그인 화면: 위는 흰 바탕 → 상태바 아이콘 어둡게, 아래는 파란 띠 → 내비 바 아이콘은 밝게 그대로
+    void SystemBars.setStyle({ style: locked ? SystemBarsStyle.Light : SystemBarsStyle.Dark, bar: SystemBarType.StatusBar }).catch(() => {})
   }, [locked])
 
   useSolFit(!NATIVE)
