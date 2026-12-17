@@ -191,10 +191,20 @@ export async function startRecording(target: HTMLElement, onStop?: () => void) {
   let recordStream: MediaStream = display;
   let cleanupCanvas = () => {};
   let fakeCursor = false;
-  // kakao2: 폰 폭이 홀수(393)라 가운데에 두면 왼쪽 끝이 0.5px 에 걸려 Element · Region Capture 영상 폭이 392 ↔ 394 로 오락가락함
-  // (mp4 avc1 'codec description' 오류, 프레임 왼쪽 끝 1px 줄). 녹화하는 동안만 폰을 가까운 기기 픽셀로 옮겨 둠. allone 도 같은 393 폭
-  // allone: DPR 3 에서는 크롬이 자리를 1/64px 단위로 내려 저장해(63.6667 → 63.65625) 0.01 검사에 걸려 되돌려졌음 → 1/64px 까지 봐줌 (kakao2 는 그대로)
-  const unsnap = (KAKAO2 || ALLONE) && (elementCapture || regionCapture) ? snapToDevicePixels(target, ALLONE ? 1 / 64 + 0.001 : undefined) : () => {};
+  // 녹화하는 동안만 폰을 가까운 기기 픽셀로 옮겨 둠 (모든 앱):
+  //  - 폰 위 · 왼끝이 픽셀 사이(예: 캡쳐모드 위 여백 = (창 높이 − 폰 높이) / 2 = 41.5px, toss 는 23.000125px)에 걸리면 Element Capture 가
+  //    프레임을 하나도 안 내보내 0바이트 파일이 됐음 (크롬 158 시험: 위 23.000125 → 0장, 10 → 45장). 창 크기에 따라 어느 앱이든 걸림
+  //  - kakao2 · allone: 폰 폭이 홀수(393)라 가운데에 두면 왼쪽 끝이 0.5px 에 걸려 영상 폭이 392 ↔ 394 로 오락가락함 (mp4 avc1 'codec description' 오류)
+  // allone: DPR 3 에서는 크롬이 자리를 1/64px 단위로 내려 저장해(63.6667 → 63.65625) 0.01 검사에 걸려 되돌려졌음 → 1/64px 까지 봐줌
+  // toss: 앱이 페이지를 23.67px 쯤 굴려 둬서 폰 위끝이 0.000125px 에 걸렸음 → 녹화하는 동안은 페이지를 맨 위에 고정하고 굴리지 못하게
+  const unlockScroll = elementCapture || regionCapture ? lockPageScroll() : () => {};
+  // 폰에 transform · translate 가 걸려 있으면 Element Capture 가 프레임을 안 내보냄(0바이트) → 앱이 거는 것(toss 화소 맞춤)은 녹화 동안 끄라는 신호
+  // (toss/phoneSnap.ts 가 보고 translate 를 뺌). 그다음 여백으로 기기 화소에 맞춤
+  if (elementCapture || regionCapture) {
+    document.documentElement.dataset.recSnap = "on";
+    target.style.translate = "";
+  }
+  const unsnap = elementCapture || regionCapture ? snapToDevicePixels(target, ALLONE ? 1 / 64 + 0.001 : undefined) : () => {};
   if (elementCapture) {
     // 0) Element Capture: 진짜 포인터는 폰 위에서 숨기고(녹화에 찍히므로), 폰 바깥 요소로 그린 가짜 포인터를 보여 줌
     const W = window as unknown as { RestrictionTarget: { fromElement(el: Element): Promise<unknown> } };
@@ -255,6 +265,8 @@ export async function startRecording(target: HTMLElement, onStop?: () => void) {
   recorder.onstop = async () => {
     cleanupCanvas();
     unsnap();
+    unlockScroll();
+    delete document.documentElement.dataset.recSnap;
     display.getTracks().forEach((t) => t.stop());
     document.removeEventListener("fullscreenchange", onFsChange);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -299,6 +311,12 @@ export async function startRecording(target: HTMLElement, onStop?: () => void) {
   // kakao2: 시작화면 없이 이미 켜져 있던 앱이 열림 → 녹화 전에 홈을 영상 밑에 다 그려 두고 열리는 모습의 첫 모습까지 깔아 둠
   const launch = cfg && intro && cfg.mount === "resume" ? await resumeUnder(target, intro, cfg) : null;
   const started = new Promise((r) => recorder.addEventListener("start", r, { once: true }));
+  // 녹화 내내 매 프레임 찍히게 (모든 앱, 탭 · 요소 녹화): 화면이 가만히 있으면 크롬이 새 프레임을 안 내보내서 영상이 마지막으로 바뀐 데서
+  // 끝나 버리거나(kakao2 시험: 8초 녹화 → 3.4초 파일) 장면 시각이 겹쳐 깨졌음 (keepCapturing). canvas 로 자르는 길은 매 프레임 그려서 필요 없음
+  if (elementCapture || regionCapture) {
+    const stopKeep = keepCapturing(target);
+    recorder.addEventListener("stop", stopKeep, { once: true });
+  }
   recorder.start();
   set({ status: "recording", startedAt: Date.now(), fullscreen, fakeCursor });
   if (ibk && isIntroOn()) {
@@ -310,17 +328,13 @@ export async function startRecording(target: HTMLElement, onStop?: () => void) {
     await started;
     await nextFrame();
     // 영상을 틀고, 끝나면 바로 시작화면 (영상과 폰 틀이 같은 기기·같은 비율이라 상태바·손잡이가 안 끊기고 한 번의 녹화로 이어짐)
-    // 시각 · 배터리는 지금 값 그대로 (영상 속 시계 · 배터리는 지워 둠)
-    const stopKeep = keepCapturing(target);
-    recorder.addEventListener("stop", stopKeep, { once: true });
+    // 시각 · 배터리는 지금 값 그대로 (영상 속 시계 · 배터리는 지워 둠). 매 프레임 찍기(keepCapturing)는 녹화 시작 때 이미 켬
     await playIntro(intro, target, cfg, launch);
   } else if (alloneIntro) {
     // allone: 녹화기가 첫 프레임을 받은 뒤 장면을 돌림 (kakao2 와 같은 이유). 장면이 가만히 있는 동안에도 매 프레임 찍히게 keepCapturing,
     // 아일랜드 녹화 점 위상은 녹화 0.62초에 가장 어둡게. 앱이 열리는 순간(D) 인트로가 RESTART "start" → AlloneSplash 가 흰 화면으로 밑에
     await started;
     await nextFrame();
-    const stopKeep = keepCapturing(target);
-    recorder.addEventListener("stop", stopKeep, { once: true });
     syncBlink(AO_INTRO_BLINK_ON_MS);
     await runAlloneIntro(() => window.dispatchEvent(new CustomEvent(RESTART_EVENT, { detail: "start" })));
   } else {
@@ -364,7 +378,7 @@ function playIbkIntro(target: HTMLElement) {
 // 녹화가 끊기지 않게: 인트로 영상(2.6초 동안 화면 전체가 30fps 로 바뀜)이 끝나면 크롬 화면 캡처가 '움직이는 영역'을 그 영상으로 잡은 채
 // 0.4초 동안 새 프레임을 안 내보내고(시작화면 첫 0.4초·상태바가 바뀌는 모습이 빠짐), 그 뒤로도 0.5~0.75초 간격으로만 찍었음
 // (시험 녹화: 영상 끝 → 시작화면 첫 프레임 +0.40초, 언제 영상을 걷든 같음). 폰 전체를 덮는 거의 투명한 흰 막의 투명도를
-// 매 프레임 0.001 ↔ 0.002 로 바꿔(색 차이 0.5 단계 미만이라 안 보임) 녹화가 끝날 때까지 매 프레임 찍히게 함. 인트로가 있는 녹화만
+// 매 프레임 0.001 ↔ 0.002 로 바꿔(색 차이 0.5 단계 미만이라 안 보임) 녹화가 끝날 때까지 매 프레임 찍히게 함. 탭 · 요소 녹화 모두
 function keepCapturing(target: HTMLElement) {
   const el = document.createElement("div");
   el.style.cssText = "position:absolute;inset:0;z-index:998;pointer-events:none;background:#fff;opacity:0.001";
@@ -514,6 +528,20 @@ async function resumeUnder(target: HTMLElement, video: HTMLVideoElement, cfg: In
   const launch = prepareK2Launch(target, video);
   for (let i = 0; i < 3; i++) await nextFrame();
   return launch;
+}
+
+// 페이지를 맨 위로 굴리고 녹화 동안 굴리지 못하게 (html overflow hidden). 되돌리는 함수를 줌
+function lockPageScroll() {
+  const root = document.documentElement;
+  const { overflow } = root.style;
+  root.style.overflow = "hidden";
+  window.scrollTo(0, 0);
+  const keep = () => (window.scrollX || window.scrollY) && window.scrollTo(0, 0);
+  window.addEventListener("scroll", keep);
+  return () => {
+    window.removeEventListener("scroll", keep);
+    root.style.overflow = overflow;
+  };
 }
 
 // 요소의 왼쪽 · 위끝을 가장 가까운 기기 픽셀로: 여백을 조금 바꿈 (transform 을 주면 Element Capture 가 프레임을 안 내보냈음).

@@ -11,6 +11,9 @@ export function useTossPhoneSnap(ref: RefObject<HTMLElement | null>) {
     let raf = 0;
     const snap = () => {
       phone.style.translate = "";
+      // 녹화 중(platform/recorder.ts 가 <html data-rec-snap>): translate 가 걸린 요소는 Element Capture 가 프레임을 하나도 안 내보내
+      // 0바이트 파일이 됐음 → 녹화하는 동안은 translate 를 빼고 녹화기가 여백으로 기기 화소에 맞춤
+      if (document.documentElement.dataset.recSnap) return;
       const r = phone.getBoundingClientRect();
       const d = window.devicePixelRatio || 1;
       const z = Number(getComputedStyle(phone).zoom) || 1; // 캡쳐모드 --capture-fit: translate 는 줄인 배율만큼 작게 그려짐
@@ -27,7 +30,7 @@ export function useTossPhoneSnap(ref: RefObject<HTMLElement | null>) {
     snap();
     window.addEventListener("resize", later);
     const mo = new MutationObserver(later);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-capture", "style"] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-capture", "data-rec-snap", "style"] });
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", later);
