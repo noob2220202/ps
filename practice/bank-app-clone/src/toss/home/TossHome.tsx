@@ -119,7 +119,8 @@ export function TossHome() {
                   onPress={() => goBank("main", { toast: true })}
                   onBtn={() => goSend({ from: "main", toastFromHome: true })}
                 />
-                <AccountRow icon={<AccIcon />} amount={<Amount id="money" value={money?.balance} />} label="토스머니" btn="송금" />
+                {/* 토스머니: 받기 전엔 자리(회색 막대)를 두고, 받았는데 토스머니 계좌가 없으면(🔔 에서 지움) 줄째 뺌 — 빈 막대가 남지 않게 */}
+                {(!data || money) && <AccountRow icon={<AccIcon />} amount={<Amount id="money" value={money?.balance} />} label="토스머니" btn="송금" />}
                 <AccountRow
                   icon={<PointIcon />}
                   amount={<Amount id="points" value={data ? (t?.pointChances ?? data.profile.pointChances ?? 0) : undefined} suffix="번" />}
