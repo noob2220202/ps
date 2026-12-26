@@ -1,5 +1,6 @@
 // 토스 선 아이콘 (SVG, 24 viewBox 기본). 색은 currentColor. 영역이 녹화에 더 맞게 고치려면 자기 폴더에 따로 그림 (이 파일은 공용이라 병렬 작업 중엔 고정)
 import type { CSSProperties, ReactNode } from "react";
+import { ink, surf } from "../theme";
 
 export interface TossIconProps {
   size?: number;
@@ -10,7 +11,7 @@ export interface TossIconProps {
 }
 
 const Svg = ({ size = 24, color = "currentColor", className, style, children, vb = 24 }: TossIconProps & { children: ReactNode; vb?: number }) => (
-  <svg className={className} style={{ color, flexShrink: 0, ...style }} width={size} height={size} viewBox={`0 0 ${vb} ${vb}`} fill="none" aria-hidden>
+  <svg className={className} style={{ color: ink(color), flexShrink: 0, ...style }} width={size} height={size} viewBox={`0 0 ${vb} ${vb}`} fill="none" aria-hidden>
     {children}
   </svg>
 );
@@ -71,7 +72,7 @@ export const GearIcon = (p: TossIconProps & { filled?: boolean }) => (
     {p.filled ? (
       <>
         <path d={GEAR} fill="currentColor" />
-        <circle cx="12" cy="12" r="3" fill="#171619" />
+        <circle cx="12" cy="12" r="3" fill={surf("#171619")} />
       </>
     ) : (
       <>
@@ -122,7 +123,7 @@ export const CheckCircleIcon = (p: TossIconProps & { filled?: boolean; knock?: s
     {p.filled ? (
       <>
         <circle cx="12" cy="12" r="10" fill="currentColor" />
-        <path d="m7.6 12.2 3 3 5.8-6" stroke={p.knock ?? "#171619"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="m7.6 12.2 3 3 5.8-6" stroke={surf(p.knock ?? "#171619")} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </>
     ) : (
       <>
@@ -154,7 +155,7 @@ export const KeypadBackIcon = (p: TossIconProps) => (
 export const ClearIcon = (p: TossIconProps & { knock?: string }) => (
   <Svg {...p} color={p.color ?? "#4e4d52"}>
     <circle cx="12" cy="12" r="9" fill="currentColor" />
-    <path d="m8.8 8.8 6.4 6.4m0-6.4-6.4 6.4" stroke={p.knock ?? "#171619"} strokeWidth="1.8" strokeLinecap="round" />
+    <path d="m8.8 8.8 6.4 6.4m0-6.4-6.4 6.4" stroke={surf(p.knock ?? "#171619")} strokeWidth="1.8" strokeLinecap="round" />
   </Svg>
 );
 

@@ -8,15 +8,25 @@ import { TossPressable } from "../ui/Pressable";
 import { useTossPageRoot } from "../ui/shared";
 import { TossSymbol } from "../ui/TossSymbol";
 import type { PullPhase } from "./usePullRefresh";
+import { ink, tc } from "../theme";
 
 // ---------- 은행 로고 둥근 네모 (자산 · 내 계좌, 30.4) ----------
 // 바탕 (잰 값): 화면 위 page / 자산 카드 위 card. 글리프: 토스 = 파란 심볼, 하나 = 초록 사람 + 빨간 점, 카카오뱅크 = 노란 B, NH = 파란 NH 글자
-const LOGO_FILL: Record<string, [page: string, card: string]> = {
-  toss: ["#1f355e", "#283c68"],
-  hana: ["#132225", "#1e2a29"],
-  kakao: ["#363017", "#3d3a20"],
-  nh: ["#112946", "#1b2e48"],
-};
+const LOGO_FILL: Record<string, [page: string, card: string]> = tc(
+  {
+    toss: ["#1f355e", "#283c68"],
+    hana: ["#132225", "#1e2a29"],
+    kakao: ["#363017", "#3d3a20"],
+    nh: ["#112946", "#1b2e48"],
+  },
+  // 라이트 (녹화 2026-12-26 자산 · 내 계좌)
+  {
+    toss: ["#deedff", "#d9e5fb"],
+    hana: ["#e5f2f1", "#dfeae9"],
+    kakao: ["#fcf083", "#f9ed82"],
+    nh: ["#e5f0fd", "#dfeaf8"],
+  },
+);
 
 // 카카오뱅크 'B' (세로 틈 하나): 24 상자
 export function KakaoB({ size = 14, color = "#f7e64f", slit = "transparent" }: { size?: number; color?: string; slit?: string }) {
@@ -49,7 +59,7 @@ export function AssetsLogo({ code, size = 30.4, surface = "page", className, sty
   else if (code === "hana") {
     const src = localAsset("hana-bank-hana");
     glyph = src ? <img src={src} alt="" draggable={false} style={{ display: "block", width: size * 0.56, height: size * 0.58 }} /> : null;
-  } else if (code === "kakao") glyph = <KakaoB size={size * 0.56} />;
+  } else if (code === "kakao") glyph = <KakaoB size={size * 0.56} color={tc("#f7e64f", "#2b2a26")} />;
   else if (code === "nh") glyph = <NhMark size={size * 0.68} />;
   return (
     <span
@@ -239,10 +249,10 @@ export function SpendIcon({ icon, bankColor }: { icon: string; bankColor?: (code
   // 카테고리 없음 · 모르는 분류: 회색 네모 + 점 세 개
   return (
     <svg className="toss-assets-sicon" width="36" height="36" viewBox="0 0 36 36" aria-hidden>
-      {SQ("#4a494d")}
-      <circle cx="12.5" cy="18" r="1.9" fill="#e8e7ea" />
-      <circle cx="18" cy="18" r="1.9" fill="#e8e7ea" />
-      <circle cx="23.5" cy="18" r="1.9" fill="#e8e7ea" />
+      {SQ(tc("#4a494d", "#e5e8eb"))}
+      <circle cx="12.5" cy="18" r="1.9" fill={tc("#e8e7ea", "#8b95a1")} />
+      <circle cx="18" cy="18" r="1.9" fill={tc("#e8e7ea", "#8b95a1")} />
+      <circle cx="23.5" cy="18" r="1.9" fill={tc("#e8e7ea", "#8b95a1")} />
     </svg>
   );
 }
@@ -272,8 +282,8 @@ export function TriIcon({ dir, color }: { dir: "left" | "right"; color: string }
 export function SearchGlyph({ color = "#8f8e91" }: { color?: string }) {
   return (
     <svg width="20.8" height="21.6" viewBox="0 0 20.8 21.6" fill="none" aria-hidden style={{ display: "block" }}>
-      <circle cx="9.1" cy="9.1" r="8.1" stroke={color} strokeWidth="2" />
-      <path d="m15 15.4 4.8 5.2" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="9.1" cy="9.1" r="8.1" stroke={ink(color)} strokeWidth="2" />
+      <path d="m15 15.4 4.8 5.2" stroke={ink(color)} strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -281,9 +291,9 @@ export function SearchGlyph({ color = "#8f8e91" }: { color?: string }) {
 export function DotsGlyph({ color = "#8f8e91" }: { color?: string }) {
   return (
     <svg width="19.2" height="4" viewBox="0 0 19.2 4" aria-hidden style={{ display: "block" }}>
-      <circle cx="2" cy="2" r="2" fill={color} />
-      <circle cx="9.6" cy="2" r="2" fill={color} />
-      <circle cx="17.2" cy="2" r="2" fill={color} />
+      <circle cx="2" cy="2" r="2" fill={ink(color)} />
+      <circle cx="9.6" cy="2" r="2" fill={ink(color)} />
+      <circle cx="17.2" cy="2" r="2" fill={ink(color)} />
     </svg>
   );
 }
@@ -293,7 +303,7 @@ export function VChevron({ w = 16.8, h = 6.4, s = 2, color = "#8c8d92", up = fal
   const d = up ? `M${p} ${h - p}L${w / 2} ${p}L${w - p} ${h - p}` : `M${p} ${p}L${w / 2} ${h - p}L${w - p} ${p}`;
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none" aria-hidden style={{ display: "block" }}>
-      <path d={d} stroke={color} strokeWidth={s} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} stroke={ink(color)} strokeWidth={s} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -302,7 +312,7 @@ export function RChevron({ w = 7.2, h = 12, s = 1.8, color = "#8a898c" }: { w?: 
   const p = s / 2;
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none" aria-hidden style={{ display: "block" }}>
-      <path d={`M${p} ${p}L${w - p} ${h / 2}L${p} ${h - p}`} stroke={color} strokeWidth={s} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={`M${p} ${p}L${w - p} ${h / 2}L${p} ${h - p}`} stroke={ink(color)} strokeWidth={s} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -310,7 +320,7 @@ export function RChevron({ w = 7.2, h = 12, s = 1.8, color = "#8a898c" }: { w?: 
 export function PlusGlyph({ color = "#8a898c" }: { color?: string }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden style={{ display: "block" }}>
-      <path d="M8 .9v14.2M.9 8h14.2" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M8 .9v14.2M.9 8h14.2" stroke={ink(color)} strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }

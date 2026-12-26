@@ -18,13 +18,14 @@ import { AcctBottomBar, AcctCheckMark, AcctFilterRow } from "./ListParts";
 import { AcctAdLogo, AcctButton, AcctPic, AcctRow } from "./parts";
 import { ACCT_OTHER, useAcctPhases, useAcctRevisit } from "./timeline";
 import "./account.css";
+import { ink } from "../theme";
 
 // 새로고침 표시: 둥근 화살표 (돌다가 → 파란 ✓)
 function RefreshGlyph() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M19.4 12a7.4 7.4 0 1 1-2.6-5.65" stroke="#8d8c92" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M18.6 3.6v4.1h-4.1" stroke="#8d8c92" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M19.4 12a7.4 7.4 0 1 1-2.6-5.65" stroke={ink("#8d8c92")} strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M18.6 3.6v4.1h-4.1" stroke={ink("#8d8c92")} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

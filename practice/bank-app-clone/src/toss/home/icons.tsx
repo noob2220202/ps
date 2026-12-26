@@ -2,6 +2,7 @@
 // 대부분 화면 좌표(dp) 그대로 viewBox 를 잡아 그림 → CSS 는 상자 자리만 둠
 import type { CSSProperties, ReactNode } from "react";
 import { TAB_CX, type HomeTab } from "./boot";
+import { surf, tc } from "../theme";
 
 const line = (w: number) => ({ fill: "none", stroke: "currentColor", strokeWidth: w, strokeLinecap: "round" as const, strokeLinejoin: "round" as const });
 
@@ -77,7 +78,7 @@ export const FaceId = () => (
 // 0.8 아래) + 흰 P (잉크 x 45.2–51.6, y 303.2–312.0) — A 10.698 평균 프레임
 export const PointIcon = () => (
   <svg className="toss-home-row__ic" width={29.7} height={29.7} viewBox="0 0 30 30" aria-hidden>
-    <rect width="30" height="30" rx="10" fill="#1e273c" />
+    <rect width="30" height="30" rx="10" fill={surf("#1e273c")} />
     <circle cx="15" cy="15.8" r="9.3" fill="#307bec" />
     <path d="M13 19V12H15.2C16.8 12 17.5 12.9 17.5 14.2 17.5 15.5 16.8 16.4 15.2 16.4H13" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
@@ -111,7 +112,7 @@ export const SnackThumb = () => (
 // 방문한 서비스 (예시 데이터 '토스쇼핑'): 짙은 산호색 초타원 + 쇼핑백
 export const ShopThumb = () => (
   <svg className="toss-home-thumb" width={36} height={36} viewBox="0 0 36 36" aria-hidden>
-    <rect width="36" height="36" rx="12" fill="#3a2427" />
+    <rect width="36" height="36" rx="12" fill={surf("#3a2427")} />
     <path d="M14.2 14V12.6A3.8 3.8 0 0 1 21.8 12.6V14" fill="none" stroke="#c9c9cf" strokeWidth="1.8" strokeLinecap="round" />
     <path d="M10.6 14.6H25.4L24.3 25.1C24.2 26.2 23.3 27 22.2 27H13.8C12.7 27 11.8 26.2 11.7 25.1Z" fill="#f96167" />
   </svg>
@@ -171,9 +172,9 @@ export const LoanArt = () => (
 // 목록 카드 지어낸 줄 (내 신용점수 보기 · 자산 추가하기) 24dp 아이콘
 export const GaugeIcon = () => (
   <svg className="toss-home-li__svg" width={24} height={24} viewBox="0 0 24 24" aria-hidden>
-    <path d="M3.5 16.5A8.5 8.5 0 0 1 20.5 16.5" fill="none" stroke="#2c4a3d" strokeWidth="3.6" strokeLinecap="round" />
+    <path d="M3.5 16.5A8.5 8.5 0 0 1 20.5 16.5" fill="none" stroke={tc("#2c4a3d", "#e5e8eb")} strokeWidth="3.6" strokeLinecap="round" />
     <path d="M3.5 16.5A8.5 8.5 0 0 1 16.6 9.3" fill="none" stroke="#2fca7f" strokeWidth="3.6" strokeLinecap="round" />
-    <circle cx="12" cy="16.5" r="1.9" fill="#d5d4d9" />
+    <circle cx="12" cy="16.5" r="1.9" fill={tc("#d5d4d9", "#4e5968")} />
   </svg>
 );
 export const PlusSquircle = () => (

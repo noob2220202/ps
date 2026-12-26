@@ -17,6 +17,11 @@ import { SPEND, barSegments, defaultDay, diffCopy, monthWeeks, shiftYm, useAsset
 import { CashbackIcon, DotsGlyph, SearchGlyph, SpendIcon, TriIcon, VChevron } from "./parts";
 import { FitText } from "./FitText";
 import "./assets.css";
+import { ink, surf, tc } from "../theme";
+
+// 소비 막대 · 범례 색 (서버 CATEGORY_COLORS). 라이트 녹화: 카테고리 없음 #00b27f · 그 외 #d4d8dc, 나머지 진한 색은 그대로
+const SEG_LIGHT: Record<string, string> = { "#1e7055": "#00b27f", "#3e3d40": "#d4d8dc", "#5b5a5e": "#b0b8c1" };
+const segColor = (c: string) => tc(c, SEG_LIGHT[c.toLowerCase()] ?? surf(c));
 
 const TABS: [TossSpendTab, string, number][] = [
   ["all", "전체", 52.4],
@@ -233,11 +238,11 @@ function SpendHeadTools({ s, onMonth }: { s: TossSpend; onMonth: (by: number) =>
     <div className="toss-assets-spend__tools">
       <div className="toss-assets-spend__mgroup">
         <TossPressable className="toss-assets-spend__tri" radius={18} disabled={!s.hasPrev} onPress={() => onMonth(-1)} ariaLabel="이전 달">
-          <TriIcon dir="left" color={s.hasPrev ? "#8e8d90" : "#3a393c"} />
+          <TriIcon dir="left" color={ink(s.hasPrev ? "#8e8d90" : "#3a393c")} />
         </TossPressable>
         <span className="toss-assets-spend__month">{s.label}</span>
         <TossPressable className="toss-assets-spend__tri" radius={18} disabled={!s.hasNext} onPress={() => onMonth(1)} ariaLabel="다음 달">
-          <TriIcon dir="right" color={s.hasNext ? "#8e8d90" : "#3a393c"} />
+          <TriIcon dir="right" color={ink(s.hasNext ? "#8e8d90" : "#3a393c")} />
         </TossPressable>
       </div>
       <TossPressable className="toss-assets-spend__search" radius={22} ariaLabel="검색">
@@ -299,12 +304,12 @@ function SpendSummary({ s }: { s: TossSpend }) {
         분석
       </TossPressable>
       <div className="toss-assets-sum__bar">
-        {segs.length ? segs.map((g) => <i key={g.key} style={{ width: g.w, background: g.color }} />) : <i style={{ width: 336, background: "#3e3d40" }} />}
+        {segs.length ? segs.map((g) => <i key={g.key} style={{ width: g.w, background: segColor(g.color) }} />) : <i style={{ width: 336, background: segColor("#3e3d40") }} />}
       </div>
       <div className="toss-assets-sum__legend">
         {segs.map((g) => (
           <span key={g.key}>
-            <i style={{ background: g.color }} />
+            <i style={{ background: segColor(g.color) }} />
             {s.categories.find((c) => c.key === g.key)?.label ?? g.key}
           </span>
         ))}

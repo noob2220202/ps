@@ -2,6 +2,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { TossPressable } from "../ui/Pressable";
 import { acctImg, type AcctTxKind } from "./data";
+import { ink } from "../theme";
 
 // 그림 하나 (없으면 같은 크기 빈 칸)
 export function AcctPic({ name, w, h = w, className, style }: { name: string; w: number; h?: number; className?: string; style?: CSSProperties }) {
@@ -15,7 +16,7 @@ export function AcctChevron({ w = 5.6, h = 10.4, s = 1.7, color = "#7a797e", cla
   const p = s / 2;
   return (
     <svg className={className} style={style} width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none" aria-hidden>
-      <path d={`M${p} ${p}L${w - p} ${h / 2}L${p} ${h - p}`} stroke={color} strokeWidth={s} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={`M${p} ${p}L${w - p} ${h / 2}L${p} ${h - p}`} stroke={ink(color)} strokeWidth={s} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -24,7 +25,7 @@ export function AcctChevronDown({ w = 8.8, h = 5.6, s = 1.6, color = "#7b7a7f", 
   const p = s / 2;
   return (
     <svg className={className} style={style} width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none" aria-hidden>
-      <path d={`M${p} ${p}L${w / 2} ${h - p}L${w - p} ${p}`} stroke={color} strokeWidth={s} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={`M${p} ${p}L${w / 2} ${h - p}L${w - p} ${p}`} stroke={ink(color)} strokeWidth={s} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

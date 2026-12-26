@@ -7,13 +7,14 @@ import { DevPanel } from "../../dev-panel/DevPanel";
 import { useTossFlow } from "../flow";
 import { useTossBackStep, useTossGo } from "../nav";
 import { GearIcon, SearchIcon } from "../ui/icons";
-import { TossPage } from "../ui/Page";
+import { TossPage, TOSS_BG } from "../ui/Page";
 import { TossPressable } from "../ui/Pressable";
 import { useTossPageRoot } from "../ui/shared";
 import { TossSymbol } from "../ui/TossSymbol";
 import { RowChevron } from "./icons";
 import { TabBar } from "./TabBar";
 import "./home.css";
+import { ink, surf } from "../theme";
 
 const noop = () => {};
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -21,7 +22,7 @@ const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeL
 // 36dp 초타원 + 선 그림 (지어냄)
 function Tile({ bg, fg, children }: { bg: string; fg: string; children: ReactNode }) {
   return (
-    <span className="toss-home-all__ic" style={{ background: bg, color: fg }}>
+    <span className="toss-home-all__ic" style={{ background: surf(bg), color: ink(fg) }}>
       {children}
     </span>
   );
@@ -53,7 +54,7 @@ export function AllMenu() {
         {
           label: "토스뱅크 통장",
           icon: (
-            <span className="toss-home-all__ic" style={{ background: "#22375c" }}>
+            <span className="toss-home-all__ic" style={{ background: surf("#22375c") }}>
               <TossSymbol height={18} />
             </span>
           ),
@@ -84,7 +85,7 @@ export function AllMenu() {
       className="toss-home toss-home-all"
       bodyClassName="toss-home__body"
       header={
-        <div className="toss-home-head" style={{ background: "#171619" }}>
+        <div className="toss-home-head" style={{ background: TOSS_BG }}>
           <span className="toss-home-ph__title">전체</span>
           <div className="toss-home-all__icons">
             <TossPressable className="toss-home-all__ib" radius={22} onPress={noop} ariaLabel="검색">

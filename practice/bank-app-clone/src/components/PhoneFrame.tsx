@@ -405,7 +405,7 @@ export function OsSwitch() {
         </a>
       </nav>
       )}
-      {/* kakao2 는 녹화처럼 라이트 고정 (홈만 늘 어둡게), 토스는 다크 고정 (theme.ts THEME_LOCK) */}
+      {/* kakao2 는 녹화처럼 라이트 고정 (홈만 늘 어둡게) (theme.ts THEME_LOCK) */}
       {!THEME_LOCK && (
       <nav className="os-switch">
         <a href="/?theme=light" className={THEME === "light" ? "on" : ""}>

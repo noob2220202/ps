@@ -5,6 +5,7 @@
 // (진짜 폰에서 🔔 가 안 열리던 까닭) → 그 click 이 이 칸 밖에 떨어지면 버림 (swallowGhostClick)
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { TOSS_NAV } from "../nav";
+import { press } from "../theme";
 
 export interface TossPressableProps {
   onPress?: () => void;
@@ -105,7 +106,7 @@ export function TossPressable({
         {
           "--tp-inset": insetCss,
           "--tp-radius": `${radius}px`,
-          "--tp-color": color,
+          "--tp-color": press(color),
           "--tp-scale": scale,
           "--tp-in": `${fadeIn}ms`,
           "--tp-out": `${fadeOut}ms`,

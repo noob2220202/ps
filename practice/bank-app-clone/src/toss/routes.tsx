@@ -30,6 +30,8 @@ import { TossRedirect } from "./ui/Redirect";
 import "./toss.css";
 import "./ui/ui.css";
 import "./nav.css";
+// 라이트 모드 (scripts/toss-light.mjs 로 만든 파일 — 다른 토스 CSS 뒤에)
+import "./toss-light.css";
 
 // 토스 (APP=toss 로 띄운 서버, 9117). 화면 표는 plan.md §1.1, 전환은 nav.ts tossAnimFor. 데이터도 따로 (server/data-toss)
 // 주소가 다른 앱과 겹쳐도 됨 (서버 하나는 앱 하나만). 증명서 문서(/cert/doc)는 /cert/transfer/ 밖에 둠 ('증명서 단계'는 앞부분으로 가림)

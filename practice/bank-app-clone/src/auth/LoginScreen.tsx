@@ -22,7 +22,9 @@ export function LoginScreen({ message }: { message?: string }) {
           : APP === "kbank"
             ? "#ffffff"
             : APP === "toss"
-              ? "#171619"
+              ? THEME === "dark"
+                ? "#171619"
+                : "#ffffff"
               : APP === "allone"
                 ? "#ffffff"
                 : "var(--home-bg)",

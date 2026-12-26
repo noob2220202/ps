@@ -3,13 +3,14 @@ import { TossBottomDock, TossButton, TossButtonPair } from "../ui/Button";
 import { GearIcon } from "../ui/icons";
 import { TossPressable } from "../ui/Pressable";
 import { AcctChevronDown } from "./parts";
+import { ink, surf } from "../theme";
 
 // 돋보기 16dp (#949496)
 function AcctMagnifier() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <circle cx="7.1" cy="7.1" r="5.3" stroke="#949496" strokeWidth="1.7" />
-      <path d="m11 11 3.6 3.6" stroke="#949496" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="7.1" cy="7.1" r="5.3" stroke={ink("#949496")} strokeWidth="1.7" />
+      <path d="m11 11 3.6 3.6" stroke={ink("#949496")} strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
@@ -56,8 +57,8 @@ export function AcctBottomBar({ onSend, fadeIn = false }: { onSend?: () => void;
 function AcctCardGlyph() {
   return (
     <svg width="13.6" height="18.4" viewBox="0 0 13.6 18.4" aria-hidden>
-      <rect x="0" y="0" width="13.6" height="18.4" rx="2.6" fill="#6c6c6e" />
-      <rect x="2.6" y="2.6" width="3.4" height="4" rx="0.8" fill="#171619" />
+      <rect x="0" y="0" width="13.6" height="18.4" rx="2.6" fill={ink("#6c6c6e")} />
+      <rect x="2.6" y="2.6" width="3.4" height="4" rx="0.8" fill={surf("#171619")} />
     </svg>
   );
 }

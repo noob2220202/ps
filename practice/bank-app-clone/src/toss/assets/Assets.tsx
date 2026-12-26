@@ -9,7 +9,8 @@ import { useTossFlow } from "../flow";
 import { useTossGo } from "../nav";
 import { TossAppBar } from "../ui/AppBar";
 import { TossOdometer } from "../ui/Odometer";
-import { TossPage } from "../ui/Page";
+import { TossPage, TOSS_BG } from "../ui/Page";
+import { tc } from "../theme";
 import { TossPressable } from "../ui/Pressable";
 import { useAssetsRevisit } from "./data";
 import { AssetsCardPlate, AssetsError, AssetsLogo, PlusGlyph, PullBlob, RChevron } from "./parts";
@@ -137,9 +138,11 @@ export function Assets() {
   return (
     <TossPage
       className="toss-assets-assets"
+      bg={tc(TOSS_BG, "#eaebf0")}
       header={
         <TossAppBar
           className="toss-assets-assets__bar"
+          bg={tc(undefined, "#eaebf0")}
           right={
             <TossPressable className="toss-assets-assets__load" radius={8}>
               자산 불러오기

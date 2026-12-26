@@ -1,0 +1,1293 @@
+/* 생성 파일 — 고치지 말고 scripts/toss-light.mjs 를 고친 뒤 `node scripts/toss-light.mjs` (토스 라이트 모드, html[data-theme="light"]).
+   다크 CSS(toss.css · ui.css · home.css · …)의 색 선언마다 같은 선택자 + [data-theme="light"] 로 덮어씀 */
+
+/* ===== 공용 부품 (토스 화면 안에서만) ===== */
+html[data-theme="light"] .toss-send-kbwrap .hana-kb {
+  background: #e6e6e6;
+  color: #1f1f1f;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__tools {
+  background: #f6f6f6;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__key {
+  background: #fdfdfd;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__key:active {
+  background: #d1d1d1;
+}
+html[data-theme="light"] .toss-send-kbwrap :is(.hana-kb__key--blank, .hana-kb__key--comma) {
+  background: #d1d1d1;
+  color: #8a8a8a;
+}
+
+/* ===== toss.css ===== */
+:root[data-app="toss"][data-theme="light"] {
+  --toss-bg: #ffffff;
+  --toss-bg-deep: #f2f3f6;
+  --toss-band-deep: #f2f3f6;
+  --toss-card: #fcfbfe;
+  --toss-card-2: #f6f5f8;
+  --toss-surface: #f6f5f8;
+  --toss-fill: #f2f3f6;
+  --toss-fill-2: #f2f3f6;
+  --toss-grey-btn: #f2f3f6;
+  --toss-home-btn: #f4f3f6;
+  --toss-home-btn-pressed: #e5e6ea;
+  --toss-divider: #e9e8eb;
+  --toss-skeleton: #f2f3f6;
+  --toss-skeleton-web: #f2f3f6;
+  --toss-blue-pressed: #2272eb;
+  --toss-blue-text: #3182f6;
+  --toss-blue-weak: #e8f3ff;
+  --toss-blue-weak-text: #3182f6;
+  --toss-blue-secondary: #e8f3ff;
+  --toss-blue-secondary-text: #3182f6;
+  --toss-blue-disabled: #c9e2ff;
+  --toss-blue-disabled-text: #ffffff;
+  --toss-scrim: rgba(0, 0, 0, 0.2);
+  --toss-t0: #1a2029;
+  --toss-t1: #252d38;
+  --toss-t2: #4d5867;
+  --toss-t3: #788290;
+  --toss-t4: #8b95a1;
+  --toss-t5: #afb7c0;
+}
+html[data-app="toss"][data-theme="light"] .phone > .statusbar {
+  color: #252d38;
+}
+html[data-app="toss"][data-theme="light"] .phone__navbar {
+  background: #ffffff;
+}
+html[data-app="toss"][data-theme="light"] .phone__navbar i {
+  background: #c6c5c8;
+}
+html[data-app="toss"][data-theme="light"]:is([data-toss-band="kb"], [data-hana-kb]) .phone__navbar {
+  background: #e6e6e6;
+}
+html[data-app="toss"][data-theme="light"]:is([data-toss-band="kb"], [data-hana-kb]) .phone__navbar i {
+  background: #cccbce;
+}
+html[data-app="toss"][data-theme="light"][data-toss-band="dim"] .phone__navbar {
+  background: #f2f1f5;
+}
+html[data-app="toss"][data-theme="light"][data-toss-band="dim"] .phone__navbar i {
+  background: #cecdd0;
+}
+html[data-app="toss"][data-theme="light"][data-toss-band="scrim"] .phone__navbar i {
+  background: #cac9cc;
+}
+html[data-theme="light"] .toss-inset {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-inset__band {
+  background: #ffffff;
+}
+html[data-theme="light"] .login--toss {
+  background: #ffffff;
+  color: #191f28;
+}
+html[data-theme="light"] .picker--toss {
+  --home-bg: #ffffff;
+  --home-text: #191f28;
+  --home-sub: #707b89;
+  --home-btn: #f2f3f6;
+  --home-card: #fcfbfe;
+  --home-line: #e7e6e9;
+}
+html[data-theme="light"] .picker--toss .sheet__panel,
+html[data-theme="light"] .picker--toss .dialog__box {
+  color: #191f28;
+}
+html[data-theme="light"] .picker--toss .cta:disabled {
+  color: #b4bcc4;
+}
+html[data-theme="light"] .picker--toss .profile-form__name {
+  color: #191f28;
+}
+html[data-theme="light"] .picker--toss .profile-form__colors button.on {
+  outline-color: #191f28;
+}
+html[data-theme="light"] .picker--toss .profile-form__hint {
+  color: #707b89;
+}
+html[data-theme="light"] .picker--toss .dialog__buttons {
+  border-top-color: #e7e6e9;
+}
+html[data-theme="light"] .picker--toss .dialog__cancel {
+  border-right-color: #e7e6e9;
+  color: #707b89;
+}
+
+/* ===== stub.css ===== */
+html[data-theme="light"] .toss-stub-bell {
+  color: #65707e;
+}
+html[data-theme="light"] .toss-stub-tabbar {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-stub-tabbar__tab > .toss-press__content {
+  color: #3c4655;
+}
+
+/* ===== ui/ui.css ===== */
+html[data-theme="light"] :where(.toss-appbar) {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-appbar__title {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-press__bg {
+  background: var(--tp-color, rgba(0, 0, 0, 0.056));
+}
+html[data-theme="light"] .toss-btn--weak {
+  --toss-btn-press: #e1e7fa;
+}
+html[data-theme="light"] .toss-btn--grey {
+  color: #323c4a;
+  --toss-btn-press: #e5e6ea;
+}
+html[data-theme="light"] .toss-btn--secondary {
+  --toss-btn-press: #dde7fd;
+}
+html[data-theme="light"] .toss-sheet__card {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-sheet__grabber {
+  background: #e9e8eb;
+}
+html[data-theme="light"] .toss-sheet__title {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-dialog__title {
+  color: #2f3845;
+}
+html[data-theme="light"] .toss-dialog__body {
+  color: #6e7987;
+}
+html[data-theme="light"] .toss-dialog__action--grey {
+  color: #77818f;
+}
+html[data-theme="light"] .toss-toast {
+  background: #f6f5f8;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.113);
+  color: #191f28;
+}
+html[data-theme="light"] .toss-load {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-wait {
+  background: #f6f5f8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.158);
+}
+html[data-theme="light"] .toss-wait__text {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-progress {
+  background: #d6d5d8;
+}
+html[data-theme="light"] .toss-skel::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(0, 0, 0, 0.032) 50%, transparent 70%);
+}
+
+/* ===== home/home.css ===== */
+html[data-theme="light"] .toss-home-splash {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-home-xfade {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-home {
+  --toss-home-tab-bg: #ffffff;
+  color: #1a2029;
+}
+html[data-theme="light"] .toss-home-head {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-home-head::after {
+  background: #f5f4f7;
+}
+html[data-theme="light"] .toss-home-head__name {
+  color: #626d7c;
+}
+html[data-theme="light"] .toss-home-head__chev {
+  color: #8a94a0;
+}
+html[data-theme="light"] .toss-home-pay {
+  color: #5c6775;
+}
+html[data-theme="light"] .toss-home-bellbtn {
+  color: #5d6876;
+}
+html[data-theme="light"] .toss-home-banner {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-home-banner__l1 {
+  color: #89939f;
+}
+html[data-theme="light"] .toss-home-banner__l2 {
+  color: #35404e;
+}
+html[data-theme="light"] .toss-home-banner__x {
+  background: #f2f1f4;
+  color: #8a94a0;
+}
+html[data-theme="light"] .toss-home-card {
+  background: #fcfbfe;
+}
+html[data-theme="light"] .toss-home-acc-ic {
+  background: #dfe9fb;
+}
+html[data-theme="light"] .toss-home-row__amt {
+  color: #333d4b;
+}
+html[data-theme="light"] .toss-home-row__lbl {
+  color: #56616f;
+}
+html[data-theme="light"] .toss-home-row__lbl--dim {
+  color: #818c98;
+}
+html[data-theme="light"] .toss-home-sbtn {
+  background: #f4f3f6;
+}
+html[data-theme="light"] .toss-home-sbtn > .toss-press__content {
+  color: #535e6d;
+}
+html[data-theme="light"] .toss-home-row--on .toss-home-sbtn,
+html[data-theme="light"] .toss-home-sbtn.toss-press--on {
+  background: #e5e6ea;
+}
+html[data-theme="light"] .toss-home-acc__div {
+  background: #f4f4f6;
+}
+html[data-theme="light"] .toss-home-acc__foot > .toss-press__content {
+  color: #576270;
+}
+html[data-theme="light"] .toss-home-acc__foot.toss-press--on > .toss-press__content {
+  color: #717c8a;
+}
+html[data-theme="light"] .toss-home-row__amt--left {
+  color: #1d242e;
+}
+html[data-theme="light"] .toss-home-row__lbl--left {
+  color: #828d99;
+}
+html[data-theme="light"] .toss-home-row__lbl--bill {
+  color: #b1b9c2;
+}
+html[data-theme="light"] .toss-home-row__amt--bill {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-home-c3row__t {
+  color: #1a2029;
+}
+html[data-theme="light"] .toss-home-c3row__s {
+  color: #828d99;
+}
+html[data-theme="light"] .toss-home-chev {
+  color: #596472;
+}
+html[data-theme="light"] .toss-home-c3__div {
+  background: #f2f1f4;
+}
+html[data-theme="light"] .toss-home-ad__t {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-home-ad__s {
+  color: #636e7d;
+}
+html[data-theme="light"] .toss-home-half {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-home-half__t {
+  color: #232a35;
+}
+html[data-theme="light"] .toss-home-li__t {
+  color: #232a35;
+}
+html[data-theme="light"] .toss-home-edit > .toss-press__content {
+  color: #788290;
+}
+html[data-theme="light"] .toss-home-skel {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-home-err {
+  color: #788290;
+}
+html[data-theme="light"] .toss-home-err__btn {
+  background: #f4f3f6;
+  color: #333d4b;
+}
+html[data-theme="light"] .toss-home-tabbar {
+  background: #ffffff;
+  border: 0.8px solid #eae9ec;
+}
+html[data-theme="light"] .toss-home-tab {
+  color: #3c4655;
+}
+html[data-theme="light"] .toss-home-tab--on {
+  color: #37414f;
+}
+html[data-theme="light"] .toss-home-tab__l {
+  color: #45505e;
+}
+html[data-theme="light"] .toss-home-ph__title {
+  color: #1a2029;
+}
+html[data-theme="light"] .toss-home-ph__msg {
+  color: #788290;
+}
+html[data-theme="light"] .toss-home-all__icons {
+  color: #5d6876;
+}
+html[data-theme="light"] .toss-home-all__sec {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-home-all__label {
+  color: #29323e;
+}
+html[data-theme="light"] .toss-home-all__gap {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-home-adp__back {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-home-cpn__t {
+  color: #202731;
+}
+html[data-theme="light"] .toss-home-cpn__s {
+  color: #5a6573;
+}
+html[data-theme="light"] .toss-home-cpn__skip {
+  color: #86909c;
+}
+html[data-theme="light"] .toss-home-cpn__skip.toss-press--on {
+  color: #6e7987;
+}
+html[data-theme="light"] .toss-home-pb__t {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-home-pb__s {
+  color: #697482;
+}
+html[data-theme="light"] .toss-home-pb__close {
+  color: #646f7d;
+}
+
+/* ===== account/account.css ===== */
+html[data-theme="light"] .toss-acct-adlogo--cup {
+  background: linear-gradient(135deg, #8d6e63, #f6e9e4);
+}
+html[data-theme="light"] .toss-acct-bank__bartitle {
+  color: #252d38;
+}
+html[data-theme="light"] .toss-acct-banner__art {
+  background-color: #e3e6f8;
+}
+html[data-theme="light"] .toss-acct-banner__sub {
+  color: #697482;
+}
+html[data-theme="light"] .toss-acct-banner__x {
+  background: rgba(0, 0, 0, 0.105);
+}
+html[data-theme="light"] .toss-acct-sheet {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-acct-sheet--cap {
+  box-shadow: 0 -0.8px 1.6px rgba(222, 226, 252, 0.5);
+}
+html[data-theme="light"] .toss-acct-title::after {
+  background: linear-gradient(90deg, transparent, #f3f3f5 10%, #f3f3f5 90%, transparent);
+}
+html[data-theme="light"] .toss-acct-title__name {
+  color: #303947;
+}
+html[data-theme="light"] .toss-acct-title__assets {
+  color: #959faa;
+}
+html[data-theme="light"] .toss-acct-balance__acct {
+  border-bottom: 0.8px solid #c0bfc2;
+  color: #717c8a;
+}
+html[data-theme="light"] .toss-acct-balance__amt {
+  color: #313b48;
+}
+html[data-theme="light"] .toss-acct-interest__cap {
+  color: #97a0ab;
+}
+html[data-theme="light"] .toss-acct-interest__amt {
+  color: #303947;
+}
+html[data-theme="light"] .toss-acct-mini__date {
+  color: #959faa;
+}
+html[data-theme="light"] .toss-acct-mini__name {
+  color: #6f7a88;
+}
+html[data-theme="light"] .toss-acct-mini__amt {
+  color: #6f7a88;
+}
+html[data-theme="light"] .toss-acct-mini__amt--in {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-acct-btns::after {
+  background: #f1f0f3;
+}
+html[data-theme="light"] .toss-acct-btns__btn {
+  background: #efeef1;
+  color: #4a5564;
+}
+html[data-theme="light"] .toss-acct-tilerow__title {
+  color: #303947;
+}
+html[data-theme="light"] .toss-acct-band {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-acct-reco::after {
+  background: #f1f0f3;
+}
+html[data-theme="light"] .toss-acct-reco__cap {
+  color: #97a0ab;
+}
+html[data-theme="light"] .toss-acct-reco__sub {
+  color: #97a0ab;
+}
+html[data-theme="light"] .toss-acct-reco__title {
+  color: #303947;
+}
+html[data-theme="light"] .toss-acct-reco__row--two .toss-acct-reco__title {
+  color: #313b48;
+}
+html[data-theme="light"] .toss-acct-reco__more > .toss-press__content {
+  color: #677280;
+}
+html[data-theme="light"] .toss-acct-reco__more span {
+  color: #89939f;
+}
+html[data-theme="light"] .toss-acct-ad::after {
+  background: #f1f0f3;
+}
+html[data-theme="light"] .toss-acct-ad__title {
+  color: #414b5a;
+}
+html[data-theme="light"] .toss-acct-ad__sub {
+  color: #6c7785;
+}
+html[data-theme="light"] .toss-acct-promo__title {
+  color: #252d38;
+}
+html[data-theme="light"] .toss-acct-promo__body {
+  color: #6c7785;
+}
+html[data-theme="light"] .toss-acct-sec__title {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-acct-sec--sub .toss-acct-sec__title {
+  color: #616c7b;
+}
+html[data-theme="light"] .toss-acct-sec__cap {
+  color: #a6aeb8;
+}
+html[data-theme="light"] .toss-acct-prod__title {
+  color: #252d38;
+}
+html[data-theme="light"] .toss-acct-prod__right--grey {
+  color: #8a94a0;
+}
+html[data-theme="light"] .toss-acct-prod__sub {
+  color: #798391;
+}
+html[data-theme="light"] .toss-acct-prod__pill {
+  background: #e0faf3;
+}
+html[data-theme="light"] .toss-acct-info__more {
+  color: #4d5867;
+}
+html[data-theme="light"] .toss-acct-info__title {
+  color: #353f4d;
+}
+html[data-theme="light"] .toss-acct-foot__cap {
+  color: #86909c;
+}
+html[data-theme="light"] .toss-acct-foot__title {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-acct-filter__all {
+  color: #848e9a;
+}
+html[data-theme="light"] .toss-acct-hact__btn {
+  color: #b1b9c2;
+}
+html[data-theme="light"] .toss-acct-hist__acct {
+  border-bottom: 0.8px solid #bdbdbf;
+  color: #b3bac3;
+}
+html[data-theme="light"] .toss-acct-hist__bal {
+  color: #35404e;
+}
+html[data-theme="light"] .toss-acct-hist__intcap {
+  color: #b1b9c2;
+}
+html[data-theme="light"] .toss-acct-hist__intamt {
+  color: #576270;
+}
+html[data-theme="light"] .toss-acct-hist__band {
+  background: linear-gradient(90deg, transparent 8%, #f6f5f8 80%);
+}
+html[data-theme="light"] .toss-acct-hist__adcap {
+  color: #89939f;
+}
+html[data-theme="light"] .toss-acct-hist__adtitle {
+  color: #4c5665;
+}
+html[data-theme="light"] .toss-acct-hist__adsub {
+  color: #717c8a;
+}
+html[data-theme="light"] .toss-acct-hist__date {
+  color: #b8bfc7;
+}
+html[data-theme="light"] .toss-acct-hist__name {
+  color: #576270;
+}
+html[data-theme="light"] .toss-acct-hist__time {
+  color: #b1b9c2;
+}
+html[data-theme="light"] .toss-acct-hist__amt {
+  color: #576270;
+}
+html[data-theme="light"] .toss-acct-hist__after {
+  color: #b9c0c8;
+}
+html[data-theme="light"] .toss-acct-detail__who {
+  color: #5f6a79;
+}
+html[data-theme="light"] .toss-acct-detail__amt {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-acct-detail__copy {
+  background: #f1f0f3;
+  color: #535e6d;
+}
+html[data-theme="light"] .toss-acct-detail__label {
+  color: #586371;
+}
+html[data-theme="light"] .toss-acct-detail__value {
+  color: #576270;
+}
+html[data-theme="light"] .toss-acct-detail__memo--set {
+  color: #576270;
+}
+html[data-theme="light"] .toss-acct-detail__line {
+  background: #e9e9eb;
+}
+html[data-theme="light"] .toss-acct-detail__certtext {
+  color: #586371;
+}
+html[data-theme="light"] .toss-acct-memo {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-acct-memo__back {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-acct-memo__done {
+  color: #3a4452;
+}
+html[data-theme="light"] .toss-acct-memo__title {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-acct-memo__input {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-acct-memo__input::placeholder {
+  color: #d6dadf;
+}
+html[data-theme="light"] .toss-acct-memo__cap {
+  color: #949da9;
+}
+html[data-theme="light"] .toss-acct-other__acct {
+  border-bottom: 0.8px solid #b6b5b8;
+  color: #384250;
+}
+html[data-theme="light"] .toss-acct-other__bal {
+  background-image: linear-gradient(90deg, #191f28 0%, #191f28 38%, #c9cdd2 50%, #191f28 62%, #191f28 100%);
+}
+html[data-theme="light"] .toss-acct-other__rate {
+  color: #596472;
+}
+html[data-theme="light"] .toss-acct-other__cbtext {
+  color: #55606f;
+}
+html[data-theme="light"] .toss-acct-other__cbget {
+  background: #e0e9fa;
+}
+html[data-theme="light"] .toss-acct-other__adtitle {
+  color: #4c5665;
+}
+html[data-theme="light"] .toss-acct-other__adsub {
+  color: #717c8a;
+}
+html[data-theme="light"] .toss-acct-other__date {
+  color: #b1b9c2;
+}
+html[data-theme="light"] .toss-acct-other__name {
+  color: #55606f;
+}
+html[data-theme="light"] .toss-acct-other__time {
+  color: #b5bdc5;
+}
+html[data-theme="light"] .toss-acct-other__amt {
+  color: #55606f;
+}
+html[data-theme="light"] .toss-acct-other__after {
+  color: #afb7c0;
+}
+
+/* ===== assets/assets.css ===== */
+html[data-theme="light"] .toss-assets-error {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-assets-error__retry > .toss-press__content {
+  background: #f3f3f5;
+  color: #4b5664;
+}
+html[data-theme="light"] .toss-assets-plate--hana {
+  background: linear-gradient(150deg, #00a38e 0%, #008485 55%, #dbfffd 100%);
+}
+html[data-theme="light"] .toss-assets-plate__word {
+  background: rgba(0, 0, 0, 0.595);
+}
+html[data-theme="light"] .toss-assets-plate__word--2 {
+  background: rgba(0, 0, 0, 0.385);
+}
+html[data-theme="light"] .toss-assets-plate--day {
+  background: linear-gradient(160deg, #c8c7ca 0%, #dcdbde 55%, #e8e7ea 100%);
+  box-shadow: inset 0 0 0 0.6px rgba(0, 0, 0, 0.07);
+}
+html[data-theme="light"] .toss-assets-plate__stitch {
+  border: 0.6px dashed rgba(0, 0, 0, 0.224);
+}
+html[data-theme="light"] .toss-assets-plate__word--day {
+  background: rgba(0, 0, 0, 0.28);
+}
+html[data-theme="light"] .toss-assets-plate--toss {
+  background: linear-gradient(160deg, #46526d 0%, #e5eaf5 100%);
+  box-shadow: inset 0 0 0 0.6px rgba(0, 0, 0, 0.084);
+}
+html[data-theme="light"] .toss-assets-plate--other {
+  background: linear-gradient(160deg, #d9d8db 0%, #eeedf0 100%);
+}
+html[data-theme="light"] .toss-assets-spend__bar {
+  color: #35404e;
+}
+html[data-theme="light"] .toss-assets-spend__month {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-assets-spend__tabs {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-assets-spend__tabs::after {
+  background: #eeedf0;
+}
+html[data-theme="light"] .toss-assets-spend__tab span {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-assets-spend__tab.on span {
+  color: #3a4452;
+}
+html[data-theme="light"] .toss-assets-sum__total {
+  color: #3a4452;
+}
+html[data-theme="light"] .toss-assets-sum__diff {
+  color: #949da9;
+}
+html[data-theme="light"] .toss-assets-sum__analyze {
+  background: #f3f3f5;
+}
+html[data-theme="light"] .toss-assets-sum__analyze > .toss-press__content {
+  color: #535e6d;
+}
+html[data-theme="light"] .toss-assets-sum__legend {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-assets-strip {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-assets-strip__dow span {
+  color: #87919d;
+}
+html[data-theme="light"] .toss-assets-strip__date {
+  color: #b0b8c1;
+}
+html[data-theme="light"] .toss-assets-strip__cell.on .toss-assets-strip__date {
+  background: #f2f3f6;
+  color: #1d242e;
+}
+html[data-theme="light"] .toss-assets-strip__cell.out .toss-assets-strip__date {
+  color: #e6e9ec;
+}
+html[data-theme="light"] .toss-assets-strip__out {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-assets-spend__empty {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-assets-group__head {
+  color: #949da9;
+}
+html[data-theme="light"] .toss-assets-cash__title {
+  color: #1c232c;
+}
+html[data-theme="light"] .toss-assets-cash__sub {
+  color: #8c96a2;
+}
+html[data-theme="light"] .toss-assets-srow__title {
+  color: #1c232c;
+}
+html[data-theme="light"] .toss-assets-srow__bar {
+  color: #3e4856;
+}
+html[data-theme="light"] .toss-assets-srow__suffix {
+  color: #a4adb7;
+}
+html[data-theme="light"] .toss-assets-srow__amt {
+  color: #3c4655;
+}
+html[data-theme="light"] .toss-assets-srow--excluded .toss-assets-srow__amt {
+  color: #b5bdc5;
+}
+html[data-theme="light"] .toss-assets-srow--cancelled .toss-assets-srow__amt {
+  color: #afb7c0;
+}
+html[data-theme="light"] .toss-assets-srow__sub {
+  color: #b3bac3;
+}
+html[data-theme="light"] .toss-assets-skel .toss-assets-skel__dot {
+  background: #fffeff;
+}
+html[data-theme="light"] .toss-assets-skel .toss-assets-skel__bar {
+  background: #fffeff;
+}
+html[data-theme="light"] .toss-assets-skel .toss-skel::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(0, 0, 0, 0.008) 50%, transparent 70%);
+}
+html[data-theme="light"] .toss-assets-assets__load > .toss-press__content {
+  color: #4d5867;
+}
+html[data-theme="light"] .toss-assets-total__label {
+  color: #1d242e;
+}
+html[data-theme="light"] .toss-assets-total__amt {
+  color: #535e6d;
+}
+html[data-theme="light"] .toss-assets-tabs {
+  background: #eaebf0;
+}
+html[data-theme="light"] .toss-assets-tabs::after {
+  background: #e2e1e4;
+}
+html[data-theme="light"] .toss-assets-tabs__tab > .toss-press__content {
+  color: #86909c;
+}
+html[data-theme="light"] .toss-assets-tabs__tab.on > .toss-press__content {
+  color: #2e3744;
+}
+html[data-theme="light"] .toss-assets-card {
+  background: #f6f5f8;
+}
+html[data-theme="light"] .toss-assets-card__empty {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-assets-row__amt {
+  color: #303947;
+}
+html[data-theme="light"] .toss-assets-row__name {
+  color: #525d6c;
+}
+html[data-theme="light"] .toss-assets-row__dot {
+  color: #ced4d9;
+}
+html[data-theme="light"] .toss-assets-send {
+  background: #ecebee;
+}
+html[data-theme="light"] .toss-assets-send > .toss-press__content {
+  color: #4b5664;
+}
+html[data-theme="light"] .toss-assets-row--on .toss-assets-send > .toss-press__content {
+  color: #3d4756;
+}
+html[data-theme="light"] .toss-assets-row--on .toss-assets-send {
+  background: #e5e4e7;
+}
+html[data-theme="light"] .toss-assets-all {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-assets-all > .toss-press__content {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-assets-more span {
+  color: #505b6a;
+}
+html[data-theme="light"] .toss-assets-ptr i {
+  border: 1.8px solid #d9d9db;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.021),
+    inset 0 0 6px rgba(0, 0, 0, 0.07);
+}
+html[data-theme="light"] .toss-assets-ptr-glow {
+  background: radial-gradient(
+    circle at 192px 272px,
+    rgba(0, 0, 0, 0.01) calc(var(--toss-assets-ripple-r) - 64px),
+    rgba(0, 0, 0, 0.033) calc(var(--toss-assets-ripple-r) - 18px),
+    rgba(0, 0, 0, 0) calc(var(--toss-assets-ripple-r) + 16px)
+  );
+}
+html[data-theme="light"] .toss-assets-seg {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-assets-seg__thumb {
+  background: #e3e2e5;
+}
+html[data-theme="light"] .toss-assets-seg__item > .toss-press__content {
+  color: #89939f;
+}
+html[data-theme="light"] .toss-assets-seg__item.on > .toss-press__content {
+  color: #1c232c;
+}
+html[data-theme="light"] .toss-assets-my__sec {
+  color: #4e5968;
+}
+html[data-theme="light"] .toss-assets-my__total {
+  color: #1a2029;
+}
+html[data-theme="light"] .toss-assets-myrow__amt {
+  color: #323c4a;
+}
+html[data-theme="light"] .toss-assets-myrow__name {
+  color: #97a0ab;
+}
+html[data-theme="light"] .toss-assets-send--page {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-assets-send--page > .toss-press__content {
+  color: #545f6e;
+}
+html[data-theme="light"] .toss-assets-myrow--on .toss-assets-send--page > .toss-press__content {
+  color: #45505e;
+}
+html[data-theme="light"] .toss-assets-pill {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-assets-pill__btn > .toss-press__content {
+  color: #303947;
+}
+html[data-theme="light"] .toss-assets-pill__div {
+  background: #d7d6d9;
+}
+
+/* ===== transfer/send.css ===== */
+html[data-theme="light"] .toss-send-who,
+html[data-theme="light"] .toss-send-num,
+html[data-theme="light"] .toss-send-amt,
+html[data-theme="light"] .toss-send-cf,
+html[data-theme="light"] .toss-send-memo,
+html[data-theme="light"] .toss-send-done {
+  --ts-title: #222934;
+  --ts-text: #394351;
+  --ts-sub: #919ba6;
+}
+html[data-theme="light"] .toss-send-who__h1 {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-send-who__tabs::after {
+  background: #f4f3f6;
+}
+html[data-theme="light"] .toss-send-who__tab > .toss-press__content {
+  color: #7f8a96;
+}
+html[data-theme="light"] .toss-send-who__tab.on > .toss-press__content {
+  color: #313b48;
+}
+html[data-theme="light"] .toss-send-who__empty {
+  color: #98a2ad;
+}
+html[data-theme="light"] .toss-send-who__box {
+  background: #f6f5f8;
+}
+html[data-theme="light"] .toss-send-who__ph {
+  color: #a6aeb8;
+}
+html[data-theme="light"] .toss-send-who__cam {
+  color: #d0d5da;
+}
+html[data-theme="light"] .toss-send-who__sec {
+  color: #323c4a;
+}
+html[data-theme="light"] .toss-send-who__sech {
+  color: #313b48;
+}
+html[data-theme="light"] .toss-send-who__count {
+  color: #87919d;
+}
+html[data-theme="light"] .toss-send-who__chev {
+  color: #848e9a;
+}
+html[data-theme="light"] .toss-send-who__hint {
+  color: #c0c6cd;
+}
+html[data-theme="light"] .toss-send-who__title {
+  color: #2f3845;
+}
+html[data-theme="light"] .toss-send-who__sub {
+  color: #828d99;
+}
+html[data-theme="light"] .toss-send-star {
+  color: #e1e4e8;
+}
+html[data-theme="light"] .toss-send-num__h1 {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-send-field__label {
+  color: #616c7b;
+}
+html[data-theme="light"] .toss-send-field__line {
+  background: #f1f0f3;
+}
+html[data-theme="light"] .toss-send-num__value {
+  color: #35404e;
+}
+html[data-theme="light"] .toss-send-num__bankph {
+  color: #545f6e;
+}
+html[data-theme="light"] .toss-send-num__bankval {
+  color: #3a4452;
+}
+html[data-theme="light"] .toss-send-num__chev {
+  color: #b1b9c2;
+}
+html[data-theme="light"] .toss-send-num__hint {
+  color: #88929e;
+}
+html[data-theme="light"] .toss-send-num__finding {
+  color: #8b95a1;
+}
+html[data-theme="light"] .toss-send-num__dots i {
+  background: #bebdc0;
+}
+html[data-theme="light"] .toss-send-chip {
+  background: #f2f1f4;
+}
+html[data-theme="light"] .toss-send-chip > .toss-press__content {
+  color: #5b6674;
+}
+html[data-theme="light"] .toss-send-num__pill {
+  background: #f3f3f5;
+}
+html[data-theme="light"] .toss-send-num__pill > .toss-press__content {
+  color: #535e6d;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__tool {
+  background: #eaeaea;
+  color: #c2c2c2;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__tool:nth-child(2) {
+  color: #242424;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__tool:nth-child(2)::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23222' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M8.6 2.4h2.8l.4 2.1 1.5.8 2-.8 1.4 2.4-1.6 1.4v1.4l1.6 1.4-1.4 2.4-2-.8-1.5.8-.4 2.1H8.6l-.4-2.1-1.5-.8-2 .8-1.4-2.4 1.6-1.4V8.3L3.3 6.9l1.4-2.4 2 .8 1.5-.8Z'/%3E%3Ccircle cx='10' cy='10' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-theme="light"] .toss-send-kbwrap :is(.hana-kb__key--back, .hana-kb__key--enter, .hana-kb__key--dot) {
+  background: #d1d1d1;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__key--back:active,
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__key--enter:active {
+  background: #bdbdbd;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__key--enter::after {
+  color: #3691f4;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__key {
+  color: #1f1f1f;
+}
+html[data-theme="light"] .toss-send-kbwrap .hana-kb__key--back::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30.4 22.4'%3E%3Cpath d='M10 1.2h16.4a2.8 2.8 0 0 1 2.8 2.8v14.4a2.8 2.8 0 0 1-2.8 2.8H10L1.6 11.2Z' fill='none' stroke='%23222' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='m13.8 6.8 8.8 8.8m0-8.8-8.8 8.8' stroke='%23222' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-theme="light"] .toss-send-grid__sec {
+  color: #636e7d;
+}
+html[data-theme="light"] .toss-send-tile {
+  background: #f4f3f6;
+}
+html[data-theme="light"] .toss-send-tile__label {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-send-amt__fail {
+  color: #98a2ad;
+}
+html[data-theme="light"] .toss-send-line b {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-send-line span {
+  color: #747e8c;
+}
+html[data-theme="light"] .toss-send-amt__bal {
+  color: #707b89;
+}
+html[data-theme="light"] .toss-send-amt__bal em {
+  color: #4d5867;
+}
+html[data-theme="light"] .toss-send-amt__to--grey b {
+  color: #717c8a;
+}
+html[data-theme="light"] .toss-send-amt__tosub {
+  color: #949da9;
+}
+html[data-theme="light"] .toss-send-loadchip {
+  background: #fffeff;
+}
+html[data-theme="light"] .toss-send-line .toss-send-loadchip {
+  color: #cad0d6;
+}
+html[data-theme="light"] .toss-send-amt__val {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-send-amt__ph {
+  color: #919ba6;
+}
+html[data-theme="light"] .toss-send-pad__key {
+  color: #4e5968;
+}
+html[data-theme="light"] .toss-send-big {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-send-cf__label {
+  color: #949da9;
+}
+html[data-theme="light"] .toss-send-cf__val {
+  color: #4c5766;
+}
+html[data-theme="light"] .toss-send-rowchev {
+  color: #4f5a69;
+}
+html[data-theme="light"] .toss-send-cf__cap {
+  color: #727d8b;
+}
+html[data-theme="light"] .toss-send-memo__done > .toss-press__content {
+  color: #36404f;
+}
+html[data-theme="light"] .toss-send-memo__h1 {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-send-memo__text {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-send-memo__ph {
+  color: #b1b9c2;
+}
+html[data-theme="light"] .toss-send-memo__cap {
+  color: #86909c;
+}
+html[data-theme="light"] .toss-send-kk {
+  background: #e6e6e6;
+  color: #1f1f1f;
+}
+html[data-theme="light"] .toss-send-kk__tools {
+  background: #f6f6f6;
+}
+html[data-theme="light"] .toss-send-kk__tool {
+  background: #eaeaea;
+  color: #242424;
+}
+html[data-theme="light"] .toss-send-kk__more {
+  color: #242424;
+}
+html[data-theme="light"] .toss-send-kk__key {
+  background: #fdfdfd;
+  color: #1f1f1f;
+}
+html[data-theme="light"] .toss-send-kk__key:active {
+  background: #d1d1d1;
+}
+html[data-theme="light"] .toss-send-kk__key--fn {
+  background: #d1d1d1;
+}
+html[data-theme="light"] .toss-send-kk__key--fn:active {
+  background: #bdbdbd;
+}
+html[data-theme="light"] .toss-send-kk__key--shift.on {
+  color: #3691f4;
+}
+html[data-theme="light"] .toss-send-kk__key--done {
+  color: #3691f4;
+}
+html[data-theme="light"] .toss-send-kk__pop {
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  color: #1f1f1f;
+}
+html[data-theme="light"] .toss-send-kk__bottom {
+  color: #3e4957;
+}
+html[data-theme="light"] .toss-send-kk__key--lang {
+  color: #555555;
+}
+html[data-theme="light"] .toss-send-kk__key--done {
+  color: #3691f4;
+}
+html[data-theme="light"] :is(.toss-send-kbwrap .hana-kb__bottom, .toss-send-kk__bottom) {
+  color: #555555;
+}
+html[data-theme="light"] :is(.toss-send-kbwrap .hana-kb__bottom, .toss-send-kk__bottom)::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17.6 10.4' fill='%23555'%3E%3Cg%3E%3Crect width='2' height='2' rx='.4'/%3E%3Crect x='3.9' width='2' height='2' rx='.4'/%3E%3Crect x='7.8' width='2' height='2' rx='.4'/%3E%3Crect x='11.7' width='2' height='2' rx='.4'/%3E%3Crect x='15.6' width='2' height='2' rx='.4'/%3E%3C/g%3E%3Cg transform='translate(0 4.2)'%3E%3Crect width='2' height='2' rx='.4'/%3E%3Crect x='3.9' width='2' height='2' rx='.4'/%3E%3Crect x='7.8' width='2' height='2' rx='.4'/%3E%3Crect x='11.7' width='2' height='2' rx='.4'/%3E%3Crect x='15.6' width='2' height='2' rx='.4'/%3E%3C/g%3E%3Crect y='8.4' width='2' height='2' rx='.4'/%3E%3Crect x='3.9' y='8.4' width='9.8' height='2' rx='.6'/%3E%3Crect x='15.6' y='8.4' width='2' height='2' rx='.4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-theme="light"] :is(.toss-send-kbwrap .hana-kb__bottom, .toss-send-kk__bottom) button::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15.2 8' fill='none' stroke='%23555' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M.8.8 7.6 7.2 14.4.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-theme="light"] :is(.toss-send-kbwrap .hana-kb__more, .toss-send-kk__more) {
+  background: radial-gradient(circle, #242424 1.55px, transparent 1.75px) 0 0 / 5.75px 3.4px repeat-x;
+}
+html[data-theme="light"] .toss-send-done__chip {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-send-done__chip > .toss-press__content {
+  color: #4c5766;
+}
+html[data-theme="light"] .toss-send-coin__disc {
+  background: radial-gradient(circle at 35% 28%, #ffffff 0%, rgba(0, 0, 0, 0) 42%),
+    radial-gradient(circle at 70% 85%, rgba(232, 160, 190, 0.85) 0%, rgba(232, 160, 190, 0) 45%),
+    radial-gradient(circle at 25% 80%, rgba(150, 170, 255, 0.7) 0%, rgba(150, 170, 255, 0) 40%),
+    linear-gradient(160deg, #f4f4f8 0%, #c9cad6 55%, #a9a6c4 100%);
+}
+
+/* ===== cert/cert.css ===== */
+html[data-theme="light"] .toss-cert-title {
+  color: #191f28;
+}
+html[data-theme="light"] .toss-cert-fail {
+  color: #828d99;
+}
+html[data-theme="light"] .toss-cert-tile {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-cert-card {
+  background: #ffffff;
+}
+html[data-theme="light"] .toss-cert-card__label {
+  color: #35404e;
+}
+html[data-theme="light"] .toss-cert-home__rank {
+  background: #efeef1;
+}
+html[data-theme="light"] .toss-cert-home__toplabel {
+  color: #35404e;
+}
+html[data-theme="light"] .toss-cert-home__sec {
+  color: #828d99;
+}
+html[data-theme="light"] .toss-cert-home__itemlabel {
+  color: #576270;
+}
+html[data-theme="light"] .toss-cert-intro__sub {
+  color: #576270;
+}
+html[data-theme="light"] .toss-cert-intro__label {
+  color: #848e9a;
+}
+html[data-theme="light"] .toss-cert-intro__value {
+  color: #353f4d;
+}
+html[data-theme="light"] .toss-skel.toss-cert-skel {
+  background: #f4f4f6;
+}
+html[data-theme="light"] .toss-cert-acct__sec {
+  color: #828d99;
+}
+html[data-theme="light"] .toss-cert-acct__name {
+  color: #848e9a;
+}
+html[data-theme="light"] .toss-cert-acct__num {
+  color: #343e4c;
+}
+html[data-theme="light"] .toss-cert-acct__opened {
+  color: #b0b8c1;
+}
+html[data-theme="light"] .toss-cert-items__field {
+  background: #f2f1f4;
+}
+html[data-theme="light"] .toss-cert-items__input {
+  color: #343e4c;
+}
+html[data-theme="light"] .toss-cert-items__input::placeholder {
+  color: #929ca7;
+}
+html[data-theme="light"] .toss-cert-items__chip > .toss-press__content {
+  background: #f2f3f6;
+  color: #4d5867;
+}
+html[data-theme="light"] .toss-cert-items__alllabel {
+  color: #505b6a;
+}
+html[data-theme="light"] .toss-cert-items__day {
+  color: #343e4c;
+}
+html[data-theme="light"] .toss-cert-items__who {
+  color: #2e3744;
+}
+html[data-theme="light"] .toss-cert-items__when {
+  color: #a9b1bb;
+}
+html[data-theme="light"] .toss-cert-items__amt {
+  color: #2a333f;
+}
+html[data-theme="light"] .toss-cert-items__empty {
+  color: #828d99;
+}
+html[data-theme="light"] .toss-cert-items .toss-dock--fade::before {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0, #ffffff 32px);
+}
+html[data-theme="light"] .toss-cert-method__label {
+  color: #303947;
+}
+html[data-theme="light"] .toss-cert-wait .toss-cert-title {
+  background: linear-gradient(
+      90deg,
+      #dcdbdf 0,
+      #d5d4d8 25px,
+      #c1c0c3 128px,
+      #c5c5c7 152px,
+      #c5c5c7 222px,
+      #c2c2c4 240px,
+      #d0cfd3 350px,
+      #dad9dd 376px,
+      #dcdbdf 474px
+    )
+    117.9px 0 / 0 0 repeat-x;
+  color: #b3bac3;
+}
+html[data-theme="light"] .toss-cert-done__card {
+  background: #f2f3f6;
+}
+html[data-theme="light"] .toss-cert-done__btns > .toss-btn--grey {
+  color: #505b6a;
+}
+html[data-theme="light"] .toss-cert-done__btns--off > .toss-btn--grey {
+  color: #c0c6cd;
+}
+html[data-theme="light"] .toss-cert-docview__pages > .toss-cert-doc {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.013);
+}
+html[data-theme="light"] .toss-cert-doc__unit {
+  color: #a3abb5;
+}
+html[data-theme="light"] .toss-cert-doc__rule {
+  background: #e5ecf5;
+}
+html[data-theme="light"] .toss-cert-doc__page .toss-cert-doc__td {
+  color: #a3abb5;
+}
+html[data-theme="light"] .toss-cert-doc__note {
+  color: #cad0d6;
+}
+html[data-theme="light"] .toss-cert-doc__fv {
+  color: #a3abb5;
+}
+html[data-theme="light"] .toss-cert-doc__pageno {
+  color: #cad0d6;
+}

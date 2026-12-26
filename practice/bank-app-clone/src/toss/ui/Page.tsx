@@ -8,9 +8,11 @@
 import { useState, type CSSProperties, type ReactNode, type Ref, type UIEvent } from "react";
 import { useTossBand, type TossBandMode } from "../band";
 import { TossPageContext } from "./shared";
+import { tc } from "../theme";
 
-export const TOSS_BG = "#171619";
-export const TOSS_BG_DEEP = "#100f12";
+// 라이트: 흰 바탕 · 홈 바탕 #f2f3f6 (녹화 2026-12-26)
+export const TOSS_BG = tc("#171619", "#ffffff");
+export const TOSS_BG_DEEP = tc("#100f12", "#f2f3f6");
 
 export interface TossPageProps {
   bg?: string; // 화면 바탕 (기본 #171619, 홈 · 증명서 첫 화면 #100f12)
