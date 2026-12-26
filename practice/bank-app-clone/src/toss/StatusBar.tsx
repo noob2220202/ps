@@ -5,7 +5,7 @@
 //  화면 녹화 표시(모서리 괄호 + 1초 주기로 깜빡이는 캠코더, x 60–71.2): ● 녹화 중일 때만. 시계 폭이 바뀌면 그만큼 옮김
 //  오른쪽 (잉크 x): 배터리 보호 241.6–249.6 · 알람 255.2–266.4 · 무음 271.2–282.4 · 와이파이 ↑↓ 286.4–303.2 · 신호 4칸 306.4–316.0
 //                  · "NN%" 오른끝 346.4 · 충전 중 배터리 348.8–356.8. 다른 앱 알림 아이콘 · 엣지 패널 손잡이는 그리지 않음
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDeviceStatus, useNow } from "../platform/deviceStatus";
 import { useRecorder } from "../platform/recorder";
 import { useTossPhoneFit, useTossPhoneSnap } from "./phoneSnap";
@@ -61,7 +61,9 @@ function useInk(text: string) {
   return useMemo(() => inkOf(text, loaded), [text, loaded]);
 }
 
-export function TossStatusBar() {
+// iosIcons: 아이폰 틀(FRAME_OS — 🔔 기기)이면 PhoneFrame 이 넘기는 아이폰 상태바 오른쪽 (다른 앱과 같은 셀룰러 · 와이파이 · 배터리).
+// 그때는 다른 앱 아이폰 상태바처럼 54dp, 가운데 다이내믹 아일랜드 왼쪽에 시계 (12시간 "h:mm" 은 토스 그대로)
+export function TossStatusBar({ iosIcons }: { iosIcons?: ReactNode }) {
   const now = useNow();
   const time = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")}`;
   const { battery } = useDeviceStatus();
@@ -76,6 +78,13 @@ export function TossStatusBar() {
   const root = useRef<HTMLDivElement>(null);
   useTossPhoneSnap(root); // 폰 테두리를 기기 화소에 맞춤
   useTossPhoneFit(); // 진짜 폰 화면: 384 폭을 창 폭에 맞춤
+  if (iosIcons)
+    return (
+      <div ref={root} className="statusbar statusbar--ios toss-sb toss-sb--ios" aria-hidden>
+        <span className="statusbar__time">{time}</span>
+        {iosIcons}
+      </div>
+    );
   return (
     <div ref={root} className="statusbar toss-sb" aria-hidden>
       <svg className="toss-sb__svg" width="384" height="28" viewBox="0 0 384 28">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useStatusBarStyle } from "../hooks/useStatusBar";
 import { setBattery, setClock, syncClock, useDeviceStatus, useNow } from "../platform/deviceStatus";
-import { DEVICE_LOCK, IBK2, OS } from "../platform/platform";
+import { DEVICE_LOCK, FRAME_OS, IBK2, OS } from "../platform/platform";
 import { canRecord, recordPhone, useRecorder } from "../platform/recorder";
 import { THEME, THEME_LOCK } from "../platform/theme";
 import { ALLONE, APP, HAS_INTRO, KAKAO2, TOSS } from "../profile/session";
@@ -338,13 +338,14 @@ function KbankRecCam({ epoch }: { epoch: number }) {
 export function PhoneFrame({ children, overlay }: { children: ReactNode; overlay?: ReactNode }) {
   const { fg } = useStatusBarStyle();
   // 콕뱅크·하나원큐(갤럭시): 실제 화면처럼 아래 15dp 검은 제스처바 + 회색 손잡이를 따로 둠
-  const navbar = APP !== "kakao" && OS === "android";
+  // 토스는 틀만 아이폰으로 고를 수 있음 (FRAME_OS — 앱 안은 갤럭시 그대로): 아이폰이면 다이내믹 아일랜드 · 아이폰 상태바 · 홈 막대
+  const navbar = APP !== "kakao" && FRAME_OS === "android";
   const recording = useRecorder().status === "recording";
   return (
-    <div className={`phone phone--${OS}`}>
+    <div className={`phone phone--${FRAME_OS}`}>
       {/* 녹화 중엔 진짜 아이폰처럼 다이나믹 아일랜드 왼쪽에 빨간 녹화 표시 (영상에도 찍힘). kakao2 는 녹화 아이폰의 넓어진 아일랜드 + 깜빡이는 점 */}
       {/* allone(NH올원뱅크)도 같은 녹화 아이폰 → kakao2 아일랜드를 그대로 (모양은 src/allone/allone.css) */}
-      {OS === "ios" &&
+      {FRAME_OS === "ios" &&
         (KAKAO2 || ALLONE ? (
           <K2Island recording={recording} />
         ) : (
@@ -354,7 +355,7 @@ export function PhoneFrame({ children, overlay }: { children: ReactNode; overlay
         ))}
       {/* kakao2: 화면 위에 겹친 투명한 상태바 (src/kakao2/StatusBar.tsx). 토스도 겹친 상태바 (12시간 시계 · 녹화 중 표시, src/toss/StatusBar.tsx) */}
       {/* allone: 겹친 상태바 + 흰 띠 위 0–59 · 아래 818–852 (웹뷰는 그 사이, src/allone/allone.css) */}
-      {KAKAO2 ? <K2StatusBar /> : TOSS ? <TossStatusBar /> : ALLONE ? <AlloneStatusBar /> : <StatusBar />}
+      {KAKAO2 ? <K2StatusBar /> : TOSS ? <TossStatusBar iosIcons={FRAME_OS === "ios" ? <IosIcons /> : undefined} /> : ALLONE ? <AlloneStatusBar /> : <StatusBar />}
       {ALLONE && <div className="ao-band ao-band--top" />}
       {ALLONE && <div className="ao-band ao-band--bottom" />}
       <div className="phone__viewport">
@@ -382,6 +383,9 @@ export function PhoneFrame({ children, overlay }: { children: ReactNode; overlay
       ) : ALLONE ? (
         // allone: 앱이 켜진 직후에만 잠깐 (src/allone/launch.ts)
         <AlloneHomeIndicator />
+      ) : TOSS ? (
+        // 토스 아이폰 틀: 화면 위에 겹친 홈 막대 (다크 = 밝은 막대, 라이트 = 어두운 막대)
+        <div className={`phone__home-indicator phone__home-indicator--${THEME === "dark" ? "light" : "dark"}`} />
       ) : (
         <div className={`phone__home-indicator phone__home-indicator--${fg}`} />
       )}
@@ -395,12 +399,13 @@ export function OsSwitch() {
   return (
     <div className="switches">
       {/* ibk2 · kakao2 는 인트로 기기(갤럭시 · 아이폰)로 고정 */}
-      {!DEVICE_LOCK && (
+      {/* 토스: 앱 안은 갤럭시 고정, 틀(상태바 · 아래 바)만 고름 */}
+      {(!DEVICE_LOCK || TOSS) && (
       <nav className="os-switch">
-        <a href="/?os=android" className={OS === "android" ? "on" : ""}>
+        <a href="/?os=android" className={FRAME_OS === "android" ? "on" : ""}>
           Galaxy
         </a>
-        <a href="/?os=ios" className={OS === "ios" ? "on" : ""}>
+        <a href="/?os=ios" className={FRAME_OS === "ios" ? "on" : ""}>
           iPhone
         </a>
       </nav>

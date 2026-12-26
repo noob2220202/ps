@@ -37,6 +37,35 @@ try {
   // 사파리 사생활 보호 모드 등에서는 저장 실패 → 이번 세션만 적용
 }
 
+// 토스: 앱 안(화면 전환 · 키보드 · 스피너)은 녹화 기기(갤럭시) 그대로 두고, 폰 틀의 상태바 · 아래 바만 갤럭시 / 아이폰으로 고름
+// (?os= · 🔔 기기 · PC 스위치). OS 는 늘 android 라 "os" 저장값과 따로 "toss-frame" 에 기억
+function readFrame(): string | null {
+  try {
+    return localStorage.getItem("toss-frame");
+  } catch {
+    return null;
+  }
+}
+const storedFrame = APP === "toss" ? readFrame() : null;
+export const FRAME_OS: Os =
+  APP !== "toss"
+    ? OS
+    : isOs(param)
+      ? param
+      : isOs(storedFrame)
+        ? storedFrame
+        : /iPhone|iPad|iPod/.test(navigator.userAgent)
+          ? "ios"
+          : "android";
+if (APP === "toss") {
+  try {
+    localStorage.setItem("toss-frame", FRAME_OS);
+  } catch {
+    // 저장 실패 → 이번 세션만
+  }
+  document.documentElement.dataset.tossFrame = FRAME_OS;
+}
+
 // CSS에서 [data-os="ios"] 로 플랫폼별 스타일을 나눈다
 document.documentElement.dataset.os = OS;
 // ibk2: 인트로 영상 기기에 맞춘 상태바 · 진짜 폰에서도 프레임 그대로 (PhoneFrame.css · global.css 의 [data-ibk2])

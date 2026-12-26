@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { OS } from "../platform/platform";
+import { FRAME_OS } from "../platform/platform";
 
 // 갤럭시(삼성 키보드) 숫자 자판. 하나원큐 계좌번호 칸을 누르면 아래에서 올라옴 — 라이트모드에서도 키보드는 다크.
 // 녹화(480px) y 618~1066: 위 도구줄 44dp(#252525) → 키 4줄(55.2dp, 간격 8) → 아래 ⌨ · ⌄ 줄.
@@ -14,13 +14,13 @@ const ROWS: (KbKey | "dot" | "comma" | null)[][] = [
 ];
 
 export function HanaKeyboard({ open, onKey }: { open: boolean; onKey: (k: KbKey) => void }) {
-  // 키보드가 떠 있는 동안 제스처바도 키보드 색으로
+  // 키보드가 떠 있는 동안 제스처바도 키보드 색으로. 아이폰이면 아이폰 숫자 자판 (토스는 틀만 아이폰일 때도 — FRAME_OS, 다른 앱은 OS 와 같음)
   useEffect(() => {
-    if (!open || OS === "ios") return;
+    if (!open || FRAME_OS === "ios") return;
     document.documentElement.dataset.hanaKb = "on";
     return () => void delete document.documentElement.dataset.hanaKb;
   }, [open]);
-  if (OS === "ios") return <IosPad open={open} onKey={onKey} />;
+  if (FRAME_OS === "ios") return <IosPad open={open} onKey={onKey} />;
   return (
     <div className={`hana-kb ${open ? "hana-kb--open" : ""}`} aria-hidden={!open} onMouseDown={(e) => e.preventDefault()} onClick={(e) => e.stopPropagation()}>
       <div className="hana-kb__tools">

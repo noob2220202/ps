@@ -3,6 +3,8 @@
 //  키 줄: 숫자 546.4–580.8 / 글자 592.0–633.6 · 645.6–687.2 · 698.4–740.0 / 아래 751.2–793.6
 //  글자 키 #2c2c2c, 기능 키(⇧ ⌫ !#1 한/영 완료) #161616, 누르면 위로 말풍선
 import { useState, type CSSProperties, type PointerEvent } from "react";
+import { FRAME_OS } from "../../platform/platform";
+import { IosKoreanKeyboard } from "./IosKeyboard";
 
 export type KoKey = { t: "char"; v: string } | { t: "back" } | { t: "done" } | { t: "hide" };
 
@@ -15,7 +17,12 @@ const R4 = ["ㅋ", "ㅌ", "ㅊ", "ㅍ", "ㅠ", "ㅜ", "ㅡ"];
 type K = { id: string; x: number; w: number; label: string; fn?: boolean; key: KoKey | null; cls?: string };
 const row = (xs: number, pitch: number, keys: string[], cls?: string): K[] => keys.map((v, i) => ({ id: v + i, x: xs + i * pitch, w: 32, label: v, key: { t: "char", v }, cls }));
 
-export function KoreanKeyboard({ open, onKey }: { open: boolean; onKey: (k: KoKey) => void }) {
+// 아이폰 틀(🔔 기기 iPhone)이면 아이폰 한글 자판 (IosKeyboard.tsx)
+export function KoreanKeyboard(props: { open: boolean; onKey: (k: KoKey) => void }) {
+  return FRAME_OS === "ios" ? <IosKoreanKeyboard {...props} /> : <SamsungKoreanKeyboard {...props} />;
+}
+
+function SamsungKoreanKeyboard({ open, onKey }: { open: boolean; onKey: (k: KoKey) => void }) {
   const [shift, setShift] = useState(false);
   const [pop, setPop] = useState<{ id: string; label: string; x: number; w: number; y: number } | null>(null);
   const rows: { y: number; h: number; keys: K[] }[] = [

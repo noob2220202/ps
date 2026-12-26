@@ -4,7 +4,7 @@ import { api, formatAccountNumber, paths } from "../api/endpoints";
 import { useApi } from "../api/useApi";
 import type { Account, AppProfile, Bank, HomeData, Payee, Transaction, TransactionDetail, TransferRecipients, TxTag } from "../api/types";
 import { won } from "../lib/format";
-import { OS } from "../platform/platform";
+import { FRAME_OS } from "../platform/platform";
 import { THEME_CHOICE, THEME_LOCK } from "../platform/theme";
 import { isCapture, setCapture } from "../platform/capture";
 import { isElectron } from "../platform/electronBridge";
@@ -160,10 +160,10 @@ function BasicForm({ run, notify, initial, onClose }: { run: Run; notify: (text:
     <div className="tab">
       {/* APK(src/apk/): 프로필 · 로그인 · PC 녹화 도구가 없다 — 이름 · 데이터 관리만 */}
       {!APK && <CurrentProfile />}
-      {/* kakao2 · allone 은 녹화 기기(아이폰 · 라이트 모드), 토스는 갤럭시 · 다크로 고정이라 기기 · 테마 고르기 없음 */}
-      {!KAKAO2 && APP !== "toss" && !ALLONE && (
+      {/* kakao2 · allone 은 녹화 기기(아이폰 · 라이트 모드)로 고정이라 기기 고르기 없음. 토스는 틀(상태바 · 아래 바)만 고름 (FRAME_OS) */}
+      {!KAKAO2 && !ALLONE && (
         <Field label="기기">
-          <Segmented value={OS} options={[["android", "Galaxy"], ["ios", "iPhone"]]} onChange={(v) => reopen(`os=${v}`)} />
+          <Segmented value={FRAME_OS} options={[["android", "Galaxy"], ["ios", "iPhone"]]} onChange={(v) => reopen(`os=${v}`)} />
         </Field>
       )}
       {!APK && <CaptureToggle />}
