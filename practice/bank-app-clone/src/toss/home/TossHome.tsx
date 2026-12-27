@@ -10,7 +10,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { paths } from "../../api/endpoints";
 import { prefetch, useApi } from "../../api/useApi";
-import { localAsset } from "../../assets/Asset";
 import { DevPanel } from "../../dev-panel/DevPanel";
 import { currentProfileId } from "../../profile/session";
 import { tossApi, tossPaths, type TossHomeData } from "../api";
@@ -344,7 +343,7 @@ function AdCard() {
 
 // 반쪽 카드 둘 (브랜드콘 3D 그림은 녹화에서 잘라 4배 — scripts/toss-crops/home.py. 대출 비교 그림은 지어낸 SVG — icons.tsx LoanArt)
 function HalfCards() {
-  const coffee = localAsset("toss-home-half-coffee");
+  const coffee = tossAsset("toss-home-half-coffee");
   const cards: [string, string, ReactNode][] = [
     ["loan", "대출 조건\n1분 만에 비교", <LoanArt key="art" />],
     ["coffee", "토스 브랜드콘\n구매하기", coffee && <img key="art" className="toss-home-half__art toss-home-half__art--coffee" src={coffee} alt="" draggable={false} />],
