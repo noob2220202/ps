@@ -2,8 +2,8 @@
 // 옮기기(옮겼어요) 완료 '확인' 이 replace 로 엶 (REVEAL: 완료 화면이 내려가고 이 화면의 내용이 150ms 뒤 300ms 에 나타남 — nav.css).
 // ← 는 내용보다 먼저 보임 (화면 뿌리에 붙여 내용 나타남 움직임 밖에 둠). 쿠폰 받기 · ← · 갤럭시 뒤로 = 닫기, 3일 동안 안보기 = 미루고 닫기.
 // 닫기 = useAdDismiss → 이체 흐름 전 화면으로 history.go(-sendDepth), 90ms 직선으로 흐려짐 (FADE, state.tossExit)
+import { tossAsset } from "../drawn";
 import { createPortal } from "react-dom";
-import { localAsset } from "../../assets/Asset";
 import { useAdDismiss } from "../flow";
 import { TossButton } from "../ui/Button";
 import { BackIcon } from "../ui/icons";
@@ -17,7 +17,7 @@ export function AdCoupon() {
   const dismiss = useAdDismiss();
   const leave = useAdBackGuard(() => dismiss());
   const close = (snooze: boolean) => leave(() => dismiss({ snooze }));
-  const img = localAsset("toss-home-coupon");
+  const img = tossAsset("toss-home-coupon");
   return (
     <TossPage className="toss-home-adp">
       <AdBack onPress={() => close(false)} />

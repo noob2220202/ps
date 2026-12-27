@@ -5,6 +5,7 @@
 // 다른 화면에서 돌아오면 바뀐 금액만 숫자 굴림 (boot.ts useRollValue). 시작화면에서 넘어오면 300ms 교차 + 포인트 줄 펼침.
 // 데이터: GET /api/home (accounts · toss 블록). 녹화에 있던 개인 기록(본 상품 · 방문 서비스 · 광고 문구)은 지어낸 예시로 바꿈.
 // 급여 통장 예시: 소비 카드 둘째 줄 = 신용카드 카드값, 반쪽 카드 왼쪽 = 대출 비교 (SOLUTION 27장 '예시 계좌 · 상품') — 자리 · 글자 크기는 녹화 그대로
+import { tossAsset } from "../drawn";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { paths } from "../../api/endpoints";
@@ -304,7 +305,7 @@ function AccountRow({
 
 // 카드 3: 최근 본 상품 · 방문한 서비스 · 오늘의 딜 (모두 누름만)
 function RecentCard() {
-  const deal = localAsset("toss-home-deal");
+  const deal = tossAsset("toss-home-deal");
   const rows: [string, string, ReactNode][] = [
     ["최근 본 상품", "바삭 감자칩 오리지널 3봉, 오늘만 특가 모음", <SnackThumb key="t" />],
     ["방문한 서비스", "토스쇼핑", <ShopThumb key="t" />],
@@ -370,7 +371,7 @@ function LinksCard() {
   return (
     <div className="toss-home-card toss-home-list">
       {rows.map(([k, label]) => {
-        const src = localAsset(`toss-home-li-${k}`);
+        const src = tossAsset(`toss-home-li-${k}`);
         return (
           <ListRow key={k} label={label} icon={src ? <img className={`toss-home-li__ic toss-home-li__ic--${k}`} src={src} alt="" draggable={false} /> : null} />
         );

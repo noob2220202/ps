@@ -2,7 +2,6 @@ import { Route, Routes, type Location } from "react-router-dom";
 import { AdCoupon } from "./home/AdCoupon";
 import { AdPayback } from "./home/AdPayback";
 import { AllMenu } from "./home/AllMenu";
-import { TabPlaceholder } from "./home/TabPlaceholder";
 import { TossHome } from "./home/TossHome";
 import { BankScreen } from "./account/BankScreen";
 import { History } from "./account/History";
@@ -41,7 +40,8 @@ export const renderTossRoute = (location: Location) => (
   <Routes location={location}>
     <Route path="/" element={<TossHome />} />
     <Route path="/tab/all" element={<AllMenu />} />
-    <Route path="/tab/:tab" element={<TabPlaceholder />} />
+    {/* 혜택 · 쇼핑 · 증권 탭은 없음 (탭바에서 안 눌림) — 예전 주소로 오면 홈 */}
+    <Route path="/tab/:tab" element={<TossRedirect to="/" />} />
     <Route path="/ad/coupon" element={<AdCoupon />} />
     <Route path="/ad/payback" element={<AdPayback />} />
     <Route path="/bank/:accountId" element={<BankScreen />} />

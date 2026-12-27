@@ -330,12 +330,6 @@ html[data-theme="light"] .toss-home-tab--on {
 html[data-theme="light"] .toss-home-tab__l {
   color: #45505e;
 }
-html[data-theme="light"] .toss-home-ph__title {
-  color: #1a2029;
-}
-html[data-theme="light"] .toss-home-ph__msg {
-  color: #788290;
-}
 html[data-theme="light"] .toss-home-all__icons {
   color: #5d6876;
 }

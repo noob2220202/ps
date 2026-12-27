@@ -1,9 +1,10 @@
 // 통장 영역의 그림 이름 · 거래 분류 · 묶기 (화면 파일이 컴포넌트만 내보내게 따로 둠)
-import { localAsset } from "../../assets/Asset";
+import { tossAsset } from "../drawn";
 import type { TossTransaction } from "../api";
 
 // src/assets/local/toss-acct-<name>.png|jpg (scripts/toss-crops/account.py)
-export const acctImg = (name: string) => localAsset(`toss-acct-${name}`);
+// 다시 그린 그림이 있으면 SVG (../drawn.ts)
+export const acctImg = (name: string) => tossAsset(`toss-acct-${name}`);
 
 // 거래 동그라미 아이콘 종류: 이체 ₩ (남색) · 카드 캐시백 메달 · 통장 이자 영수증 · 그 밖의 가게 ··· (브랜드 로고는 쓰지 않음)
 export type AcctTxKind = "transfer" | "cashback" | "interest" | "store";

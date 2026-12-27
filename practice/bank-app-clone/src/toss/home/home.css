@@ -762,28 +762,6 @@
   color: #cdccd0;
 }
 
-/* ---------- 혜택 · 쇼핑 · 증권 자리 (plan.md §1.6) ---------- */
-.toss-home-ph__title {
-  position: absolute;
-  left: 24px;
-  top: 15.5px;
-  font-size: 22px;
-  line-height: 22px;
-  font-weight: 700;
-  color: #fafafc;
-}
-.toss-home-ph__msg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 300px;
-  text-align: center;
-  font-size: 15px;
-  line-height: 22px;
-  font-weight: 400;
-  color: #97979c;
-}
-
 /* ---------- 전체 메뉴 (지어낸 화면, assets.md §5.4) ---------- */
 .toss-home-all__icons {
   position: absolute;
