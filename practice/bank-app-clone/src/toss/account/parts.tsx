@@ -2,7 +2,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { TossPressable } from "../ui/Pressable";
 import { acctImg, type AcctTxKind } from "./data";
-import { ink } from "../theme";
+import { ink, tc } from "../theme";
 
 // 그림 하나 (없으면 같은 크기 빈 칸)
 export function AcctPic({ name, w, h = w, className, style }: { name: string; w: number; h?: number; className?: string; style?: CSSProperties }) {
@@ -40,13 +40,51 @@ export function AcctBolt({ size = 26.4, className, style }: { size?: number; cla
   );
 }
 
-// 40dp 동그라미 (그림은 43.2dp 칸에 동그라미가 가운데 — 칸을 1.6dp 씩 밖으로)
+// 거래 동그라미 ⌀40 — 녹화에서 자른 그림(toss-acct-tx-*.png, 흐리고 가장자리가 깨짐)을 SVG 로 다시 그림 (그 그림에서 잰 자리 · 색).
+// 바깥 동그라미 = 색을 반투명으로 (다크 녹화: 송금 #318bff 27% · 가게 #cfe8ff 45% · 캐시백 #ffe076 38% · 이자 #f3fdff 27%),
+// 라이트는 흰 바탕에서 보이게 옅은 색 · 회색 (TDS #e5e8eb). 송금 · 가게는 흰 동그라미 r 10.7 안에 파란 ₩ / 점 셋, 캐시백은 메달, 이자는 영수증 + ₩
+const TX_RING: Record<AcctTxKind, [string, string]> = {
+  transfer: ["rgba(49,139,255,0.27)", "rgba(49,130,246,0.16)"],
+  store: ["rgba(207,232,255,0.45)", "#e5e8eb"],
+  cashback: ["rgba(255,224,118,0.38)", "rgba(255,200,60,0.3)"],
+  interest: ["rgba(243,253,255,0.27)", "#e5e8eb"],
+};
+const WON = "M15.1 16.3 17.4 23.4 20 17.6 22.6 23.4 24.9 16.3M12.9 19.9h3M24.1 19.9h3";
 export function AcctTxIcon({ kind, size = 40, className }: { kind: AcctTxKind; size?: number; className?: string }) {
-  const k = size / 40;
   return (
-    <span className={`toss-acct-txicon${className ? ` ${className}` : ""}`} style={{ width: size, height: size }} aria-hidden>
-      <AcctPic name={`tx-${kind}`} w={43.2 * k} style={{ margin: -1.6 * k }} />
-    </span>
+    <svg className={`toss-acct-txicon${className ? ` ${className}` : ""}`} width={size} height={size} viewBox="0 0 40 40" aria-hidden>
+      <circle cx="20" cy="20" r="20" fill={tc(...TX_RING[kind])} />
+      {kind === "transfer" && (
+        <>
+          <circle cx="20" cy="20" r="10.7" fill="#ffffff" />
+          <path d={WON} fill="none" stroke="#1a7dff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+      {kind === "store" && (
+        <>
+          <circle cx="20" cy="20" r="10.7" fill="#ffffff" />
+          {[15.2, 20, 24.8].map((x) => (
+            <circle key={x} cx={x} cy="20.2" r="1.35" fill={tc("#5b6069", "#6b7684")} />
+          ))}
+        </>
+      )}
+      {kind === "cashback" && (
+        <>
+          <path d="M13.4 9.4h4.4l3.2 6.9h-4.1Z" fill="#ff6371" />
+          <path d="M26.3 9.4h-4.7l-1.6 6.9h3.8Z" fill="#f2384b" />
+          <circle cx="19.6" cy="23" r="7.6" fill="#ffcd56" />
+        </>
+      )}
+      {kind === "interest" && (
+        <>
+          <path
+            d="M12.5 10.9h15a1 1 0 0 1 1 1v18.9c-1.07 0-1.07-1.3-2.14-1.3s-1.07 1.3-2.14 1.3-1.07-1.3-2.14-1.3-1.07 1.3-2.14 1.3-1.07-1.3-2.14-1.3-1.07 1.3-2.14 1.3-1.07-1.3-2.14-1.3-1.07 1.3-2.14 1.3V11.9a1 1 0 0 1 1-1Z"
+            fill={tc("rgba(255,255,255,0.7)", "#ffffff")}
+          />
+          <path d={WON} transform="translate(1 1.4) scale(0.95)" fill="none" stroke={tc("#ffffff", "#b0b8c1")} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+    </svg>
   );
 }
 
