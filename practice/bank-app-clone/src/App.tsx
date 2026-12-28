@@ -56,6 +56,7 @@ import { launchReady } from "./kakao2/launch";
 import { renderTossRoute } from "./toss/routes";
 import { TossInset } from "./toss/Inset";
 import { TossOverlay } from "./toss/Overlay";
+import { TossLock } from "./toss/home/TossLock";
 import { TossSplash } from "./toss/home/TossSplash";
 import { renderAlloneRoute } from "./allone/routes";
 import { AlloneOverlay } from "./allone/Overlay";
@@ -70,7 +71,7 @@ import { checkAuth, useAuth } from "./auth/auth";
 import { LoginScreen } from "./auth/LoginScreen";
 import { useStatusBar } from "./hooks/useStatusBar";
 
-type Boot = "off" | "pick" | "splash" | "loading" | "ready";
+type Boot = "off" | "pick" | "splash" | "lock" | "loading" | "ready";
 
 // ScreenStack이 화면마다 "그 화면의 주소"로 이 함수를 불러서 그린다
 const renderRoute = (location: Location) => (
@@ -163,6 +164,8 @@ export default function App() {
   // onDone이 렌더마다 새 함수면 Splash의 effect가 다시 돌아서 타이머가 리셋됨 → useCallback
   const toLoading = useCallback(() => setBoot("loading"), []);
   const toReady = useCallback(() => setBoot("ready"), []);
+  // 토스: 시작화면 → 잠금 화면(아무 숫자 6개) → 홈
+  const toLock = useCallback(() => setBoot("lock"), []);
   // allone: 로그인 cut(+2033) 250ms 전에 홈을 간편비밀번호 화면 밑에 숨겨 미리 그려 둠 (AlloneSplash onPrepare) → cut 에는 보이기만.
   // cut 에 처음 그리면 배치에 40ms 남짓 걸려 막 밑의 홈이 4프레임쯤 늦게 보였음. 시작 흐름을 벗어나면(꺼짐 · 프로필 고르기) 지움
   const [aoPre, setAoPre] = useState(false);
@@ -266,14 +269,15 @@ export default function App() {
           ) : APP === "kbank" ? (
             <KbankSplash onDone={toReady} />
           ) : APP === "toss" ? (
-            // 토스: 시작화면 1.2초 → 홈 (잠금 화면 없음, plan.md §0.12). 진짜 시작화면은 home 영역 (src/toss/home/TossSplash.tsx)
-            <TossSplash onDone={toReady} />
+            // 토스: 시작화면 1.2초 → 잠금 화면 → 홈. 진짜 시작화면은 home 영역 (src/toss/home/TossSplash.tsx)
+            <TossSplash onDone={toLock} />
           ) : APP === "allone" ? (
             // NH올원뱅크: 흰 시작화면 → 스플래시 → 간편비밀번호 → 로그인 로딩 → 홈 (launch 영역, src/allone/launch/AlloneSplash.tsx)
             <AlloneSplash onDone={toReady} onPrepare={aoPrepare} />
           ) : (
             <Splash onDone={toLoading} />
           ))}
+        {auth.status === "in" && boot === "lock" && <TossLock onDone={toReady} />}
         {auth.status === "in" && boot === "loading" && <BootLoading onDone={toReady} />}
         {auth.status === "in" &&
           (boot === "ready" || (aoPre && boot === "splash")) &&

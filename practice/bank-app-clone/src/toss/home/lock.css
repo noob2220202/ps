@@ -1,0 +1,91 @@
+/* 토스 잠금 화면 (TossLock.tsx). 좌표는 384dp 폰 기준 — 위는 상태바 띠(--toss-sb) 아래부터, 숫자판은 아래(내비 띠 위)에 붙임 */
+.toss-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  /* 라이트 모드: 다크 화면의 회색 (실제 기기 사진) · 흰 글씨. 다크 모드는 더 까맣게 (아래) */
+  background: #2a2b30;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.toss-lock__back {
+  position: absolute;
+  left: 12px;
+  top: calc(var(--toss-sb, 0px) + 12px);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toss-lock__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--toss-sb, 0px) + 168px);
+  margin: 0;
+  text-align: center;
+  white-space: pre-line;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 31px;
+  letter-spacing: -0.3px;
+}
+.toss-lock__dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--toss-sb, 0px) + 264px);
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+.toss-lock__dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background-color 80ms linear;
+}
+.toss-lock__dot--on {
+  background: #fff;
+}
+.toss-lock__forgot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--toss-sb, 0px) + 312px);
+  transform: translateX(-50%);
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.toss-lock__pad {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--toss-nav, 0px) + 46px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 84px;
+}
+.toss-lock__key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 500;
+}
+.toss-lock__key--last {
+  grid-column: 2;
+}
+/* 다크 모드: 라이트보다 더 까만 바탕 (다크 홈 바탕색) */
+html[data-theme="dark"] .toss-lock {
+  background: #100f12;
+}
