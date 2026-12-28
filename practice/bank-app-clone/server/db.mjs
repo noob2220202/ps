@@ -179,7 +179,7 @@ function migrate(d) {
   if (!columns("accounts").includes("safebox")) d.exec("ALTER TABLE accounts ADD COLUMN safebox INTEGER NOT NULL DEFAULT 0");
   if (!columns("payees").includes("receive_error")) d.exec("ALTER TABLE payees ADD COLUMN receive_error INTEGER NOT NULL DEFAULT 0");
   if (!columns("payees").includes("show_recent")) d.exec("ALTER TABLE payees ADD COLUMN show_recent INTEGER NOT NULL DEFAULT 0"); // 카카오뱅크 '최근 이체'에 보일지 (🔔 받는 분)
-  if (!columns("profile").includes("suspended")) d.exec("ALTER TABLE profile ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0"); // 카카오뱅크 계좌 지급정지 (🔔 패널, 연습용)
+  if (!columns("profile").includes("suspended")) d.exec("ALTER TABLE profile ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0"); // 카카오뱅크 계좌 지급정지 · 하나은행 거래제한 (🔔 패널, 연습용)
   if (columns("profile").includes("mini_account_no")) {
     // mini 계좌 삭제: 거래·이체 기록은 ON DELETE CASCADE로 같이 지워지고, mini로 "보낸" 기록만 따로 정리
     const mini = d.prepare("SELECT mini_account_no AS no FROM profile").get();

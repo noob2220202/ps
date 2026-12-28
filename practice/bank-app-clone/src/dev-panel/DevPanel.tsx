@@ -437,7 +437,7 @@ function AccountsTab({ run }: { run: Run }) {
       {home.data.accounts.map((a) => (
         <AccountEditor key={a.id} account={a} bank={banks.data.find((b) => b.code === a.bank?.code)} run={run} />
       ))}
-      {APP === "kakao" && <SuspendToggle suspended={!!home.data.profile.suspended} run={run} />}
+      {(APP === "kakao" || APP === "hana") && <SuspendToggle suspended={!!home.data.profile.suspended} run={run} />}
       {/* 이번달 쓴 돈·캐시백은 카카오뱅크 홈에만 있음. 케이뱅크 홈 'ONE n월 쓴 돈' 도 이번달 쓴 돈 (캐시백 칸 없음).
           토스: 홈 '{M}월에 쓴 돈' = 소비 합계 + 캐시백 기회 */}
       {(APP === "kakao" || APP === "kbank" || APP === "toss") && (
@@ -624,7 +624,11 @@ function AoBlockToggle({ account, run }: { account: Account; run: Run }) {
 function SuspendToggle({ suspended, run }: { suspended: boolean; run: Run }) {
   return (
     <div className="field">
-      <span className="field__label">계좌 지급정지 (켜면 이체 마지막 '이체하기'에서 '고객센터로 문의해주세요.' 팝업 · 연습용 표시)</span>
+      <span className="field__label">
+        {APP === "hana"
+          ? "거래제한 (사고계좌 · 지급정지 — 켜면 홈 · 이체에서 '거래제한 안내' 팝업, 출금가능금액 0원)"
+          : "계좌 지급정지 (켜면 이체 마지막 '이체하기'에서 '고객센터로 문의해주세요.' 팝업 · 연습용 표시)"}
+      </span>
       <Segmented
         value={suspended ? "on" : "off"}
         options={[
@@ -633,7 +637,7 @@ function SuspendToggle({ suspended, run }: { suspended: boolean; run: Run }) {
         ]}
         onChange={(v) => {
           if ((v === "on") !== suspended)
-            run(() => api.updateProfile({ suspended: v === "on" }), v === "on" ? "지급정지를 켰어요" : "지급정지를 껐어요");
+            run(() => api.updateProfile({ suspended: v === "on" }), v === "on" ? (APP === "hana" ? "거래제한을 걸었어요" : "지급정지를 켰어요") : APP === "hana" ? "거래제한을 풀었어요" : "지급정지를 껐어요");
         }}
       />
     </div>

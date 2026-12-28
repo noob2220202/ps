@@ -1010,6 +1010,8 @@ app.post("/api/transfers", (req, res) => {
   if (to.accountId === from.id) throw bad("같은 계좌로는 보낼 수 없어요");
   // 카카오뱅크 계좌 지급정지 (🔔 패널, 연습용): 보내지 않고 403 → 화면은 '고객센터로 문의해주세요.' 팝업
   if (db().app === "kakao" && getProfile().suspended) throw new HttpError(403, "ACCOUNT_SUSPENDED", "고객센터로 문의해주세요.");
+  // 하나은행 거래제한 (사고계좌 · 지급정지, 🔔 패널 — 같은 profile.suspended 칸): 출금 막음 → 화면은 '거래제한 안내' 팝업
+  if (db().app === "hana" && getProfile().suspended) throw new HttpError(403, "ACCOUNT_SUSPENDED", "거래제한 계좌입니다.");
   // 올원 계좌별 지급정지 (🔔 패널): 이 계좌에서는 보낼 수 없음(잔액채우기의 출금계좌로도). 입금은 막지 않음 — 화면은 '안내' 팝업
   if (ALLONE && from.blocked) throw new HttpError(403, "ACCOUNT_BLOCKED", "지급정지된 계좌라 출금할 수 없어요");
   if (from.balance < amount)

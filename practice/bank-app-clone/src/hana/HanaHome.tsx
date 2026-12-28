@@ -8,6 +8,7 @@ import { DevPanel } from "../dev-panel/DevPanel";
 import { nf } from "./bank";
 import { artStyle } from "./artbox";
 import { Ic } from "./common";
+import { HanaRestrict } from "./HanaRestrict";
 import { useHanaGo } from "./loading";
 import { HANA_LIGHT, useHanaStatusBar } from "./theme";
 import "./hana-home.css";
@@ -123,6 +124,9 @@ export function HanaHome() {
   const swiped = useRef(false);
   // 기능 없는 버튼은 눌러도 아무 일 없음 (안내창 없이)
   const soon = () => {};
+  // 거래제한 (🔔 패널, 연습용): 걸려 있으면 홈에 들어올 때 '거래제한 안내' 팝업 한 번
+  const restricted = !!home.data?.profile.suspended;
+  const [restrictSeen, setRestrictSeen] = useState(false);
   const [title, sub] = [BANNERS[slide][1], BANNERS[slide][0]];
   const bg = localAsset(HANA_LIGHT ? "hana-home-bg-light" : "hana-home-bg-dark");
   const openHistory = () => account && go(`/history/${account.id}`);
@@ -166,9 +170,6 @@ export function HanaHome() {
           <button className="hana-home__acct-no" onClick={openHistory}>
             하나은행 {account?.number ?? ""} <Ic name="copy" w={17.1} h={17.1} />
           </button>
-          <span className="hana-home__limit">
-            한도계좌 <SmallChevron />
-          </span>
           <div className="hana-home__balance" onClick={openHistory}>
             {/* 잔액을 아직 못 받았으면 실제처럼 그 자리에 '금액 조회 중' (L/0241). 실패하면 그 자리에서 다시 시도 */}
             {!account ? (
@@ -373,6 +374,7 @@ export function HanaHome() {
         </button>
       )}
       <Dialog message={notice} onClose={() => setNotice(null)} />
+      <HanaRestrict open={restricted && !restrictSeen && !panelOpen} onClose={() => setRestrictSeen(true)} />
       <DevPanel open={panelOpen} onClose={() => setPanelOpen(false)} />
     </div>
   );

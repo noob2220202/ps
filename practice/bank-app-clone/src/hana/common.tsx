@@ -167,13 +167,6 @@ export function HanaSpinner({ size = 28, stroke = 3.3 }: { size?: number; stroke
   );
 }
 
-// '한도계좌' 파란 테두리 배지
-export function LimitBadge() {
-  return <span className="hana-limit">한도계좌</span>;
-}
-
-
-
 // 하나원큐 앱 아이콘 (다크 녹화 시작 장면의 런처 아이콘). 없으면 초록 둥근 사각 + "1Q"
 export function HanaAppIcon({ size = 46 }: { size?: number }) {
   const src = localAsset("hana-app-icon");

@@ -6,9 +6,10 @@ import type { Bank, HomeData, Recipient, TransferRecipients, TransferResult } fr
 import { useApi } from "../api/useApi";
 import { Dialog } from "../components/Sheet";
 import { HANA_BANKS, HANA_SECURITIES, HANA_TAX, hanaBankName, hanaNumber, nf } from "./bank";
-import { ChevronDown, ChevronRight, ClearIcon, HanaBankBadge, HanaBankLogo, HanaHeader, HanaRetry, HanaSpinner, HeaderClose, HeaderText, Ic, LimitBadge, PersonIcon, PlusIcon, SearchIcon, StarIcon } from "./common";
+import { ChevronDown, ChevronRight, ClearIcon, HanaBankBadge, HanaBankLogo, HanaHeader, HanaRetry, HanaSpinner, HeaderClose, HeaderText, Ic, PersonIcon, PlusIcon, SearchIcon, StarIcon } from "./common";
 import { useSafeBack } from "./nav";
 import { HanaKeyboard, type KbKey } from "./HanaKeyboard";
+import { HanaRestrict } from "./HanaRestrict";
 import { useHanaStatusBar } from "./theme";
 import "./hana-send.css";
 
@@ -45,6 +46,9 @@ export function HanaSend() {
   const banks = useApi<Bank[]>(paths.banks);
   const account = home.data?.accounts.find((a) => a.id === from);
   const me = home.data?.profile.userName ?? "";
+  // 거래제한 (🔔 패널, 연습용): 출금가능금액 0원 + 보내기 화면에 들어오면 '거래제한 안내' 팝업 (이체는 서버도 403)
+  const restricted = !!home.data?.profile.suspended;
+  const [restrictOpen, setRestrictOpen] = useState(true);
 
   const [stage, setStage] = useState<Stage>("who");
   const [entry, setEntry] = useState(false); // '받는 분' 계좌 입력 화면
@@ -156,6 +160,7 @@ export function HanaSend() {
             to={to}
             toLine={toLine}
             account={account}
+            restricted={restricted}
             amount={amount}
             memoTo={memoTo ?? me}
             memoMe={memoMe ?? to.holder}
@@ -224,7 +229,8 @@ export function HanaSend() {
           onDone={(state) => navigate("/send/done", { replace: true, state })}
           onError={(m) => {
             setConfirm(false);
-            setError(m);
+            if (restricted) setRestrictOpen(true);
+            else setError(m);
           }}
         />
       )}
@@ -240,6 +246,7 @@ export function HanaSend() {
         onRegister={() => {}}
       />
       <Dialog message={error} onClose={() => setError(null)} />
+      <HanaRestrict open={restricted && restrictOpen} onClose={() => setRestrictOpen(false)} />
       <Dialog message={asking ? "이체를 취소하시겠어요?" : null} cancelLabel="아니요" okLabel="예" onCancel={() => setAsking(false)} onClose={leave} />
     </div>
   );
@@ -652,6 +659,7 @@ function Amount({
   to,
   toLine,
   account,
+  restricted,
   amount,
   memoTo,
   memoMe,
@@ -672,6 +680,7 @@ function Amount({
   to: Recipient;
   toLine: string;
   account?: HomeData["accounts"][number];
+  restricted: boolean;
   amount: number;
   memoTo: string;
   memoMe: string;
@@ -701,7 +710,7 @@ function Amount({
   const [settling, setSettling] = useState(false); // 자판 '완료' 뒤 ≈1초: 자판 내려가고 '다음' 회색 + 원호
   const [stuck, setStuck] = useState(false); // 계좌번호 오류 뒤: 자판 없이 '다음' 회색 (금액을 누르면 자판이 다시)
   const [nextBusy, setNextBusy] = useState(false); // '다음' 누른 뒤 회색 한 프레임
-  const balance = account?.balance ?? 0;
+  const balance = restricted ? 0 : (account?.balance ?? 0); // 출금가능금액 (거래제한이면 0원)
   const over = amount > balance;
   const press = (k: (typeof PAD)[number]) => {
     if (k === "done") {
@@ -764,7 +773,6 @@ function Amount({
             <>
               <span className="hs-from__no">
                 하나은행 {account!.number}
-                <LimitBadge />
               </span>
               <b>{nf.format(balance)}원</b>
             </>

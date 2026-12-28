@@ -71,7 +71,8 @@ export function HanaHistory() {
               {nf.format(account.balance)}
               <span className="hh-card__won">원</span>
             </p>
-            <p className="hh-card__avail">출금가능금액 {nf.format(account.balance)}원</p>
+            {/* 거래제한(🔔 패널)이 걸려 있으면 출금가능금액 0원 — 잔액은 그대로 */}
+            <p className="hh-card__avail">출금가능금액 {nf.format(home.data?.profile.suspended ? 0 : account.balance)}원</p>
             <div className="hh-card__btns">
               <button className="hana-btn hana-btn--mint" onClick={soon}>
                 가져오기
