@@ -1,7 +1,9 @@
-// 토스 APK: 상태바 · 내비 바 띠 색을 지금 화면의 맨 위 · 맨 아래 색에 맞춘다 (apk-toss MainActivity 의 window.TossBars).
+// 토스 APK: 상태바 · 내비 바 띠 색을 지금 화면의 맨 위 · 맨 아래 색에 맞춘다 (apk-toss TossBarsPlugin).
 // 웹뷰는 기기의 상태바 · 내비 바 높이만큼 안쪽에만 그려지고(겹치지 않음), 그 띠는 네이티브가 이 색으로 칠함.
 // 화면 맨 위 / 맨 아래 한 줄의 요소를 찾아 바탕색이 있는 조상까지 올라가 읽음 (반투명은 건너뜀). 바뀔 때만 알림
-type Bars = { set(top: string, bottom: string): void };
+import { Capacitor, registerPlugin } from "@capacitor/core";
+
+const TossBars = registerPlugin<{ set(o: { top: string; bottom: string }): Promise<void> }>("TossBars");
 
 const hex = (c: string): string | null => {
   const m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
@@ -22,17 +24,20 @@ function colorAt(y: number): string | null {
 }
 
 export function startTossBars() {
-  const bars = (window as unknown as { TossBars?: Bars }).TossBars;
-  if (!bars) return;
+  if (!Capacitor.isNativePlatform()) return;
   let last = "";
+  let n = 0;
   const tick = () => {
     const top = colorAt(1);
     const bottom = colorAt(window.innerHeight - 2);
-    if (top && bottom && top + bottom !== last) {
+    // 바뀔 때 + 1초마다 한 번 더 (시스템이 바탕을 기본색으로 되돌린 경우 — SystemBars 가 테마 · 설정 바뀔 때 그럼)
+    if (top && bottom && (top + bottom !== last || ++n % 5 === 0)) {
       last = top + bottom;
-      bars.set(top, bottom);
+      TossBars.set({ top, bottom }).catch(() => {
+        last = ""; // 다음 번에 다시
+      });
     }
   };
   tick();
-  window.setInterval(tick, 250);
+  window.setInterval(tick, 200);
 }

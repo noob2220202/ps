@@ -26,7 +26,12 @@ const apkAliases = [
 const APK_MODES: Record<string, string> = { 'allone-apk': 'allone', 'toss-apk': 'toss' }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // 토스 APK: viewport-fit=cover 를 뺌 → Capacitor SystemBars 가 웹뷰 버전과 상관없이 늘 웹뷰를 상태바 · 내비 바 안쪽에만 둠
+    // (cover 면 새 웹뷰에선 바 밑까지 그려 띠 색을 못 맞춤). 띠 색은 src/apk/tossBars.ts
+    mode === 'toss-apk' && { name: 'toss-apk-viewport', transformIndexHtml: (html: string) => html.replace(', viewport-fit=cover', '') },
+  ],
   ...(APK_MODES[mode] && {
     resolve: { alias: apkAliases },
     // 서버 코드의 process.env.X 는 빌드가 {}.X 로 바꿔 버린다 → 쓰는 값은 여기서 직접 정함. GET 지연(API_DELAY_MS)은 0: 요청 처리가 동기여야 해서 (같은 지연은 src/apk/local.ts 가 fetch 쪽에서 준다)
