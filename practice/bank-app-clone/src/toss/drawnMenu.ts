@@ -79,9 +79,6 @@ const gauge = (inner: string) =>
   `<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2f8cff"/><stop offset="1" stop-color="#9b5cf0"/></linearGradient></defs>` +
   line("M30 92A36 36 0 1 1 98 92", "url(#g)", 9) +
   inner;
-// 얼굴
-const face = (skin: string, hair: string, hairD: string, mouth = "#d9534f") =>
-  circ(64, 66, 34, skin) + `<path d="${hairD}" fill="${hair}"/>` + circ(52, 66, 4, "#2b2320") + circ(76, 66, 4, "#2b2320") + `<path d="M54 78a10 8 0 0 0 20 0Z" fill="${mouth}"/>`;
 // 계산기
 const calc = (fill: string, keys: string, eq = keys) => {
   let s = rr(34, 22, 60, 82, 9, fill) + rr(42, 30, 44, 18, 3, "rgba(0,0,0,0.25)");
@@ -107,7 +104,13 @@ const scallop = (cx: number, cy: number, r: number, fill: string, n = 12) => {
   return `<polygon points="${pts.join(" ")}" fill="${fill}" stroke="${fill}" stroke-width="5" stroke-linejoin="round"/>`;
 };
 const check = (d: string, sw = 8) => line(d, W, sw);
-const smile = (cx: number, cy: number) => circ(cx - 9, cy - 4, 3.5, "#3a2a12") + circ(cx + 9, cy - 4, 3.5, "#3a2a12") + `<path d="M${cx - 9} ${cy + 5}a9 8 0 0 0 18 0Z" fill="#e2542f"/>`;
+
+// 굴비 (적금 메뉴 · 통장 타일 같은 그림)
+export const FISH = () =>
+    `<path d="M10 46c8-6 18-2 22 8 4-10 14-14 22-8l2 52c-8 6-18 2-22-8-4 10-14 14-22 8 6-10 6-22 0-30-6-8-6-16-2-22Z" fill="#f0bd5c"/>` +
+    `<path d="M32 66c4-30 26-48 52-50l8-6 6 10c12 6 20 18 22 32-8-4-16-2-20 6l10 10c-4 22-24 38-50 38-18 0-28-14-28-40Z" fill="#f4c565"/>` +
+    `<path d="M100 38c8 2 14 8 18 16-8 2-14 6-18 12-6-4-8-10-6-16 0-6 2-10 6-12Z" fill="#1a191d"/>` +
+    `<path d="M56 50c6 10 6 28 0 40M72 44c7 12 7 34 0 48" fill="none" stroke="#e3a947" stroke-width="3" opacity="0.7"/>`;
 
 export const MENU_ICONS: Record<string, () => string> = {
   "check-biz": () => card("#77797e"),
@@ -144,13 +147,19 @@ export const MENU_ICONS: Record<string, () => string> = {
   "refi-biz": () => `<g opacity="0.55">${shop("#7b8088", "#9aa0a8", 12)}</g>` + shop(TD, T, -6),
   "refi-credit": () => `<g opacity="0.5">${bag(BD, 14)}</g>` + bag(B, -6) + won(58, 76, 28),
   "refi-jeonse": () => `<g opacity="0.5">${building(GD, 50, 50)}</g>` + building(G, 28, 52),
-  "saving-31day": () => circ(64, 66, 34, "#d4a46c") + `<path d="M30 60c0-20 15-32 34-32s34 12 34 32c-6-8-12-10-18-6-5-6-11-8-16-4-5-4-11-2-16 4-6-4-12-2-18 6Z" fill="#b07e43"/>` + circ(52, 70, 4, "#3a2a12") + circ(76, 70, 4, "#3a2a12") + `<ellipse cx="64" cy="84" rx="12" ry="8" fill="#e9c08e"/>`,
-  "saving-baby": () => `<ellipse cx="64" cy="66" rx="34" ry="40" fill="#f6a2a9"/>` + circ(64, 72, 24, "#fde3d6") + circ(55, 68, 3.5, "#2b2320") + circ(73, 68, 3.5, "#2b2320") + circ(64, 80, 5, "#e2542f"),
+  "saving-31day": () =>
+    `<path d="M24 44c0-10 8-16 16-14 4-8 12-10 18-4 4-6 12-6 16 0 6-6 14-4 18 4 8-2 14 4 12 14l2 40c0 20-18 34-42 34S22 104 22 84Z" fill="#e3b45c"/>` +
+    `<path d="M22 76c8 6 16 6 22 0 6 6 14 8 20 2 6 6 14 4 20-2 6 6 14 6 22 0v10c0 20-18 32-42 32S22 106 22 86Z" fill="#b98542"/>` +
+    circ(50, 64, 5.5, "#2b1a12") + circ(78, 64, 5.5, "#2b1a12"),
+  "saving-baby": () =>
+    `<ellipse cx="65" cy="64" rx="43" ry="50" fill="#ef7f8c"/>` + `<ellipse cx="65" cy="54" rx="31" ry="28" fill="#fcdcc8"/>` +
+    circ(54, 52, 3.5, "#2b2320") + circ(76, 52, 3.5, "#2b2320") + `<ellipse cx="65" cy="66" rx="6" ry="7" fill="#e0443f"/>`,
   "saving-free": () => calendar("#e6edf8", won(64, 72, 34, B), B),
-  "saving-gulbi": () =>
-    `<path d="M24 44l20 22-20 22 5-22Z" fill="${YD}"/><path d="M40 66c7-17 23-28 41-28 15 0 25 10 26 24-2 15-14 27-31 27-17 0-30-9-36-23Z" fill="${Y}"/><path d="M58 41l9-10 9 8ZM60 88l8 10 8-9Z" fill="${YD}"/><path d="M86 42c9 2 16 9 20 17-7 3-15 1-22-3Z" fill="#1d1c20"/>` +
-    circ(91, 52, 2.6, W),
-  "saving-kid": () => face("#ffcf5a", "#f08a24", "M30 62c0-22 15-34 34-34s34 12 34 34c-10-10-22-14-34-14s-24 4-34 14Z"),
+  "saving-gulbi": FISH,
+  "saving-kid": () =>
+    circ(20, 70, 11, "#f2b744") + circ(108, 70, 11, "#f2b744") + `<ellipse cx="64" cy="68" rx="44" ry="42" fill="#f7c552"/>` +
+    `<path d="M22 58c0-26 18-44 42-44s42 18 42 44c-6-8-12-12-18-12H40c-6 0-12 4-18 12Z" fill="#f2801f"/>` +
+    circ(48, 62, 6, "#2a1a0e") + circ(80, 62, 6, "#2a1a0e") + `<path d="M40 78h48c0 15-11 24-24 24S40 93 40 78Z" fill="#ef6a1a"/>`,
   "svc-100m-calc": () => rr(32, 26, 64, 76, 10, "#5f646c") + line("M46 46h12M52 40v12M70 46h12M46 72l10 10M56 72 46 82", W, 4.5) + rr(68, 70, 16, 4.5, 2, "#3ecf8e") + rr(68, 79, 16, 4.5, 2, "#3ecf8e"),
   "svc-autotransfer-import": () => rr(22, 40, 58, 46, 6, B) + `<path d="M80 52h16l10 14v20H80Z" fill="#d4d8de"/>` + rr(22, 74, 84, 14, 4, "#e6e9ee") + circ(42, 90, 8, "#4a4d52") + circ(90, 90, 8, "#4a4d52"),
   "svc-autotransfer": () => doc("#e3e5e9") + rr(64, 68, 34, 34, 7, B) + won(81, 85, 22),
@@ -163,7 +172,9 @@ export const MENU_ICONS: Record<string, () => string> = {
   "svc-jeonse-guard": () => `<path d="M28 60 64 30l36 30v40H28Z" fill="${BL}"/>` + `<path d="M84 64l18 6v12c0 10-8 18-18 22-10-4-18-12-18-22V70Z" fill="${B}"/>` + line("M77 84l6 6 10-11", W, 4.5),
   "svc-kid-allowance": () => scallop(64, 64, 38, "#f9a825") + check("M48 64l11 11 21-21"),
   "svc-labor-contract": () => rr(34, 22, 60, 82, 8, Y) + line("M46 40h36M46 52h28", "#fff6d8", 5) + line("M46 84c6-10 10-10 12-2s6 6 10-2 8-4 12 2", "#7a4b10", 4),
-  "svc-miracle-morning": () => scallop(64, 64, 40, "#ffe066") + circ(64, 64, 28, "#ffd23f") + smile(64, 66),
+  "svc-miracle-morning": () =>
+    scallop(64, 64, 51, "#f8d864", 13) + circ(64, 64, 37, "#f6c336") + circ(52, 58, 5.5, "#2b1a0a") + circ(76, 58, 5.5, "#2b1a0a") +
+    `<path d="M46 72h36c0 11-8 18-18 18s-18-7-18-18Z" fill="#f2761e"/>`,
   "svc-moim-settle": () => `<text x="30" y="68" font-family="Arial, sans-serif" font-weight="700" font-size="40" fill="${B}">1</text>` + line("M82 34 46 96", B, 8) + `<text x="64" y="104" font-family="Arial, sans-serif" font-weight="700" font-size="40" fill="${B}">N</text>`,
   "svc-shared-calendar": () => calendar("#e6edf8", rr(42, 58, 18, 12, 3, B) + rr(64, 58, 22, 12, 3, BL) + rr(42, 74, 22, 12, 3, BL) + rr(68, 74, 18, 12, 3, B), "#c9d6ec"),
   "svc-spare-change": () => bag(G) + circ(62, 76, 10, "none", `stroke="${W}" stroke-width="6"`) + line("M70 84l8 8", W, 6),
@@ -173,13 +184,86 @@ export const MENU_ICONS: Record<string, () => string> = {
     line("M64 70v26a7 7 0 0 1-14 0", GR, 5),
   "tongjang-biz-safe": () => `<path d="M28 56a14 14 0 0 1 14-14h44a14 14 0 0 1 14 14v8H28Z" fill="#7fb0f0"/>` + rr(28, 60, 72, 40, 6, BL) + circ(64, 76, 5, "#2b5aa8") + `<path d="M61 78h6l2 10h-10Z" fill="#2b5aa8"/>`,
   "tongjang-biz": () => shop(B, BL),
-  "tongjang-game-piggy": () => star(64, 66, 38, Y, 0.5) + smile(64, 68),
-  "tongjang-interest-piggy": () => face("#f8d6bc", "#4a4544", "M30 64c0-22 15-36 34-36s34 14 34 36c-8-12-20-16-34-16s-26 4-34 16Z"),
+  "tongjang-game-piggy": () =>
+    star(64, 68, 50, "#f6b928", 0.55) + `<path d="M50 60h8" stroke="#6a3d0e" stroke-width="5" stroke-linecap="round"/>` + circ(76, 60, 4.5, "#3a2208") +
+    `<path d="M48 74h32c0 11-7 18-16 18s-16-7-16-18Z" fill="#d9761a"/>`,
+  "tongjang-interest-piggy": () =>
+    circ(24, 72, 10, "#f2c3a3") + circ(104, 72, 10, "#f2c3a3") + `<ellipse cx="64" cy="70" rx="40" ry="38" fill="#f8d0b2"/>` +
+    `<path d="M26 64c0-24 16-42 38-42s38 18 38 42c-4-8-10-12-16-12H42c-6 0-12 4-16 12Z" fill="#4c4b50"/>` +
+    circ(50, 66, 5.5, "#2b1a12") + circ(78, 66, 5.5, "#2b1a12") + `<path d="M46 80h36c0 12-8 19-18 19s-18-7-18-19Z" fill="#9c4f24"/>`,
   "tongjang-kid": () => rr(26, 34, 76, 60, 8, Y) + `<path d="M34 34h60a8 8 0 0 1 8 8v8H26v-8a8 8 0 0 1 8-8Z" fill="${YD}"/>` + rr(26, 86, 76, 8, 4, "#fff1c4"),
   "tongjang-livelihood": () => `<path d="M64 24l34 12v26c0 22-14 36-34 44-20-8-34-22-34-44V36Z" fill="${tc("#a9b4c8", "#9aa8c0")}"/>` + won(64, 62, 34),
   "tongjang-moim-safe": () => line("M48 56V44a16 16 0 0 1 32 0v12", "#8f949b", 7) + rr(32, 54, 64, 50, 9, tc("#c9ccd1", "#b9bdc4")) + circ(64, 74, 6, "#4a4d52") + `<path d="M60 76h8l2 14H58Z" fill="#4a4d52"/>`,
   "tongjang-moim": () => circ(46, 50, 13, "#59cc93") + `<path d="M22 96c0-16 10-26 24-26s24 10 24 26Z" fill="#59cc93"/>` + circ(80, 50, 13, B) + `<path d="M56 96c0-16 10-26 24-26s24 10 24 26Z" fill="${B}"/>`,
   "tongjang-nanum": () => coins(3, "#3d84f4", BD, 28, 72, 38, 16),
-  "tongjang-tossbank": () =>
-    `<path d="M66 26 54 100C34 92 22 78 22 62c0-18 18-32 44-36Z" fill="#2f8cff"/><path d="M62 102 74 40c18 6 32 18 32 34 0 16-18 26-44 28Z" fill="#1062f0"/>`,
+};
+
+// 원래 그림과 같은 자리 · 크기로: 원래 PNG 의 그림 상자(불투명 > 90)에 맞춰 [배율, x, y] (그린 그림 상자 → 원래 상자, 가로세로 비 유지)
+export const MENU_FIT: Record<string, [number, number, number]> = {
+  "check-biz": [1.090, -6.7, -5.2],
+  "check-kid": [1.111, -17.1, -5.5],
+  "check-kpass": [1.079, -7.9, -9.2],
+  "check-moim": [1.032, -3.3, -2.3],
+  "check-tossbank": [1.145, -12.3, -9.5],
+  "creditcard-day": [1.073, -4.4, -5.1],
+  "deposit-pick-date": [1.060, -1.8, 1.1],
+  "deposit-prepaid-interest": [1.019, 1.3, 4.0],
+  "easy-home-T": [0.963, 5.6, -0.6],
+  "feedback-mailbox": [1.072, -5.6, -1.4],
+  "fx-account": [0.947, -0.9, -9.2],
+  "fx-piggy": [0.993, -1.5, -8.8],
+  "fx-remit": [1.082, -6.7, -3.0],
+  "invest-fund": [0.994, 6.2, -4.8],
+  "invest-mmf": [0.937, 2.5, -2.1],
+  "loan-biz": [1.086, -4.9, -8.5],
+  "loan-biz-overdraft": [0.962, -1.7, -3.4],
+  "loan-credit": [1.111, -3.6, -4.9],
+  "loan-jeonse": [1.250, -20.5, -18.0],
+  "loan-limit": [1.104, -6.4, -16.9],
+  "loan-more71": [1.092, -3.9, -11.6],
+  "loan-mortgage": [1.204, -9.6, -12.8],
+  "loan-overdraft": [0.986, -3.3, -3.6],
+  "loan-pro-biz": [1.086, -8.0, -5.1],
+  "loan-sunshine": [0.965, 1.2, -4.5],
+  "partner-bond": [1.053, -4.4, -4.4],
+  "partner-gold": [1.229, -14.9, -9.9],
+  "partner-ipo": [1.030, -0.5, -0.2],
+  "partner-securities": [1.117, -4.8, -12.2],
+  "pension-check": [1.096, -10.2, -6.8],
+  "pension-products": [1.146, -7.1, -11.8],
+  "refi-biz": [0.900, -2.6, 8.4],
+  "refi-credit": [0.900, -4.2, 6.4],
+  "refi-jeonse": [0.986, 0.9, -0.4],
+  "saving-31day": [1, 0, 0],
+  "saving-baby": [1, 0, 0],
+  "saving-free": [1.034, 2.6, 0.2],
+  "saving-gulbi": [1, 0, 0],
+  "saving-kid": [1, 0, 0],
+  "svc-100m-calc": [0.931, 3.9, 6.0],
+  "svc-autotransfer": [1.125, -11.2, -8.2],
+  "svc-autotransfer-import": [1.024, 1.0, -4.1],
+  "svc-biz-rank": [1.116, -8.2, -1.2],
+  "svc-fx-avg-calc": [1.085, -5.0, -10.4],
+  "svc-fx-regular": [1.139, -4.9, -6.1],
+  "svc-house-cost-calc": [1.000, -10.8, -3.5],
+  "svc-interest-dollar": [1.092, -6.6, -2.9],
+  "svc-interest-now": [1.106, -9.9, -5.9],
+  "svc-jeonse-guard": [1.107, -4.4, -10.2],
+  "svc-kid-allowance": [1.006, 1.9, 0.1],
+  "svc-labor-contract": [1.091, -9.1, -4.5],
+  "svc-miracle-morning": [1, 0, 0],
+  "svc-moim-settle": [1.068, 0.9, -6.0],
+  "svc-shared-calendar": [1.020, 1.0, 4.5],
+  "svc-spare-change": [1.132, -5.7, -5.6],
+  "svc-tax": [1.096, -4.4, -8.3],
+  "svc-yellow-umbrella": [0.988, 4.8, -6.4],
+  "tongjang-biz": [1.072, -4.5, -10.1],
+  "tongjang-biz-safe": [1.267, -15.6, -24.7],
+  "tongjang-game-piggy": [1, 0, 0],
+  "tongjang-interest-piggy": [1, 0, 0],
+  "tongjang-kid": [1.151, -9.4, -11.7],
+  "tongjang-livelihood": [1.083, -4.4, -5.8],
+  "tongjang-moim": [1.161, -8.4, -8.0],
+  "tongjang-moim-safe": [0.900, 5.8, 12.2],
+  "tongjang-nanum": [0.978, 4.9, -1.9],
 };

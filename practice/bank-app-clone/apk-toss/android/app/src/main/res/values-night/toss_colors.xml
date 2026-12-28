@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 토스 다크 바탕 (src/auth/LoginScreen.tsx 의 상태바 색과 같음) -->
+    <color name="toss_bg">#171619</color>
+</resources>

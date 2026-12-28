@@ -8,13 +8,14 @@ import sqlWasmUrl from "sql.js/dist/sql-wasm-browser.wasm?url";
 import { installNodeGlobals } from "./globals";
 import { configureSqlite, type DatabaseSync } from "./shim/node-sqlite";
 import { dispatch, getApp } from "./shim/express.js";
-import { setAlloneStatement } from "../../server/allone-seed.mjs";
 import { APK_PROFILE_ID } from "../profile/session"; // 프로필 하나 (server/db.mjs isProfileId 모양: p + 16진수 8자리)
 
-const DB_PATH = `/allone/profiles/${APK_PROFILE_ID}.db`;
+// 앱마다 따로 (allone · toss). IndexedDB 이름도 앱별이라 두 APK 데이터가 섞이지 않는다
+const APP = import.meta.env.VITE_APP ?? "allone";
+const DB_PATH = `/${APP}/profiles/${APK_PROFILE_ID}.db`;
 const GET_DELAY_MS = 250;
 
-const IDB_NAME = "allone-apk";
+const IDB_NAME = `${APP}-apk`;
 const IDB_STORE = "local-db";
 const IDB_KEY = "profile.db";
 
@@ -61,7 +62,7 @@ async function start(): Promise<Runtime> {
     idb = await idbOpen();
     saved = (await idbGet(idb))?.bytes;
   } catch (err) {
-    console.error("[allone-local] IndexedDB 를 쓸 수 없어 저장 없이 돈다", err);
+    console.error("[apk-local] IndexedDB 를 쓸 수 없어 저장 없이 돈다", err);
   }
   configureSqlite(SQL, new Map(saved?.length ? [[DB_PATH, saved]] : []));
 
@@ -74,11 +75,12 @@ async function start(): Promise<Runtime> {
   // 로그인 · 프로필 고르기 대신: 프로필 표(프로필 목록)에 한 줄 — 서버의 X-Profile 검사가 이 줄을 찾는다
   dbMod.registry
     .prepare("INSERT OR IGNORE INTO profiles (id, name, avatar, color, owner_id, created_at) VALUES (?, ?, ?, ?, ?, datetime('now', 'localtime'))")
-    .run(APK_PROFILE_ID, "올원뱅크", dbMod.AVATARS[0], dbMod.COLORS[0], "ulocal001");
+    .run(APK_PROFILE_ID, APP === "toss" ? "토스" : "올원뱅크", dbMod.AVATARS[0], dbMod.COLORS[0], "ulocal001");
   const db = dbMod.profileDb(APK_PROFILE_ID) as unknown as DatabaseSync;
   let seeded = false;
   // 은행 거래내역 기본 데이터 (server/allone-statement.json, 비공개 · 없으면 예시 그대로)
-  setAlloneStatement(Object.values(import.meta.glob("../../server/allone-statement.json", { eager: true, import: "default" }))[0] ?? null);
+  // 올원 APK 에서만 (다른 앱 APK 에 이 파일이 들어가지 않게 따로 모듈 · 조건부 import)
+  if (import.meta.env.VITE_APP === "allone") await (await import("./alloneStatement")).loadAlloneStatement();
   if (!db.prepare("SELECT 1 FROM profile").get()) {
     // 처음 켠 앱: 예시 데이터. 바꾸는 건 🔔 관리 패널. 빈 APK(VITE_APK_EMPTY=1, apk-allone/build-apk.sh 의 ALLONE_APK_EMPTY=1)는 통장 0원 · 거래내역 없음으로 시작
     dbMod.SEEDS[dbMod.APP][import.meta.env.VITE_APK_EMPTY === "1" ? "empty" : "example"](db, "홍길동");
@@ -114,7 +116,7 @@ async function start(): Promise<Runtime> {
       });
     return chain;
   };
-  if (seeded) await persist().catch((err: unknown) => console.error("[allone-local] 처음 저장 실패 — 저장 없이 시작한다", err));
+  if (seeded) await persist().catch((err: unknown) => console.error("[apk-local] 처음 저장 실패 — 저장 없이 시작한다", err));
   try {
     void navigator.storage?.persist?.();
   } catch {
@@ -151,7 +153,7 @@ function installFetch(rt: Runtime) {
       try {
         await rt.persist();
       } catch (err) {
-        console.error("[allone-local] 저장 실패 — 이 요청의 변경을 되돌렸다", err);
+        console.error("[apk-local] 저장 실패 — 이 요청의 변경을 되돌렸다", err);
         return new Response(JSON.stringify(STORAGE_FAILED), { status: 507, headers: { "Content-Type": "application/json; charset=utf-8" } });
       }
     }

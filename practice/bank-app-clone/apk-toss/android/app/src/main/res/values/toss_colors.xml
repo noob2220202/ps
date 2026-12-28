@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 토스 라이트 바탕 (상태바 · 내비 바 띠 · 시작 화면) -->
+    <color name="toss_bg">#FFFFFF</color>
+</resources>

@@ -18,6 +18,8 @@ document.documentElement.dataset.app = APP;
 
 // APK: 서버 코드를 웹뷰 안에서 먼저 띄운다 (src/apk/local.ts) — 이 뒤부터 /api 요청이 폰 안에서 처리됨
 if (APK) await (await import("./apk/local")).startLocalBackend();
+// 토스 APK: 시스템 바 띠 색을 화면 위 · 아래 색에 맞춤 (src/apk/tossBars.ts)
+if (APK && APP === "toss") (await import("./apk/tossBars")).startTossBars();
 
 const profile = currentProfileId();
 if (profile && !APK) {

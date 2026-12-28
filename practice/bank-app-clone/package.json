@@ -32,7 +32,9 @@
     "electron": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win portable",
     "build:allone-apk": "vite build --mode allone-apk",
-    "apk:allone": "bash apk-allone/build-apk.sh"
+    "apk:allone": "bash apk-allone/build-apk.sh",
+    "build:toss-apk": "vite build --mode toss-apk",
+    "apk:toss": "bash apk-toss/build-apk.sh"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",

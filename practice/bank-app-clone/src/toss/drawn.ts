@@ -3,7 +3,7 @@
 // (다크: 흰색 9% — 원래 그림의 반투명 바탕, 라이트: #f2f4f6)
 import { localAsset } from "../assets/Asset";
 import { tc } from "./theme";
-import { MENU_ICONS } from "./drawnMenu";
+import { FISH, MENU_FIT, MENU_ICONS } from "./drawnMenu";
 
 const svg = (w: number, h: number, body: string) =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
@@ -57,10 +57,7 @@ const DRAWN: Record<string, () => string> = {
     tile(
       `<rect x="30" y="38" width="66" height="50" rx="7" fill="#c97ce8"/><path d="M37 38h52a7 7 0 0 1 7 7v5H30v-5a7 7 0 0 1 7-7Z" fill="#a95bd6"/><circle cx="84" cy="84" r="15" fill="#9440c6" stroke="${tc("#232226", "#f2f4f6")}" stroke-width="2"/><path d="M89 78.5c-1.2-1.6-3-2.3-5-2.3-2.8 0-4.8 1.5-4.8 3.7 0 4.9 10.2 2.6 10.2 7.9 0 2.3-2.1 3.9-5.1 3.9-2.2 0-4.2-.9-5.4-2.6M84 73.5v3M84 91v3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`,
     ),
-  "toss-acct-tile-gulbi": () =>
-    tile(
-      `<path d="M28 47l17 19-17 19 4-19Z" fill="#e9a72e"/><path d="M42 66c6-15 20-25 36-25 13 0 22 9 23 21-2 13-12 24-27 24-15 0-27-8-32-20Z" fill="#f3bb3e"/><path d="M58 44l8-9 8 7ZM60 85l7 9 7-8Z" fill="#e9a72e"/><path d="M84 47c8 2 14 8 17 15-6 2-13 1-19-3Z" fill="#1d1c20"/><circle cx="88" cy="56" r="2.2" fill="#fff"/>`,
-    ),
+  "toss-acct-tile-gulbi": () => tile(`<g transform="matrix(0.66 0 0 0.66 22 22)">${FISH()}</g>`),
   // 캐시백 타일 (40dp, 둥근 네모 + 도는 화살표 안 ₩)
   "toss-acct-cashback": () => {
     const c = "#3d86f5";
@@ -157,10 +154,17 @@ const DRAWN: Record<string, () => string> = {
 };
 
 // 통장 화면 작은 아이콘 67개 (drawnMenu.ts)
-for (const [k, body] of Object.entries(MENU_ICONS)) DRAWN[`toss-acct-m-${k}`] = () => svg(128, 128, body());
+for (const [k, body] of Object.entries(MENU_ICONS)) {
+  const f = MENU_FIT[k];
+  DRAWN[`toss-acct-m-${k}`] = () => svg(128, 128, f ? `<g transform="matrix(${f[0]} 0 0 ${f[0]} ${f[1]} ${f[2]})">${body()}</g>` : body());
+}
+
+// 토스뱅크 통장 아이콘 = 토스 로고 (다듬은 toss-symbol.png 그대로 — 그린 것보다 원래 모양)
+const ALIAS: Record<string, string> = { "toss-acct-m-tongjang-tossbank": "toss-symbol-square" };
 
 const cache = new Map<string, string>();
 export function tossAsset(name: string): string | undefined {
+  if (ALIAS[name]) return localAsset(ALIAS[name]);
   const d = DRAWN[name];
   if (!d) return localAsset(name);
   let u = cache.get(name);
