@@ -224,6 +224,7 @@ function aoTxDetail(t, sent) {
   return { accountId: t.account_id, payee: p ? { id: String(p.id), favorite: !!p.favorite } : null };
 }
 // '최근' 목록에서 삭제하기로 숨긴 계좌: 숨긴 시각 뒤에 보낸 이체가 있어야 다시 보임
+const RECENT_HIDE = ALLONE || APP === "hana"; // '최근' 삭제가 있는 앱
 const AO_RECENT_VISIBLE =
   " HAVING MAX(t.at) > COALESCE((SELECT h.hidden_at FROM recent_hidden h WHERE h.bank_code = t.bank_code AND h.number = t.number), '')";
 
@@ -925,7 +926,7 @@ app.get("/api/transfer/recipients", (req, res) => {
       `SELECT t.bank_code, t.number, t.holder, MAX(t.at) AS last_at, p.id AS payee_id, p.favorite, p.receive_error${ALLONE ? ", p.holder AS payee_holder" : ""}
          FROM transfers t LEFT JOIN payees p ON p.bank_code = t.bank_code AND p.number = t.number
         WHERE ${SENT("t")}
-        GROUP BY t.bank_code, t.number${ALLONE ? AO_RECENT_VISIBLE : ""} ORDER BY last_at DESC LIMIT 20`,
+        GROUP BY t.bank_code, t.number${RECENT_HIDE ? AO_RECENT_VISIBLE : ""} ORDER BY last_at DESC LIMIT 20`,
     )
     .all()
     // 내 계좌로 보낸 것은 뺌. 토스는 '최근 보낸 계좌'에 내 계좌도 섞여 나옴 ('내 주거래하나 통장') — 보내는 계좌 자신만 뺌
@@ -947,8 +948,8 @@ app.get("/api/transfer/recipients", (req, res) => {
   res.json({ mine, recent, favorites, ...(db().app === "nh" && { dailyRemaining: NH_DAILY_LIMIT - sentToday(from) }) });
 });
 
-// 올원 '최근' 삭제하기: 그 계좌를 지금 시각까지 숨김 (204). 다른 앱엔 없는 API (아래 404)
-if (ALLONE)
+// 올원 · 하나 '최근' 삭제하기: 그 계좌를 지금 시각까지 숨김 (204). 다른 앱엔 없는 API (아래 404)
+if (RECENT_HIDE)
   app.delete("/api/transfer/recent", (req, res) => {
     const bank = bankByCode(req.query.bank);
     if (!bank) throw bad("은행을 골라 주세요", { bank: "은행을 골라 주세요" });

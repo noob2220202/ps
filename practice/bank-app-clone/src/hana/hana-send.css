@@ -1139,3 +1139,16 @@ html[data-theme="dark"] .hs-confirm__add {
   align-items: center;
   justify-content: center;
 }
+/* '최근' 삭제 편집: ☆ 자리의 빨간 '삭제' 알약 */
+.hs-rm {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #f04452;
+  border-radius: 15px;
+  background: none;
+  color: #f04452;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ApiError } from "../api/client";
+import { ApiError, http } from "../api/client";
 import { api, paths } from "../api/endpoints";
 import type { Bank, HomeData, Recipient, TransferRecipients, TransferResult } from "../api/types";
 import { useApi } from "../api/useApi";
@@ -148,7 +148,11 @@ export function HanaSend() {
           data={data.data}
           failed={data.status === "error"}
           onRetry={data.retry}
-          onDelete={() => {}}
+          onRemove={(r) =>
+            http
+              .delete(`/api/transfer/recent?bank=${encodeURIComponent(r.bank.code)}&number=${encodeURIComponent(r.number.replace(/\D/g, ""))}`)
+              .catch((e) => setError(e instanceof ApiError ? e.message : "연결에 실패했어요"))
+          }
           onBack={safeBack}
           onDirect={() => setEntry(true)}
           onPick={(r) => (r.accountId === from ? setError("출금계좌와 같은 계좌로는 보낼 수 없어요.") : pick(r))}
@@ -259,7 +263,7 @@ function Who({
   data,
   failed,
   onRetry,
-  onDelete,
+  onRemove,
   onBack,
   onDirect,
   onPick,
@@ -268,13 +272,17 @@ function Who({
   data?: TransferRecipients;
   failed: boolean;
   onRetry: () => void;
-  onDelete: () => void;
+  onRemove: (r: Recipient) => Promise<unknown>; // '최근'에서 지움 (그 뒤에 새로 보내면 다시 나옴)
   onBack: () => void;
   onDirect: () => void;
   onPick: (r: Recipient) => void;
   onStar: (r: Recipient) => void;
 }) {
   const [tab, setTab] = useState<Tab>("recent");
+  // '삭제'를 누르면 최근 목록 편집: 줄마다 ☆ 자리에 빨간 '삭제', 위 버튼은 '완료'. 지운 줄은 바로 사라짐 (서버도 숨김)
+  const [editing, setEditing] = useState(false);
+  const [gone, setGone] = useState<string[]>([]);
+  const keyOf = (r: Recipient) => `${r.bank.code}-${r.number}`;
   const rows: (Recipient & { lastAt?: string })[] | undefined =
     tab === "recent"
       ? data?.recent
@@ -301,7 +309,14 @@ function Who({
               ["fav", "자주"],
             ] as const
           ).map(([k, label]) => (
-            <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
+            <button
+              key={k}
+              className={tab === k ? "on" : ""}
+              onClick={() => {
+                setTab(k);
+                setEditing(false);
+              }}
+            >
               {label}
             </button>
           ))}
@@ -310,8 +325,8 @@ function Who({
           </span>
         </div>
         {tab === "recent" && (
-          <button className="hs-del" onClick={onDelete}>
-            삭제
+          <button className="hs-del" onClick={() => setEditing(!editing)}>
+            {editing ? "완료" : "삭제"}
           </button>
         )}
         <ul className="hs-list">
@@ -327,8 +342,10 @@ function Who({
                   <span className="hana-skel hs-skel-b" />
                 </li>
               ))
-            : rows.map((r) => (
-                <li key={`${r.bank.code}-${r.number}`} className="hs-row" onClick={() => onPick(r)}>
+            : rows
+                .filter((r) => tab !== "recent" || !gone.includes(keyOf(r)))
+                .map((r) => (
+                <li key={keyOf(r)} className="hs-row" onClick={editing && tab === "recent" ? undefined : () => onPick(r)}>
                   <HanaBankBadge bank={r.bank} size={40} />
                   <div className="hs-row__text">
                     <p>
@@ -339,7 +356,18 @@ function Who({
                       {hanaBankName(r.bank, r.number)} {hanaNumber(r.bank, r.number)}
                     </p>
                   </div>
-                  {tab !== "mine" && (
+                  {editing && tab === "recent" ? (
+                    <button
+                      className="hs-rm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGone((g) => [...g, keyOf(r)]);
+                        onRemove(r);
+                      }}
+                    >
+                      삭제
+                    </button>
+                  ) : tab !== "mine" && (
                     <button
                       className="hs-star"
                       onClick={(e) => {
@@ -353,7 +381,7 @@ function Who({
                   )}
                 </li>
               ))}
-          {rows && !rows.length && <li className="hs-empty">{tab === "fav" ? "자주쓰는 계좌가 없어요" : tab === "mine" ? "보낼 수 있는 내 계좌가 없어요" : "최근 이체한 계좌가 없어요"}</li>}
+          {rows && !rows.filter((r) => tab !== "recent" || !gone.includes(keyOf(r))).length && <li className="hs-empty">{tab === "fav" ? "자주쓰는 계좌가 없어요" : tab === "mine" ? "보낼 수 있는 내 계좌가 없어요" : "최근 이체한 계좌가 없어요"}</li>}
         </ul>
       </div>
     </>
