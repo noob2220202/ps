@@ -10,7 +10,7 @@ import { configureSqlite, type DatabaseSync } from "./shim/node-sqlite";
 import { dispatch, getApp } from "./shim/express.js";
 import { APK_PROFILE_ID } from "../profile/session"; // 프로필 하나 (server/db.mjs isProfileId 모양: p + 16진수 8자리)
 
-// 앱마다 따로 (allone · toss). IndexedDB 이름도 앱별이라 두 APK 데이터가 섞이지 않는다
+// 앱마다 따로 (allone · toss · nh). IndexedDB 이름도 앱별이라 두 APK 데이터가 섞이지 않는다
 const APP = import.meta.env.VITE_APP ?? "allone";
 const DB_PATH = `/${APP}/profiles/${APK_PROFILE_ID}.db`;
 const GET_DELAY_MS = 250;
@@ -75,7 +75,7 @@ async function start(): Promise<Runtime> {
   // 로그인 · 프로필 고르기 대신: 프로필 표(프로필 목록)에 한 줄 — 서버의 X-Profile 검사가 이 줄을 찾는다
   dbMod.registry
     .prepare("INSERT OR IGNORE INTO profiles (id, name, avatar, color, owner_id, created_at) VALUES (?, ?, ?, ?, ?, datetime('now', 'localtime'))")
-    .run(APK_PROFILE_ID, APP === "toss" ? "토스" : "올원뱅크", dbMod.AVATARS[0], dbMod.COLORS[0], "ulocal001");
+    .run(APK_PROFILE_ID, ({ toss: "토스", nh: "NH콕뱅크" } as Record<string, string>)[APP] ?? "올원뱅크", dbMod.AVATARS[0], dbMod.COLORS[0], "ulocal001");
   const db = dbMod.profileDb(APK_PROFILE_ID) as unknown as DatabaseSync;
   let seeded = false;
   // 은행 거래내역 기본 데이터 (server/allone-statement.json, 비공개 · 없으면 예시 그대로)

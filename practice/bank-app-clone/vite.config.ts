@@ -23,14 +23,14 @@ const apkAliases = [
   { find: /^\.\/auth\.mjs$/, replacement: `${SHIM}/auth.mjs` },
 ]
 
-const APK_MODES: Record<string, string> = { 'allone-apk': 'allone', 'toss-apk': 'toss' }
+const APK_MODES: Record<string, string> = { 'allone-apk': 'allone', 'toss-apk': 'toss', 'nh-apk': 'nh' }
 
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
-    // 토스 APK: viewport-fit=cover 를 뺌 → Capacitor SystemBars 가 웹뷰 버전과 상관없이 늘 웹뷰를 상태바 · 내비 바 안쪽에만 둠
+    // 토스 · 콕뱅크 APK: viewport-fit=cover 를 뺌 → Capacitor SystemBars 가 웹뷰 버전과 상관없이 늘 웹뷰를 상태바 · 내비 바 안쪽에만 둠
     // (cover 면 새 웹뷰에선 바 밑까지 그려 띠 색을 못 맞춤). 띠 색은 src/apk/tossBars.ts
-    mode === 'toss-apk' && { name: 'toss-apk-viewport', transformIndexHtml: (html: string) => html.replace(', viewport-fit=cover', '') },
+    (mode === 'toss-apk' || mode === 'nh-apk') && { name: 'apk-viewport', transformIndexHtml: (html: string) => html.replace(', viewport-fit=cover', '') },
   ],
   ...(APK_MODES[mode] && {
     resolve: { alias: apkAliases },

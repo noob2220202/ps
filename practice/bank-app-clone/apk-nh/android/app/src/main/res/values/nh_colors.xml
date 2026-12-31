@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 콕뱅크 라이트 바탕 (상태바 · 내비 바 띠 · 시작 화면 — 웹 시작화면 라이트와 같은 흰색) -->
+    <color name="nh_bg">#FFFFFF</color>
+</resources>

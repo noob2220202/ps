@@ -42,20 +42,27 @@ server/data-kakao2/
 server/data-toss/
 server/data-allone/
 
-# NH올원뱅크 · 토스 APK (apk-allone/, apk-toss/) — 빌드 산출물·Gradle 캐시
+# NH올원뱅크 · 토스 · 콕뱅크 APK (apk-allone/, apk-toss/, apk-nh/) — 빌드 산출물·Gradle 캐시
 apk-allone/www/
 apk-toss/www/
+apk-nh/www/
 apk-allone/out/
 apk-toss/out/
+apk-nh/out/
 apk-allone/android/.gradle/
 apk-toss/android/.gradle/
+apk-nh/android/.gradle/
 apk-allone/android/build/
 apk-toss/android/build/
+apk-nh/android/build/
 apk-allone/android/app/build/
 apk-toss/android/app/build/
+apk-nh/android/app/build/
 apk-allone/android/app/src/main/assets/public/
 apk-toss/android/app/src/main/assets/public/
+apk-nh/android/app/src/main/assets/public/
 apk-allone/android/capacitor-cordova-android-plugins/
 apk-toss/android/capacitor-cordova-android-plugins/
+apk-nh/android/capacitor-cordova-android-plugins/
 *.apk
 server/allone-statement.json
